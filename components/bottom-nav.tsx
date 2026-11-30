@@ -1,0 +1,46 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+
+import { BookIcon, DashboardIcon, SeasonIcon, StarIcon, TargetIcon } from "@/components/icons";
+
+const tabs = [
+  { href: "/missions", label: "Dashboard", icon: DashboardIcon, id: "dashboard" },
+  { href: "/missions?view=find", label: "Find Challenges", icon: TargetIcon, id: "missions" },
+  { href: "/seasons", label: "Seasons", icon: SeasonIcon, id: "seasons" },
+  { href: "/reviews", label: "Proof Board", icon: StarIcon, id: "reviews" },
+  { href: "/learn", label: "Learn", icon: BookIcon, id: "learn" },
+];
+
+export function BottomNav() {
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const finding = pathname === "/missions" && (params.get("view") === "find" || params.get("view") === "local");
+
+  return (
+    <nav className="nav-bar" aria-label="Primary">
+      {tabs.map((tab) => {
+        const active =
+          tab.id === "dashboard"
+            ? pathname === "/missions" && !finding
+            : tab.id === "missions"
+              ? finding || (pathname.startsWith("/missions/") && !pathname.startsWith("/missions/log"))
+              : pathname === tab.href || pathname.startsWith(`${tab.href}/`);
+        const Icon = tab.icon;
+
+        return (
+          <Link
+            key={tab.id}
+            href={tab.href}
+            className="nav-link"
+            aria-current={active ? "page" : undefined}
+          >
+            <Icon />
+            {tab.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}

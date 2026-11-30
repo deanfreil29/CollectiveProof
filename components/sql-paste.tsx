@@ -1,0 +1,22 @@
+import { SEASONS_SQL_FILE, SEASONS_SQL_MESSAGE } from "@/lib/seasons/types";
+
+export function DraftNote({ label }: { label: string }) {
+  return (
+    <p className="draft-note">
+      <strong>{label}</strong>
+      <span> This wording is not final.</span>
+    </p>
+  );
+}
+
+export function SqlPaste() {
+  return (
+    <section className="card stack" aria-labelledby="seasons-sql-title">
+      <h2 id="seasons-sql-title">Paste the seasons SQL</h2>
+      <p>{SEASONS_SQL_MESSAGE}</p>
+      <p>
+        <code>{SEASONS_SQL_FILE}</code>
+      </p>
+    </section>
+  );
+}

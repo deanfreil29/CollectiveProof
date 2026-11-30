@@ -1,0 +1,168 @@
+"use client";
+
+import Link from "next/link";
+
+import { missionDay, nextCheckInWeek, weekMarks } from "@/lib/missions/progress";
+import type { MemberMission } from "@/lib/missions/types";
+
+export function MyMissions({
+  enrollments,
+  condition,
+}: {
+  enrollments: MemberMission[];
+  condition: "blood_pressure" | "cholesterol" | "all";
+}) {
+  const visible =
+    condition === "all" ? enrollments : enrollments.filter((mission) => mission.conditions.includes(condition));
+  const active = visible.filter((mission) => mission.status === "active");
+  const finished = visible.filter((mission) => mission.status !== "active");
+  const logDates = active.flatMap((mission) => mission.logDates);
+  const week = weekMarks(logDates);
+  const loggedCount = week.filter((day) => day.logged).length;
+
+  return (
+    <div className="my-missions stack">
+      {active.length === 0 ? (
+        <section className="card mission-empty dashboard-empty">
+          <div>
+            <h3>Choose your first challenge</h3>
+            <p>Pick one practical action to begin tracking.</p>
+          </div>
+          <Link className="btn-primary" href="/missions?view=find">
+            Explore challenges
+          </Link>
+        </section>
+      ) : (
+        active.map((mission) => (
+          <ActiveCard key={mission.id} mission={mission} />
+        ))
+      )}
+      <div className="home-bottom">
+        <section className="week-strip" aria-label="This week">
+          <p className="home-kicker">Your streak</p>
+          <div className="streak-head">
+            <strong>This week</strong>
+            <span>
+              {loggedCount} of 7 days
+            </span>
+          </div>
+          <div className="week-days">
+            {week.map((day) => (
+              <span key={day.key} className="week-day">
+                {day.label}
+                <span className={day.logged ? "week-mark on" : "week-mark"}>{day.logged ? "✓" : ""}</span>
+              </span>
+            ))}
+          </div>
+        </section>
+        <Link className="find-quiet" href="/missions?view=find">
+          <span className="mission-tile" aria-hidden="true">
+            <SparkIcon />
+          </span>
+          <span>
+            <strong>Find your next challenge</strong>
+            <p>Build a healthier routine with a new science-backed challenge.</p>
+          </span>
+          <ArrowIcon />
+        </Link>
+      </div>
+      {finished.length > 0 ? (
+        <section className="stack">
+          <h2>Finished</h2>
+          {finished.map((mission) => (
+            <Link key={mission.id} className="browse-card history-card" href={`/missions/${mission.slug}`}>
+              <strong>{mission.name}</strong>
+              <span>{mission.status === "completed" ? "Completed" : "Ended early"}</span>
+              <span>{mission.resultTag === "combo" ? "Combo" : "Clean"}</span>
+            </Link>
+          ))}
+        </section>
+      ) : null}
+    </div>
+  );
+}
+
+function ActiveCard({ mission }: { mission: MemberMission }) {
+  const day = missionDay(mission.startedAt, mission.durationDays);
+  const checkIn = nextCheckInWeek(mission.startedAt, mission.checkInWeeks);
+  const progress = Math.round((day / mission.durationDays) * 100);
+
+  return (
+    <article className="home-mission">
+      <span className="mission-tile" aria-hidden="true">
+        <ChallengeGlyph slug={mission.slug} target={mission.target} />
+      </span>
+      <div className="home-copy">
+        <h2>
+          <Link href={`/missions/${mission.slug}`}>{mission.name}</Link>
+        </h2>
+        <p className="day-line">
+          Day {day} of {mission.durationDays}
+        </p>
+        <div className="home-meter">
+          <div className="progress" aria-hidden="true">
+            <span style={{ width: `${progress}%` }} />
+          </div>
+          <span>{progress}%</span>
+        </div>
+        {checkIn ? <p className="stat-note home-note">Week {checkIn} check-in is ready.</p> : null}
+      </div>
+      <div className="home-action">
+        <Link className="btn-quiet" href={`/missions/${mission.slug}`}>
+          Check in
+        </Link>
+      </div>
+    </article>
+  );
+}
+
+function ChallengeGlyph({ slug, target }: { slug: string; target: string }) {
+  if (/walk|run|move/.test(slug)) {
+    return (
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M4.2 15.8h13.4c1.5 0 2.5-.8 2.8-1.9.3-.9-.3-1.7-1.1-1.9l-2.6-.5c-1.3-.2-2-1.1-1.8-2.3l.4-2.1c.2-.8-.4-1.5-1.2-1.5H12"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path d="M4.2 15.8c.4-2.2 1.8-3.3 3.8-3.3h2.2" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (/diet|oat|oil|coffee|food|nut|sterol|psyllium/.test(slug) || target !== "blood_pressure") {
+    return (
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6.5 11.2h11l-.9 5.2a2.2 2.2 0 0 1-2.2 1.8H9.6a2.2 2.2 0 0 1-2.2-1.8l-.9-5.2Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+        <path d="M12 11.2V7.4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+        <path d="M12 8.2c-1.8-.3-3-1.4-3.5-2.8 1.8.2 2.9 1 3.5 2.8Z" fill="currentColor" />
+        <path d="M12 8.6c1.5-.2 2.5-1.1 3-2.3-1.5.2-2.5.9-3 2.3Z" fill="currentColor" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 12.5h4.2l1.7-4.6 2.8 8.4L14 12.5H21" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function SparkIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 3.5 13.4 9 19 10.5 13.4 12 12 17.5 10.6 12 5 10.5 10.6 9 12 3.5Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function ArrowIcon() {
+  return (
+    <svg className="arrow" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}

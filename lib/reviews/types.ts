@@ -1,0 +1,129 @@
+export type ReviewKind = "mission" | "item";
+
+export type ScoreStats = {
+  ready: boolean;
+  count: number;
+  medianPercent?: number;
+  medianAbsolute?: number;
+  lowPercent?: number;
+  highPercent?: number;
+  lowAbsolute?: number;
+  highAbsolute?: number;
+  diastolicAbsolute?: number;
+};
+
+export type ScienceOutcome = {
+  ready: boolean;
+  label: string | null;
+  rank: number | null;
+};
+
+export type Scorecard = {
+  science: string;
+  scienceOutcome: ScienceOutcome;
+  stars: number | null;
+  starCount: number;
+  lowerIsBetter: boolean;
+  clean: ScoreStats;
+  combo: ScoreStats;
+};
+
+export type ReviewListItem = {
+  kind: ReviewKind;
+  id: string;
+  slug: string;
+  name: string;
+  category: string;
+  type: string;
+  conditions: string[];
+  target: string;
+  drugClass: string | null;
+  score: Scorecard;
+};
+
+export type LeaderRow = {
+  rank: number;
+  username: string;
+  score: number;
+  completion: number;
+  challenges: number;
+  extraDays: number;
+  bp: "none" | "140" | "130";
+  ldl: "none" | "100" | "70" | "55";
+};
+
+export type ProofStanding = {
+  rank: number | null;
+  total: number;
+  score: number;
+  completed: number;
+  bp140: boolean;
+  bp130: boolean;
+  ldl100: boolean;
+  ldl70: boolean;
+  ldl55: boolean;
+};
+
+export type PublicReview = {
+  id: string;
+  username: string;
+  stars: number;
+  text: string | null;
+  verified: boolean;
+  helpful: number;
+  mine: boolean;
+  voted: boolean;
+  createdAt: string;
+};
+
+export type ReviewPageData = {
+  item: ReviewListItem;
+  effectsReady: boolean;
+  effects: { name: string; percent: number }[];
+  stoppedPercent: number | null;
+  cost: string | null;
+  reviews: PublicReview[];
+  mine: { stars: number; verified: boolean } | null;
+};
+
+export const REVIEW_SQL_FILE = "cp-app/supabase/migrations/20261124220000_phase3_reviews.sql";
+
+export const REVIEW_SQL_MESSAGE =
+  "Reviews are not loaded yet on the testing project (id starts with mwxc and ends with kiyv). Paste the whole file cp-app/supabase/migrations/20261124220000_phase3_reviews.sql into that project's SQL editor, click Run with nothing highlighted, then refresh.";
+
+export const PROOF_SQL_FILE = "cp-app/supabase/migrations/20261127140000_proof_board.sql";
+
+export const PROOF_SQL_MESSAGE =
+  "The leader board needs one SQL file. Paste the whole file cp-app/supabase/migrations/20261127140000_proof_board.sql into the testing project (id starts with mwxc and ends with kiyv). If the editor shows [1 line collapsed], click the arrow beside the line numbers so the script opens. Then click Run with nothing highlighted, and refresh.";
+
+export const MY_STANDING_SQL_FILE = "cp-app/supabase/migrations/20261127150000_my_standing.sql";
+
+export const MY_STANDING_SQL_MESSAGE =
+  "Your ranking needs one SQL file. Paste the whole file cp-app/supabase/migrations/20261127150000_my_standing.sql into the testing project (id starts with mwxc and ends with kiyv). If the editor shows [1 line collapsed], click the arrow beside the line numbers so the script opens. Then click Run with nothing highlighted, and refresh.";
+
+export const DIRECT_MISSION_REVIEW_SQL_MESSAGE =
+  "Past-experience challenge reviews need one database update. Paste the whole file cp-app/supabase/migrations/20261126010000_direct_mission_reviews.sql into the testing project's SQL editor, click Run with nothing highlighted, then refresh.";
+
+export function reviewHref(item: { kind: ReviewKind; slug: string }) {
+  return `/reviews/${item.kind}/${item.slug}`;
+}
+
+export function categoryLabel(category: string, type: string) {
+  if (type === "community") {
+    return "Community";
+  }
+
+  if (category === "supplement") {
+    return "Supplement";
+  }
+
+  if (category === "med") {
+    return "Med";
+  }
+
+  if (category === "procedure") {
+    return "Procedure";
+  }
+
+  return "Lifestyle";
+}

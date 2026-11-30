@@ -1,0 +1,87 @@
+export type CatalogMission = {
+  id: string;
+  slug: string;
+  name: string;
+  type: string;
+  category: string;
+  rows: string[];
+  target: string;
+  days: number;
+  difficulty: string | null;
+  conditions: string[];
+  copyApproved: boolean;
+};
+
+export type MemberMission = {
+  id: string;
+  missionId: string;
+  slug: string;
+  name: string;
+  target: string;
+  conditions: string[];
+  durationDays: number;
+  type: string;
+  status: "active" | "completed" | "ended_early";
+  startedAt: string;
+  endedAt: string | null;
+  share: boolean;
+  resultTag: "clean" | "combo" | null;
+  logDates: string[];
+  checkInWeeks: number[];
+};
+
+export type MissionReading = {
+  metric: string;
+  value: number | string;
+  unit: string;
+  measuredAt: string;
+  enteredAt: string;
+};
+
+export type MissionDetail = {
+  id: string;
+  slug: string;
+  name: string;
+  type: string;
+  category: string;
+  target: string;
+  days: number;
+  difficulty: string | null;
+  conditions: string[];
+  copyApproved: boolean;
+  steps: string[];
+  doctorWarning: string | null;
+  scienceGrade: string | null;
+  scienceNote: string | null;
+  cost: string | null;
+  status: string | null;
+  proposer: string | null;
+  amount: string | null;
+  ideaSource: string | null;
+  memberCount: number;
+  flaggedByMe: boolean;
+};
+
+export const SQL_FILE = "cp-app/supabase/migrations/20261124180000_phase2_missions.sql";
+
+export const SHARED_READINGS_SQL_FILE =
+  "cp-app/supabase/migrations/20261126050000_shared_readings.sql";
+
+export const SHARED_READINGS_SQL_MESSAGE =
+  "Sharing a number with a challenge needs one more SQL file. Paste the whole file cp-app/supabase/migrations/20261126050000_shared_readings.sql into the testing project (id starts with mwxc and ends with kiyv), click Run with nothing highlighted, then save this number again.";
+
+export const SQL_MESSAGE =
+  "The 10 challenges are still hidden on the testing project (id starts with mwxc and ends with kiyv). Paste the whole file cp-app/supabase/migrations/20261124180000_phase2_missions.sql into that project's SQL editor, click Run with nothing highlighted, then refresh.";
+
+export function targetLabel(target: string) {
+  const labels: Record<string, string> = {
+    blood_pressure: "Blood pressure",
+    ldl: "LDL",
+    hdl: "HDL",
+    triglycerides: "Triglycerides",
+    total_cholesterol: "Total cholesterol",
+    weight: "Weight",
+  };
+
+  return labels[target] ?? "Other";
+}

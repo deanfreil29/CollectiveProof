@@ -1,0 +1,80 @@
+import { isAtLeast18, parseIsoDate } from "@/lib/auth/age";
+
+const USERNAME = /^[A-Za-z0-9_]{3,20}$/;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export type SignupField = "username" | "email" | "password" | "dateOfBirth";
+
+export type SignupValues = {
+  username: string;
+  email: string;
+  password: string;
+  dateOfBirth: string;
+};
+
+export type FieldParse<T> =
+  | { ok: true; value: T }
+  | { ok: false; field?: SignupField; message: string };
+
+function dateOfBirthMessage(value: string): string | null {
+  if (!parseIsoDate(value) || value < "1900-01-01") {
+    return "Enter your date of birth. Collective Proof is for adults 18 and older.";
+  }
+
+  if (!isAtLeast18(value)) {
+    return "You must be 18 or older to join.";
+  }
+
+  return null;
+}
+
+export function parseSignup(input: {
+  username?: unknown;
+  email?: unknown;
+  password?: unknown;
+  dateOfBirth?: unknown;
+}): FieldParse<SignupValues> {
+  const username = typeof input.username === "string" ? input.username.trim() : "";
+
+  if (!USERNAME.test(username)) {
+    return {
+      ok: false,
+      field: "username",
+      message: "Use 3 to 20 letters, numbers, or underscores.",
+    };
+  }
+
+  const email = typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
+
+  if (!EMAIL.test(email) || email.length > 254) {
+    return { ok: false, field: "email", message: "Enter a valid email address." };
+  }
+
+  const password = typeof input.password === "string" ? input.password : "";
+
+  if (password.length < 8 || password.length > 72) {
+    return { ok: false, field: "password", message: "Use at least 8 characters." };
+  }
+
+  const dateOfBirth = typeof input.dateOfBirth === "string" ? input.dateOfBirth : "";
+  const dateMessage = dateOfBirthMessage(dateOfBirth);
+
+  if (dateMessage) {
+    return { ok: false, field: "dateOfBirth", message: dateMessage };
+  }
+
+  return { ok: true, value: { username, email, password, dateOfBirth } };
+}
+
+export function parseLogin(input: { identifier?: unknown; password?: unknown }):
+  | { ok: true; value: { identifier: string; password: string } }
+  | { ok: false; message: string } {
+  const identifier = typeof input.identifier === "string" ? input.identifier.trim() : "";
+  const password = typeof input.password === "string" ? input.password : "";
+
+  if (!identifier || !password || identifier.length > 254 || password.length > 72) {
+    return { ok: false, message: "Enter your email or username, and your password." };
+  }
+
+  return { ok: true, value: { identifier, password } };
+}

@@ -1,0 +1,89 @@
+import "server-only";
+
+import { SQL_MESSAGE } from "@/lib/missions/types";
+import { jsonNoStore } from "@/lib/http/respond";
+import { createClient } from "@/lib/supabase/server";
+
+type RpcError = { code?: string; message?: string };
+
+type RpcBody = {
+  ok?: boolean;
+  code?: string;
+  message?: string;
+  results?: { unusual_message?: string | null }[];
+  red_flags?: { code?: string; message?: string }[];
+  slug?: string;
+  resultTag?: string;
+  reminder?: string | null;
+  helpful?: number;
+  voted?: boolean;
+};
+
+export function missingMissionSql(error: RpcError | null) {
+  if (!error) {
+    return false;
+  }
+
+  return (
+    error.code === "PGRST202" ||
+    /browse_missions|my_missions|mission_detail|start_mission|Could not find the function/i.test(
+      error.message ?? "",
+    )
+  );
+}
+
+export async function postRpc(name: string, args: Record<string, unknown>) {
+  const { supabase, cacheHeaders } = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return jsonNoStore({ ok: false, message: "Sign in to continue." }, 401, cacheHeaders);
+  }
+
+  const { data, error } = await supabase.rpc(name, args);
+
+  if (error) {
+    const missing = missingMissionSql(error);
+    return jsonNoStore(
+      { ok: false, message: missing ? SQL_MESSAGE : "Something went wrong. Try again." },
+      missing ? 503 : 500,
+      cacheHeaders,
+    );
+  }
+
+  const result = (data ?? {}) as RpcBody;
+
+  if (!result.ok) {
+    const detail = result.results?.find((item) => item.unusual_message)?.unusual_message;
+    return jsonNoStore(
+      {
+        ok: false,
+        code: result.code ?? "invalid",
+        message:
+          result.code === "needs_confirmation"
+            ? detail || "Are you sure?"
+            : result.message || "Something went wrong. Try again.",
+      },
+      400,
+      cacheHeaders,
+    );
+  }
+
+  return jsonNoStore(
+    {
+      ok: true,
+      redFlags: (result.red_flags ?? [])
+        .map((flag) => flag.message)
+        .filter((message): message is string => Boolean(message)),
+      slug: result.slug,
+      resultTag: result.resultTag,
+      reminder: result.reminder,
+      ...(typeof result.helpful === "number" ? { helpful: result.helpful } : {}),
+      ...(typeof result.voted === "boolean" ? { voted: result.voted } : {}),
+    },
+    200,
+    cacheHeaders,
+  );
+}

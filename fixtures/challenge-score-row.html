@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Challenge title, instruction, and score row</title>
+  <style>
+    :root {
+      --color-ink: #1c1e24;
+      --color-muted: #8a8681;
+      --color-canvas: #f6f3f1;
+      --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--color-canvas);
+      color: var(--color-ink);
+      font-family: var(--font-sans);
+      font-size: 1.0625rem;
+      line-height: 1.5;
+    }
+
+    .site {
+      width: min(70rem, 100%);
+      margin-inline: auto;
+      padding: 1.25rem 1rem 2.5rem;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .protocol-hero {
+      display: grid;
+      min-width: 0;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.85rem 1.5rem;
+      align-items: start;
+    }
+
+    .protocol-back {
+      justify-self: start;
+      color: #5e5a56;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .protocol-head {
+      display: grid;
+      min-width: 0;
+      align-items: center;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.9rem 1.5rem;
+    }
+
+    .protocol-copy {
+      min-width: 0;
+    }
+
+    .protocol-copy .page-title { overflow-wrap: break-word; }
+
+    .challenge-instruction {
+      max-width: 36rem;
+      margin: 0.4rem 0 0;
+      color: #9a9590;
+      font-size: 0.98rem;
+      font-weight: 400;
+      line-height: 1.45;
+    }
+
+    .protocol-scores {
+      min-width: 0;
+      max-width: 100%;
+      margin: 0;
+    }
+
+    .score-cards {
+      display: flex;
+      width: 100%;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 0.65rem;
+    }
+
+    .score-card {
+      display: flex;
+      flex: 1 1 8.25rem;
+      min-width: min(100%, 8.25rem);
+      max-width: 100%;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin: 0;
+      border: 1px solid #efeae6;
+      border-radius: 14px;
+      background: white;
+      box-shadow: 0 8px 18px rgba(60, 50, 40, 0.05);
+      padding: 0.72rem 0.8rem 0.78rem;
+    }
+
+    .score-card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.35rem 0.5rem;
+    }
+
+    .score-card-label {
+      display: inline-block;
+      max-width: 100%;
+      border-bottom: 2px solid #1c1e24;
+      color: #8a8681;
+      padding-bottom: 0.08rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .score-card-pill {
+      border-radius: 999px;
+      background: #f3efe8;
+      color: #3e3a36;
+      padding: 0.12rem 0.48rem;
+      font-size: 0.68rem;
+      font-weight: 700;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+
+    .score-card-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.15rem 0.55rem;
+    }
+
+    .score-card-value {
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+
+    .score-card-caption {
+      color: #8a8681;
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .fixture-label {
+      margin: 2rem 0 0.6rem;
+      color: #5e5a56;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    @media (min-width: 56rem) {
+      .protocol-head {
+        grid-template-columns: minmax(0, 1.05fr) minmax(28rem, 0.95fr);
+      }
+    }
+
+    .narrow {
+      width: 22rem;
+      max-width: 100%;
+      overflow: hidden;
+      border: 1px dashed #ddd6cf;
+      padding: 0.75rem;
+    }
+
+    .narrow .protocol-head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  </style>
+</head>
+<body>
+  <main class="site">
+    <p class="fixture-label">Wide. Approved steps as one gray paragraph. Empty scores stay honest.</p>
+    <div class="protocol-hero">
+      <a class="protocol-back" href="#challenges">← Back to Challenges</a>
+      <div class="protocol-head">
+        <div class="protocol-copy">
+          <h1 class="page-title">30-Minute Daily Walk</h1>
+          <p class="challenge-instruction">Walk at a pace where you can talk but not sing. Aim for 30 minutes on most days. Log a blood pressure reading when you can. Keep taking prescribed medicines. Do not stop or change them.</p>
+        </div>
+        <div class="protocol-scores">
+          <div class="score-cards">
+            <figure class="score-card">
+              <div class="score-card-top"><span class="score-card-label">Science grade</span></div>
+              <div class="score-card-main"><strong class="score-card-value">In review</strong></div>
+            </figure>
+            <figure class="score-card">
+              <div class="score-card-top"><span class="score-card-label">Community score</span></div>
+              <div class="score-card-main"><strong class="score-card-value">Not enough data yet</strong></div>
+            </figure>
+            <figure class="score-card">
+              <div class="score-card-top"><span class="score-card-label">Community outcome</span></div>
+              <div class="score-card-main"><strong class="score-card-value">Not enough data yet</strong></div>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="fixture-label">Wide. Same steps, with a real rating split. Numbers here are only to show the pill, value, and caption.</p>
+    <div class="protocol-hero">
+      <a class="protocol-back" href="#challenges">← Back to Challenges</a>
+      <div class="protocol-head">
+        <div class="protocol-copy">
+          <h1 class="page-title">30-Minute Daily Walk</h1>
+          <p class="challenge-instruction">Walk at a pace where you can talk but not sing. Aim for 30 minutes on most days. Log a blood pressure reading when you can. Keep taking prescribed medicines. Do not stop or change them.</p>
+        </div>
+        <div class="protocol-scores">
+          <div class="score-cards">
+            <figure class="score-card">
+              <div class="score-card-top"><span class="score-card-label">Science grade</span></div>
+              <div class="score-card-main"><strong class="score-card-value">B</strong></div>
+            </figure>
+            <figure class="score-card">
+              <div class="score-card-top">
+                <span class="score-card-label">Community score</span>
+                <span class="score-card-pill">★ 3 / 5</span>
+              </div>
+              <div class="score-card-main">
+                <strong class="score-card-value">3</strong>
+                <span class="score-card-caption">2 ratings</span>
+              </div>
+            </figure>
+            <figure class="score-card">
+              <div class="score-card-top"><span class="score-card-label">Community outcome</span></div>
+              <div class="score-card-main"><strong class="score-card-value">Not enough data yet</strong></div>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="fixture-label">Narrow. Cards wrap under the title. Instructions still in review.</p>
+    <div class="narrow">
+      <div class="protocol-hero">
+        <a class="protocol-back" href="#challenges">← Back to Challenges</a>
+        <div class="protocol-head">
+          <div class="protocol-copy">
+            <h1 class="page-title">30-Minute Daily Walk</h1>
+            <p class="challenge-instruction">The instructions for this challenge are in review.</p>
+          </div>
+          <div class="protocol-scores">
+            <div class="score-cards">
+              <figure class="score-card">
+                <div class="score-card-top"><span class="score-card-label">Science grade</span></div>
+                <div class="score-card-main"><strong class="score-card-value">In review</strong></div>
+              </figure>
+              <figure class="score-card">
+                <div class="score-card-top"><span class="score-card-label">Community score</span></div>
+                <div class="score-card-main"><strong class="score-card-value">Not enough data yet</strong></div>
+              </figure>
+              <figure class="score-card">
+                <div class="score-card-top"><span class="score-card-label">Community outcome</span></div>
+                <div class="score-card-main"><strong class="score-card-value">Not enough data yet</strong></div>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
