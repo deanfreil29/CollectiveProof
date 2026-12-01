@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 
 import { PHASE4_SQL_MESSAGE } from "@/lib/experiments/types";
+import { learnSections } from "@/lib/learn/types";
 
 const rejectReasons = [
   "It involves changing prescription medication.",
@@ -202,7 +203,7 @@ export function ArticleEditor({
   };
 }) {
   const [title, setTitle] = useState(article?.title ?? "");
-  const [section, setSection] = useState(article?.section ?? "start_here");
+  const [section, setSection] = useState(article?.section ?? "diet");
   const [condition, setCondition] = useState(article?.condition ?? "both");
   const [body, setBody] = useState(article?.body ?? "");
   const [keyNumber, setKeyNumber] = useState(article?.keyNumber ?? "");
@@ -252,10 +253,12 @@ export function ArticleEditor({
       <label>
         Section
         <select className="field" value={section} onChange={(event) => setSection(event.target.value)}>
-          <option value="start_here">Start here</option>
-          <option value="mission_guide">Challenge guide</option>
-          <option value="meds_procedures">Meds and procedures</option>
-          <option value="myth_vs_fact">Myth vs fact</option>
+          {learnSections.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.label}
+            </option>
+          ))}
+          {learnSections.some((item) => item.id === section) ? null : <option value={section}>Choose a section</option>}
         </select>
       </label>
       <label>

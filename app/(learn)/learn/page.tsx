@@ -7,7 +7,7 @@ import { loadLearnArticles } from "@/lib/learn/load";
 
 export const metadata: Metadata = {
   title: "Learn",
-  description: "Short guides on blood pressure, cholesterol, challenges, medicines, and common myths.",
+  description: "Short guides on diet, lifestyle, medications, and procedures.",
 };
 
 export default async function LearnPage() {

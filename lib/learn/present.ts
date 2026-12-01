@@ -1,4 +1,4 @@
-import type { LearnArticle, LearnSection } from "@/lib/learn/types";
+import { learnSections, type LearnArticle, type LearnSection } from "@/lib/learn/types";
 
 const missionNames: Record<string, string> = {
   "30-minute-daily-walk": "30-Minute Daily Walk",
@@ -28,11 +28,6 @@ const reviewNames: Record<string, string> = {
   "calcium-channel-blocker": "Calcium channel blocker",
   "thiazide-diuretic": "Thiazide diuretic",
   "renal-denervation": "Renal denervation",
-};
-
-const featuredSlugs: Record<"blood_pressure" | "cholesterol", string> = {
-  blood_pressure: "measuring-bp-at-home",
-  cholesterol: "your-lipid-panel-decoded",
 };
 
 export function actionHref(type: string | null, target: string | null) {
@@ -79,31 +74,8 @@ export function matchesCondition(
   return article.condition === null || article.condition === condition;
 }
 
-export function featuredArticle(
-  articles: LearnArticle[],
-  condition: "blood_pressure" | "cholesterol",
-) {
-  const guides = articles.filter(
-    (article) => article.section === "start_here" && matchesCondition(article, condition),
-  );
-
-  return guides.find((article) => article.slug === featuredSlugs[condition]) ?? guides[0] ?? null;
-}
-
 export function sectionLabel(section: LearnSection) {
-  if (section === "start_here") {
-    return "Start here";
-  }
-
-  if (section === "mission_guide") {
-    return "Challenge guides";
-  }
-
-  if (section === "meds_procedures") {
-    return "Meds and procedures explained";
-  }
-
-  return "Myth vs. fact";
+  return learnSections.find((item) => item.id === section)?.label ?? "Learn";
 }
 
 export function readTime(minutes: number | null) {

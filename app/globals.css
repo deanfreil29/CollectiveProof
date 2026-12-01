@@ -2506,42 +2506,6 @@ button:disabled {
   min-width: 0;
 }
 
-.learn-featured {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  border-radius: 16px;
-  background: linear-gradient(135deg, var(--color-teal), var(--color-teal-deep));
-  padding: 1.25rem 1.35rem;
-  color: white;
-  text-decoration: none;
-}
-
-.learn-featured small {
-  font-weight: 800;
-  letter-spacing: 0.04em;
-}
-
-.learn-featured strong {
-  display: block;
-  margin: 0.35rem 0;
-  font-size: clamp(1.5rem, 3vw, 2rem);
-  line-height: 1.15;
-}
-
-.learn-featured > span {
-  min-width: 0;
-}
-
-.learn-featured span span {
-  display: block;
-}
-
-.learn-tube {
-  flex: none;
-}
-
 .learn-list {
   display: grid;
   gap: 0.75rem;
@@ -2576,27 +2540,6 @@ button:disabled {
 .learn-card .btn-primary,
 .learn-card .btn-secondary {
   width: 100%;
-}
-
-.myth-row {
-  display: flex;
-  gap: 0.75rem;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding-bottom: 0.25rem;
-}
-
-.myth-row .learn-card {
-  flex: 0 0 min(20rem, 82vw);
-  scroll-snap-align: start;
-}
-
-.myth-line {
-  display: -webkit-box;
-  margin: 0;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
 }
 
 .learn-article {

@@ -1,7 +1,8 @@
 import "server-only";
 
+import { resolveLearnSection } from "@/lib/learn/catalog";
 import { actionHref, actionLabel, hasDraftWording } from "@/lib/learn/present";
-import { isLearnSection, type LearnArticle, type LearnSource } from "@/lib/learn/types";
+import type { LearnArticle, LearnSource } from "@/lib/learn/types";
 import { createClient } from "@/lib/supabase/server";
 
 type ArticleRow = {
@@ -50,7 +51,9 @@ export async function loadLearnArticle(slug: string, staff: boolean) {
 }
 
 function asArticle(row: ArticleRow): LearnArticle | null {
-  if (!isLearnSection(row.section) || !row.slug || !row.title || !row.body) {
+  const section = resolveLearnSection(row.section, row.slug);
+
+  if (!section || !row.slug || !row.title || !row.body) {
     return null;
   }
 
@@ -72,7 +75,7 @@ function asArticle(row: ArticleRow): LearnArticle | null {
   return {
     slug: row.slug,
     title: row.title,
-    section: row.section,
+    section,
     condition,
     body: row.body,
     keyNumber: row.key_number,

@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 
 import { ConditionToggle } from "@/components/condition-toggle";
 import { LearnAction } from "@/components/learn-article";
-import { featuredArticle, matchesCondition, readTime } from "@/lib/learn/present";
+import { matchesCondition, readTime } from "@/lib/learn/present";
 import { learnSections, type LearnArticle, type LearnSection } from "@/lib/learn/types";
 
 export function LearnBoard({
@@ -22,7 +22,7 @@ export function LearnBoard({
   const [condition, setCondition] = useState<"blood_pressure" | "cholesterol">(
     focus === "cholesterol" ? "cholesterol" : "blood_pressure",
   );
-  const [section, setSection] = useState<LearnSection>("start_here");
+  const [section, setSection] = useState<LearnSection>("diet");
   const [query, setQuery] = useState("");
   const term = query.trim().toLowerCase();
   const visible = useMemo(
@@ -38,11 +38,7 @@ export function LearnBoard({
       `${article.title} ${article.keyNumber ?? ""} ${article.bottomLine ?? ""}`.toLowerCase().includes(term),
     );
   }, [term, visible]);
-  const featured = featuredArticle(visible, condition);
   const sectionArticles = visible.filter((article) => article.section === section);
-  const listed =
-    section === "start_here" ? sectionArticles.filter((article) => article.slug !== featured?.slug) : sectionArticles;
-  const drafts = visible.some((article) => article.draft);
 
   return (
     <div className="review-page">
@@ -69,10 +65,6 @@ export function LearnBoard({
       </div>
 
       <ConditionToggle condition={condition} onChange={setCondition} />
-
-      {drafts ? (
-        <p className="card">These guides are drafts. They are not on the public page.</p>
-      ) : null}
 
       {term ? (
         <section className="stack">
@@ -108,32 +100,24 @@ export function LearnBoard({
               <h2>Nothing published yet</h2>
               <p>
                 {testing
-                  ? "Guides stay drafts until a reviewer publishes them. Run the Phase 4 SQL first if needed, then run the Phase 5 Learn, Learn content, and Learn library migrations in the testing project."
+                  ? "Short guides will appear here after a reviewer approves them. If the testing project has none yet, run the Learn SQL files, then cp-app/supabase/migrations/20261130220000_learn_sections.sql, with nothing highlighted."
                   : "Short guides will appear here after a reviewer approves them."}
               </p>
             </section>
           ) : (
-            <section className="stack">
-              {section === "start_here" && featured ? <FeaturedCard article={featured} /> : null}
-              {section === "myth_vs_fact" ? (
-                sectionArticles.length === 0 ? (
-                  <EmptySection />
-                ) : (
-                  <div className="myth-row">
-                    {sectionArticles.map((article) => (
-                      <GuideCard key={article.slug} article={article} signedIn={signedIn} myth />
-                    ))}
-                  </div>
-                )
-              ) : listed.length === 0 && !(section === "start_here" && featured) ? (
-                <EmptySection />
-              ) : listed.length > 0 ? (
+            <section className="stack" aria-labelledby={`learn-section-${section}`}>
+              <h2 id={`learn-section-${section}`} className="sr-only">
+                {learnSections.find((item) => item.id === section)?.label}
+              </h2>
+              {sectionArticles.length === 0 ? (
+                <p className="card">Nothing in this section yet.</p>
+              ) : (
                 <div className="learn-list">
-                  {listed.map((article) => (
+                  {sectionArticles.map((article) => (
                     <GuideCard key={article.slug} article={article} signedIn={signedIn} />
                   ))}
                 </div>
-              ) : null}
+              )}
             </section>
           )}
         </>
@@ -142,44 +126,15 @@ export function LearnBoard({
   );
 }
 
-function EmptySection() {
-  return <p className="card">Nothing in this section yet.</p>;
-}
-
-function FeaturedCard({ article }: { article: LearnArticle }) {
-  const minutes = readTime(article.minutes);
-
-  return (
-    <Link className="learn-featured" href={`/learn/${article.slug}`}>
-      <span>
-        <small>{minutes ? `FEATURED · ${minutes.toUpperCase()}` : "FEATURED"}</small>
-        <strong>{article.title}</strong>
-        {article.bottomLine ? <span>{article.bottomLine}</span> : null}
-      </span>
-      <TubeIcon />
-    </Link>
-  );
-}
-
-function GuideCard({
-  article,
-  signedIn,
-  myth = false,
-}: {
-  article: LearnArticle;
-  signedIn: boolean;
-  myth?: boolean;
-}) {
+function GuideCard({ article, signedIn }: { article: LearnArticle; signedIn: boolean }) {
   const minutes = readTime(article.minutes);
 
   return (
     <article className="learn-card">
-      {article.draft ? <span className="badge">Draft, not public</span> : null}
       <h2>
         <Link href={`/learn/${article.slug}`}>{article.title}</Link>
       </h2>
       {minutes ? <p className="stat-note">{minutes}</p> : null}
-      {myth && article.bottomLine ? <p className="myth-line">{article.bottomLine}</p> : null}
       <LearnAction article={article} signedIn={signedIn} block />
     </article>
   );
@@ -200,16 +155,6 @@ function ClearIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
       <path d="m6 6 8 8M14 6l-8 8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function TubeIcon() {
-  return (
-    <svg className="learn-tube" width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
-      <rect x="28" y="8" width="16" height="8" rx="3" fill="white" />
-      <rect x="30" y="16" width="12" height="40" rx="6" fill="white" opacity="0.95" />
-      <rect x="32" y="34" width="8" height="18" rx="4" fill="#EDE9FE" />
     </svg>
   );
 }
