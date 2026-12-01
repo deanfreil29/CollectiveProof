@@ -11,6 +11,12 @@ const missionNames: Record<string, string> = {
   "handful-of-nuts-daily": "Handful of Nuts Daily",
   "olive-oil-for-butter": "Olive Oil for Butter",
   "oats-every-morning": "Oats Every Morning",
+  "build-a-dash-plate": "Build a DASH Plate",
+  "lift-twice-a-week": "Lift Twice a Week",
+  "add-a-scoop-of-beans": "Add a Scoop of Beans",
+  "take-an-alcohol-break": "Take an Alcohol Break",
+  "switch-your-cooking-salt": "Switch Your Cooking Salt",
+  "try-the-portfolio-diet": "Try the Portfolio Diet",
 };
 
 const reviewNames: Record<string, string> = {
@@ -122,6 +128,24 @@ export function articleParagraphs(body: string) {
     .split(/\n+/)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean);
+}
+
+const learnFigure = /^!\[([\s\S]+)\]\((\/learn\/[a-z0-9-]+\.svg)\)$/;
+
+export type ArticleBlock =
+  | { type: "paragraph"; text: string }
+  | { type: "figure"; src: string; alt: string };
+
+export function articleBlocks(body: string): ArticleBlock[] {
+  return articleParagraphs(body).map((paragraph) => {
+    const figure = learnFigure.exec(paragraph);
+
+    if (!figure || figure[2].includes("..")) {
+      return { type: "paragraph", text: paragraph };
+    }
+
+    return { type: "figure", src: figure[2], alt: figure[1] };
+  });
 }
 
 export function loginHref(href: string) {

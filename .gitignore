@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# source dump used to write the Learn migration; not part of the app
+/collective-proof-learn-site/

@@ -1,7 +1,7 @@
 export const LEARN_SQL_FILE = "cp-app/supabase/migrations/20261125180000_phase5_learn.sql";
 
 export const LEARN_SQL_MESSAGE =
-  "Learn guides need an update on the testing project whose id starts with mwxc and ends with kiyv. Run the Phase 4 file first if needed, then run cp-app/supabase/migrations/20261125180000_phase5_learn.sql, cp-app/supabase/migrations/20261126020000_learn_content.sql, and cp-app/supabase/migrations/20261126030000_learn_library.sql. Paste and run each whole file with nothing highlighted. The sourced guides stay drafts until a reviewer publishes them.";
+  "Learn guides need an update on the testing project whose id starts with mwxc and ends with kiyv. Run the Phase 4 file first if needed, then run cp-app/supabase/migrations/20261125180000_phase5_learn.sql, cp-app/supabase/migrations/20261126020000_learn_content.sql, cp-app/supabase/migrations/20261126030000_learn_library.sql, and cp-app/supabase/migrations/20261130210000_learn_site_copy.sql. Paste and run each whole file with nothing highlighted. The sourced guides stay drafts until a reviewer publishes them.";
 
 export const learnSections = [
   { id: "start_here", label: "Start here" },
