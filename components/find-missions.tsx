@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { LocalEvents } from "@/components/local-events";
 import { LogReadingButton } from "@/components/log-reading-button";
 import { MissionArt } from "@/components/mission-art";
+import { figuresForChallenge } from "@/lib/learn/figures";
 import type { LocalBoard } from "@/lib/events/types";
 import type { CatalogMission, MemberMission } from "@/lib/missions/types";
 import { emptyScore, gaugesFor } from "@/lib/reviews/present";
@@ -181,11 +182,19 @@ function ChallengeCard({
     mission.target === "blood_pressure" ? item.target === "blood_pressure" : item.target !== "blood_pressure",
   );
 
+  const sourceArt = figuresForChallenge(mission.slug)[0];
+
   return (
     <article className="protocol-tile">
       <Link className="protocol-tile-main" href={`/missions/${mission.slug}`}>
         <span className="protocol-art">
-          <MissionArt slug={mission.slug} variant="feature" />
+          {sourceArt ? (
+            // Source infographic from the Learn site. The app does not optimize graphics.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="protocol-source-art" src={sourceArt.src} alt={sourceArt.title} />
+          ) : (
+            <MissionArt slug={mission.slug} variant="feature" />
+          )}
         </span>
         <span className="protocol-body">
           {evidence ? (

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ChallengeForum } from "@/components/challenge-forum";
+import { LearnFigure } from "@/components/learn-figure";
 import { ChallengeRecord } from "@/components/challenge-record";
 import { UpdateChallenge } from "@/components/challenge-update";
 import { DayGrid } from "@/components/day-grid";
@@ -20,6 +21,7 @@ import { loadLinkedReadingIds, loadOwnReadings } from "@/lib/readings/load";
 import { sourceLabel } from "@/lib/experiments/types";
 import { SQL_MESSAGE } from "@/lib/missions/types";
 import { emptyScore, gaugesFor, outcomeNote } from "@/lib/reviews/present";
+import { figuresForChallenge } from "@/lib/learn/figures";
 import { loadReviewCatalog } from "@/lib/reviews/load";
 
 export async function generateMetadata({
@@ -91,6 +93,7 @@ export default async function MissionPage({
 
   const showStart = !enrollment && canStart;
   const instruction = instructionCopy(steps);
+  const sourceArt = figuresForChallenge(mission.slug);
   const guide = (
     <>
       {mission.amount ? <p>How much: {mission.amount}</p> : null}
@@ -145,6 +148,13 @@ export default async function MissionPage({
         <p>This experiment is hidden while a reviewer checks a report.</p>
       ) : null}
 
+      {sourceArt.length > 0 ? (
+        <div className="challenge-figures">
+          {sourceArt.map((figure) => (
+            <LearnFigure key={figure.src} src={figure.src} alt={figure.alt} />
+          ))}
+        </div>
+      ) : null}
       <div className="challenge-columns">
         <div className="challenge-main">
       {enrollment ? (

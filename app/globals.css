@@ -2622,10 +2622,43 @@ button:disabled {
 .learn-figure img {
   display: block;
   width: 100%;
+  max-width: 700px;
   height: auto;
   border: 1px solid var(--color-line);
   border-radius: 16px;
   background: white;
+}
+
+.learn-figure figcaption {
+  max-width: 700px;
+  margin-top: 0.45rem;
+  color: var(--color-muted-strong);
+  font-size: 0.92rem;
+}
+
+.learn-figure summary {
+  cursor: pointer;
+  color: var(--color-teal-deep);
+  font-weight: 700;
+}
+
+.learn-figure ol {
+  margin: 0.45rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.learn-figure li + li {
+  margin-top: 0.2rem;
+}
+
+.challenge-figures {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.challenge-figures .learn-figure {
+  margin: 0;
 }
 
 .bottom-line {
@@ -4838,6 +4871,14 @@ textarea.field {
 .protocol-art svg {
   width: 7.2rem;
   height: 7.2rem;
+}
+
+.protocol-source-art {
+  width: 100%;
+  height: 9.5rem;
+  object-fit: contain;
+  object-position: center;
+  background: #faf8f1;
 }
 
 .protocol-body {

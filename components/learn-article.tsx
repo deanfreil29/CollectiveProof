@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { LearnFigure } from "@/components/learn-figure";
 import { articleBlocks, loginHref, readTime, reviewedOn, sectionLabel } from "@/lib/learn/present";
 import type { LearnArticle } from "@/lib/learn/types";
 
@@ -50,11 +51,7 @@ export function LearnArticleView({ article, signedIn }: { article: LearnArticle;
       <div className="article-body">
         {blocks.map((block, index) =>
           block.type === "figure" ? (
-            <figure key={`${index}-${block.src}`} className="learn-figure">
-              {/* Source SVG served from public/learn. The app does not optimize graphics. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={block.src} alt={block.alt} />
-            </figure>
+            <LearnFigure key={`${index}-${block.src}`} src={block.src} alt={block.alt} />
           ) : (
             <p key={`${index}-${block.text.slice(0, 24)}`}>{block.text}</p>
           ),
