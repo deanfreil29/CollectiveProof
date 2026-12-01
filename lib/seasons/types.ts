@@ -1,7 +1,12 @@
 export const SEASONS_SQL_FILE = "cp-app/supabase/migrations/20261127170000_seasons_s1.sql";
 
 export const SEASONS_SQL_MESSAGE =
-  "Seasons need a database update on the testing project whose id starts with mwxc and ends with kiyv. Paste the WHOLE file cp-app/supabase/migrations/20261127170000_seasons_s1.sql into the SQL editor. If the editor shows [1 line collapsed], click the arrow beside the line numbers so the script opens. Click Run with nothing highlighted. Safe to re-run.";
+  "Seasons need a database update on the testing project whose id starts with mwxc and ends with kiyv. Paste the WHOLE file cp-app/supabase/migrations/20261127170000_seasons_s1.sql into the SQL editor. If the editor shows [1 line collapsed], click the arrow beside the line numbers so the script opens. Click Run with nothing highlighted. Safe to re-run. Re-running that file refreshes season_config. After it, paste cp-app/supabase/migrations/20261130190000_calendar_seasons.sql. Re-running the calendar file does not change season_config and does not overwrite season dates that are already saved.";
+
+export const CALENDAR_SEASONS_SQL_FILE = "cp-app/supabase/migrations/20261130190000_calendar_seasons.sql";
+
+export const CALENDAR_SEASONS_SQL_MESSAGE =
+  "Calendar seasons need a database update on the testing project whose id starts with mwxc and ends with kiyv. Paste the WHOLE file cp-app/supabase/migrations/20261130190000_calendar_seasons.sql into the SQL editor. If the editor shows [1 line collapsed], click the arrow beside the line numbers so the script opens. Click Run with nothing highlighted. Re-running does not change season_config and does not overwrite season dates that are already saved. Paste 20261127170000_seasons_s1.sql first if the seasons tables are not there yet.";
 
 export const DRAFT_REVIEW_LABEL = "DRAFT, needs review";
 
@@ -67,6 +72,21 @@ export const PHASE_LABEL: Record<SeasonPhase, string> = {
   finishing: "Finishing",
   final: "Final",
 };
+
+export function missingCalendarSeasonSql(error: { code?: string; message?: string } | null | undefined) {
+  if (!error) {
+    return false;
+  }
+
+  const message = error.message ?? "";
+  const missing =
+    error.code === "PGRST202" ||
+    error.code === "42883" ||
+    /Could not find the function/i.test(message) ||
+    /does not exist/i.test(message);
+
+  return missing && /ensure_calendar_seasons/i.test(message);
+}
 
 export function missingSeasonSql(error: { code?: string; message?: string } | null | undefined) {
   if (!error) {

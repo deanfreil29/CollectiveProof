@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 
 import { SeasonAdminForm } from "@/components/season-admin-form";
-import { SqlPaste } from "@/components/sql-paste";
+import { CalendarSqlPaste, SqlPaste } from "@/components/sql-paste";
 import { getSessionState } from "@/lib/auth/session";
 import { loadSeasonBundle } from "@/lib/seasons/load";
-import { formatSeasonDate, seasonPhase, utcToday } from "@/lib/seasons/rules";
+import { formatSeasonDate, seasonPhase, seasonToday } from "@/lib/seasons/rules";
 import { PHASE_LABEL } from "@/lib/seasons/types";
 
 export const metadata: Metadata = { title: "Seasons" };
@@ -22,16 +22,21 @@ export default async function AdminSeasonsPage() {
   }
 
   const bundle = await loadSeasonBundle();
-  const today = utcToday();
+  const today = seasonToday();
 
   return (
     <div className="stack">
       <h1>Seasons</h1>
       {bundle.needsSql ? <SqlPaste /> : null}
+      {!bundle.needsSql && bundle.needsCalendarSql ? <CalendarSqlPaste /> : null}
       {bundle.failed ? <p>Seasons could not be loaded. Refresh and try again.</p> : null}
       {bundle.needsSql || bundle.failed ? null : (
         <>
-          {bundle.seasons.length === 0 ? <p>No seasons yet. Type one below. Nothing is filled in for you.</p> : null}
+          {bundle.seasons.length === 0 ? (
+            <p>No seasons yet. You do not type the next quarter. The calendar SQL adds it.</p>
+          ) : (
+            <p>Saved seasons stay as they are. The calendar SQL does not overwrite their dates.</p>
+          )}
           {bundle.seasons.map((season) => (
             <article key={season.id} className="card stack">
               <h2>{season.name}</h2>

@@ -9,8 +9,9 @@ import { loadProposals } from "@/lib/experiments/load";
 import { loadLocalEvents } from "@/lib/events/load";
 import { loadMissionHome } from "@/lib/missions/load";
 import { loadMyStanding, loadReviewCatalog } from "@/lib/reviews/load";
+import { nextSeasonCountdown } from "@/lib/seasons/countdown";
 import { loadSeasonBundle } from "@/lib/seasons/load";
-import { dashboardSeasonHome, utcToday } from "@/lib/seasons/rules";
+import { dashboardSeasonHome, seasonToday } from "@/lib/seasons/rules";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Challenges" };
@@ -37,7 +38,9 @@ export default async function MissionsPage({
     loadSeasonBundle(),
     loadLocalEvents(),
   ]);
-  const seasonView = dashboardSeasonHome(seasons.seasons, seasons.entries, utcToday());
+  const today = seasonToday();
+  const seasonView = dashboardSeasonHome(seasons.seasons, seasons.entries, today);
+  const nextSeason = seasons.failed ? null : nextSeasonCountdown(seasons.seasons, today);
   const { data } = await supabase
     .from("readings")
     .select("metric, value, unit, measured_at")
@@ -56,8 +59,12 @@ export default async function MissionsPage({
           joined: seasonView.joined,
           joinHref: seasonView.joinHref,
           joinLabel: seasonView.joinLabel,
-          showJoin: seasonView.showJoin || seasons.needsSql,
+          showJoin: seasonView.showJoin,
           failed: seasons.failed,
+          nextLabel: nextSeason?.label ?? null,
+          enrollmentOpen: seasonView.enrollmentOpen,
+          registrationOpensLabel: seasonView.registrationOpensLabel,
+          pendingSql: (seasons.needsSql || seasons.needsCalendarSql) && seasons.seasons.length === 0,
         }}
         missions={home.missions}
         enrollments={home.enrollments}

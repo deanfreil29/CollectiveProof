@@ -14,11 +14,22 @@ Users can do any mix of missions during the season. Missions do not affect ranki
 
 Work done before the season start does not count. Everyone's clock starts the same day.
 
-Four seasons per year, on calendar quarters: Winter (Jan-Mar), Spring (Apr-Jun), Summer (Jul-Sep), Fall (Oct-Dec).
+Four seasons per year, on calendar quarters, using America/Los_Angeles calendar dates (January 1 is the date, not a UTC instant):
 
-An admin creates each season in the admin dashboard with explicit dates (do not auto-generate dates).
+- Winter: January 1 through March 31
+- Spring: April 1 through June 30
+- Summer: July 1 through September 30
+- Fall: October 1 through December 31
 
-Example timeline: Winter 2027
+Enrollment opens 28 days before `starts_on` and closes on `starts_on`. Winter 2027 starts 2027-01-01, so enrollment opens 2026-12-04 and closes 2027-01-01. The slug is `winter-2027`.
+
+`ensure_calendar_seasons` inserts the quarter that contains today and the next quarter. It also inserts the following quarter when that quarter's enrollment is already open or opens within 28 days. With a 28-day lead, a normal run adds the current quarter and the next one. Opening a season screen calls the same function, so the next quarter appears without a typed date and without pg_cron. Insert uses `on conflict (slug) do nothing`. A re-run does not change a season that already exists, does not change `season_config`, and does not delete a season an admin added. The admin form can still add a season that is not already on the list. It does not edit a saved season.
+
+The LDL finish window on a calendar season is the last 14 days of the quarter (`ends_on` minus 13 days) through 14 days after `ends_on`. Official results are the next day. Winter 2027's finish window is 2027-03-18 through 2027-04-14, and official results are 2027-04-15. That is the shape in the table below (last 2 weeks of the season, plus 2 weeks after, results the next day) anchored on the quarter end.
+
+The table below is the earlier 13-week illustration, with Winter 2027 starting January 4. It is not the season the calendar creates. Section 14 still uses that illustration. Those runners are not seeded.
+
+Example timeline from the earlier illustration: Winter 2027
 
 | Field | Date |
 | --- | --- |
@@ -379,7 +390,7 @@ Phase S1:
 | --- | --- |
 | Season list | `/seasons` |
 | Cholesterol registration, one step per screen | `/seasons/[slug]/register` |
-| Admin create-a-season form. Every date is typed. Nothing is auto-filled. | `/admin/seasons` |
+| Admin seasons page. Calendar quarters are listed. The form adds a season that is not already there. It does not edit saved dates. | `/admin/seasons` |
 | Baseline check | `POST /api/seasons/baseline` |
 | Register | `POST /api/seasons/register` |
 | Create season | `POST /api/admin/seasons` |
@@ -397,7 +408,7 @@ Later jobs, using the dates on the season row and the rules in this file:
 - Stop new entries at `starts_on`. The register function already does this on write.
 - Accept finish LDL readings from `ldl_finish_window_start` through `ldl_finish_window_end`.
 - On `official_results_on`, compute section 6, write `rank_snapshots`, and make the season report available.
-- Do not auto-generate the next quarter's dates. An admin types each season.
+- The next quarter comes from `ensure_calendar_seasons` when a season screen loads. There is no pg_cron job. Do not overwrite a season row that already exists.
 
 ## 14. Test cases
 
@@ -440,7 +451,7 @@ Additional assertions:
 
 ## 15. Build phases
 
-Only S1 is in the app. Do not start S2–S6 from this file until that phase is requested. Do not seed seasons or these runners.
+S1 registration is in the app, and calendar-quarter seasons are added by the later migration. Do not start S2–S6 from this file until that phase is requested. Do not seed runners or lab results.
 
 | Phase | Builds | Does not build |
 | --- | --- | --- |
@@ -449,7 +460,7 @@ Only S1 is in the app. Do not start S2–S6 from this file until that phase is r
 | S3 | Finish readings and section 6 scoring. `score` and `tier` get written here. | The public board. |
 | S4 | Divisions and participant leaderboards. | Medals and the report. |
 | S5 | Medals, Hit My Goal, the forum, and home-meter splits when `home_meter_splits` is true. | Official results. |
-| S6 | Stripe at `season_entry_price_cents`, the jobs in section 13, `rank_snapshots`, and the season report. | Auto-generated season dates. |
+| S6 | Stripe at `season_entry_price_cents`, the jobs in section 13, `rank_snapshots`, and the season report. | Overwriting a season that is already saved. Calendar quarters are created by the calendar migration. |
 
 ## 16. Open decisions
 
@@ -469,8 +480,14 @@ These are the settled draft defaults. They live in `season_config` with `draft` 
 
 `OUTLIER` 40/70 means `outlier_no_meds_pct` 40 and `outlier_any_meds_pct` 70. A drop over that percent is the outlier review in section 6a. Exactly 40 or exactly 70 is not over.
 
-## Database file
+## Database files
 
-Paste the whole migration into the testing project (id starts with mwxc and ends with kiyv). If the editor shows [1 line collapsed], click the arrow beside the line numbers so the script opens. Click Run with nothing highlighted. Safe to re-run. Re-running refreshes the draft `season_config` rows in this file.
+Paste each whole migration into the testing project (id starts with mwxc and ends with kiyv). If the editor shows [1 line collapsed], click the arrow beside the line numbers so the script opens. Click Run with nothing highlighted.
+
+S1 creates the tables and the draft `season_config` rows. Re-running S1 still refreshes those `season_config` rows. Do not re-run it if those keys have been edited.
+
+Calendar seasons are the later file. Re-running it does not change `season_config` and does not overwrite season dates that are already saved.
 
 [20261127170000_seasons_s1.sql](../supabase/migrations/20261127170000_seasons_s1.sql)
+
+[20261130190000_calendar_seasons.sql](../supabase/migrations/20261130190000_calendar_seasons.sql)

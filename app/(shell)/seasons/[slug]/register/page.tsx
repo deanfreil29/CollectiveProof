@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { SeasonRegisterForm } from "@/components/season-register-form";
-import { DraftNote, SqlPaste } from "@/components/sql-paste";
+import { CalendarSqlPaste, DraftNote, SqlPaste } from "@/components/sql-paste";
 import { LogoutButton } from "@/components/logout-button";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { parseIsoDate } from "@/lib/auth/age";
@@ -16,7 +16,7 @@ import {
   openBaselineWindow,
   seasonFlair,
   seasonPhase,
-  utcToday,
+  seasonToday,
 } from "@/lib/seasons/rules";
 import { BP_LATER_FALLBACK, PAYMENT_NOTE_FALLBACK, PHASE_LABEL } from "@/lib/seasons/types";
 
@@ -35,7 +35,7 @@ export default async function SeasonRegisterPage({ params }: { params: Promise<{
     loadSeasonProfile(session.profile.id),
     loadMissionHome(),
   ]);
-  const today = utcToday();
+  const today = seasonToday();
 
   if (bundle.needsSql) {
     return (
@@ -61,7 +61,7 @@ export default async function SeasonRegisterPage({ params }: { params: Promise<{
     return (
       <div className="stack">
         <h1 className="page-title">Season</h1>
-        <p className="card">That season is not on the list.</p>
+        {bundle.needsCalendarSql ? <CalendarSqlPaste /> : <p className="card">That season is not on the list.</p>}
         <Link className="btn-secondary" href="/seasons">
           Back to seasons
         </Link>

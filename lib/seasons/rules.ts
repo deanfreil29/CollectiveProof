@@ -1,21 +1,84 @@
-import { parseIsoDate } from "@/lib/auth/age";
+import { parseIsoDate } from "../auth/age.ts";
 
-import { MAX_PERSONAL_GOAL, PHASE_LABEL, type SeasonEntryRow, type SeasonPhase, type SeasonRow } from "@/lib/seasons/types";
+import { pacificCalendarDay } from "./countdown.ts";
+import { MAX_PERSONAL_GOAL, PHASE_LABEL, type SeasonEntryRow, type SeasonPhase, type SeasonRow } from "./types.ts";
 
 export type SeasonDates = Pick<
   SeasonRow,
   "registrationOpens" | "startsOn" | "endsOn" | "officialResultsOn"
 >;
 
-export function utcToday(now = new Date()) {
-  return now.toISOString().slice(0, 10);
-}
+/** Enrollment opens this many days before starts_on. Keep it aligned with the calendar seasons SQL. */
+export const ENROLLMENT_LEAD_DAYS = 28;
+
+/** America/Los_Angeles calendar date. The same day season_phase_on uses in the database. */
+export const seasonToday = pacificCalendarDay;
 
 export function addUtcDays(isoDate: string, days: number) {
   const [year, month, day] = isoDate.split("-").map(Number);
   const date = new Date(Date.UTC(year, month - 1, day));
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
+}
+
+export function addUtcMonths(isoDate: string, months: number) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1 + months, day));
+
+  if (date.getUTCDate() !== day) {
+    throw new Error("Month math landed on a different day.");
+  }
+
+  return date.toISOString().slice(0, 10);
+}
+
+export function quarterStartOn(isoDate: string) {
+  const [year, month] = isoDate.split("-").map(Number);
+  const startMonth = Math.floor((month - 1) / 3) * 3 + 1;
+  return `${year}-${String(startMonth).padStart(2, "0")}-01`;
+}
+
+const SEASON_QUARTERS = ["Winter", "Spring", "Summer", "Fall"] as const;
+
+export type SeasonQuarter = (typeof SEASON_QUARTERS)[number];
+
+/** Quarter bounds, 28-day enrollment, and the finish window. Same dates as ensure_calendar_seasons. */
+export function calendarQuarterSeason(startsOn: string): SeasonDraftInput {
+  const [year, month, day] = startsOn.split("-").map(Number);
+  const quarterIndex = Math.floor((month - 1) / 3);
+  const name = SEASON_QUARTERS[quarterIndex];
+  const quarterMonth = quarterIndex * 3 + 1;
+
+  if (!name || day !== 1 || month !== quarterMonth) {
+    throw new Error("A calendar season starts on January 1, April 1, July 1, or October 1.");
+  }
+
+  const endsOn = addUtcDays(addUtcMonths(startsOn, 3), -1);
+  const ldlFinishWindowEnd = addUtcDays(endsOn, 14);
+
+  return {
+    slug: `${name.toLowerCase()}-${year}`,
+    name: `${name} ${year}`,
+    registrationOpens: addUtcDays(startsOn, -ENROLLMENT_LEAD_DAYS),
+    startsOn,
+    endsOn,
+    ldlFinishWindowStart: addUtcDays(endsOn, -13),
+    ldlFinishWindowEnd,
+    officialResultsOn: addUtcDays(ldlFinishWindowEnd, 1),
+  };
+}
+
+export function seasonsToEnsure(today: string) {
+  const current = quarterStartOn(today);
+  const next = addUtcMonths(current, 3);
+  const following = addUtcMonths(next, 3);
+  const starts = [current, next];
+
+  if (addUtcDays(following, -ENROLLMENT_LEAD_DAYS) <= addUtcDays(today, ENROLLMENT_LEAD_DAYS)) {
+    starts.push(following);
+  }
+
+  return starts.map(calendarQuarterSeason);
 }
 
 export function daysBetween(fromIso: string, toIso: string) {
@@ -175,18 +238,17 @@ export function dashboardSeasonHome(seasons: SeasonRow[], entries: SeasonEntryRo
     .filter((season) => seasonPhase(season, today) === "active")
     .sort((left, right) => left.endsOn.localeCompare(right.endsOn))[0];
   const named = open ?? upcoming ?? active ?? null;
+  const focus = open ?? upcoming ?? null;
 
   return {
     joined,
-    joinHref: open ? `/seasons/${open.slug}/register` : "/seasons",
+    joinHref: focus ? `/seasons/${focus.slug}/register` : "/seasons",
     joinLabel: named ? seasonQuarter(named.name, named.startsOn) : quarterFromMonth(Number(today.slice(5, 7))),
     showJoin: joined.length === 0 || Boolean(open),
+    enrollmentOpen: Boolean(open),
+    registrationOpensLabel: !open && upcoming ? formatSeasonDate(upcoming.registrationOpens) : null,
   };
 }
-
-const SEASON_QUARTERS = ["Winter", "Spring", "Summer", "Fall"] as const;
-
-export type SeasonQuarter = (typeof SEASON_QUARTERS)[number];
 
 function seasonQuarter(name: string, startsOn: string): SeasonQuarter {
   const match = /\b(winter|spring|summer|fall)\b/i.exec(name);

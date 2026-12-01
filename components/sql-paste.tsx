@@ -1,4 +1,9 @@
-import { SEASONS_SQL_FILE, SEASONS_SQL_MESSAGE } from "@/lib/seasons/types";
+import {
+  CALENDAR_SEASONS_SQL_FILE,
+  CALENDAR_SEASONS_SQL_MESSAGE,
+  SEASONS_SQL_FILE,
+  SEASONS_SQL_MESSAGE,
+} from "@/lib/seasons/types";
 
 export function DraftNote({ label }: { label: string }) {
   return (
@@ -16,6 +21,22 @@ export function SqlPaste() {
       <p>{SEASONS_SQL_MESSAGE}</p>
       <p>
         <code>{SEASONS_SQL_FILE}</code>
+      </p>
+      <p>{CALENDAR_SEASONS_SQL_MESSAGE}</p>
+      <p>
+        <code>{CALENDAR_SEASONS_SQL_FILE}</code>
+      </p>
+    </section>
+  );
+}
+
+export function CalendarSqlPaste() {
+  return (
+    <section className="card stack" aria-labelledby="calendar-seasons-sql-title">
+      <h2 id="calendar-seasons-sql-title">Paste the calendar seasons SQL</h2>
+      <p>{CALENDAR_SEASONS_SQL_MESSAGE}</p>
+      <p>
+        <code>{CALENDAR_SEASONS_SQL_FILE}</code>
       </p>
     </section>
   );

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { parseSeasonConfig, emptySeasonConfig } from "@/lib/seasons/config";
-import { missingSeasonSql, type SeasonEntryRow, type SeasonRow } from "@/lib/seasons/types";
+import { missingCalendarSeasonSql, missingSeasonSql, type SeasonEntryRow, type SeasonRow } from "@/lib/seasons/types";
 import { createClient } from "@/lib/supabase/server";
 
 function isoDate(value: unknown) {
@@ -70,6 +70,8 @@ function asEntry(value: unknown, rankableByEntry: Map<string, boolean>): SeasonE
 
 export async function loadSeasonBundle() {
   const { supabase } = await createClient();
+  const ensured = await supabase.rpc("ensure_calendar_seasons");
+  const needsCalendarSql = missingCalendarSeasonSql(ensured.error);
   const [seasons, entries, config, scores] = await Promise.all([
     supabase
       .from("seasons")
@@ -86,6 +88,7 @@ export async function loadSeasonBundle() {
   if (missingSeasonSql(error)) {
     return {
       needsSql: true as const,
+      needsCalendarSql,
       failed: false as const,
       seasons: [] as SeasonRow[],
       entries: [] as SeasonEntryRow[],
@@ -96,6 +99,7 @@ export async function loadSeasonBundle() {
   if (error) {
     return {
       needsSql: false as const,
+      needsCalendarSql,
       failed: true as const,
       seasons: [] as SeasonRow[],
       entries: [] as SeasonEntryRow[],
@@ -125,6 +129,7 @@ export async function loadSeasonBundle() {
 
   return {
     needsSql: false as const,
+    needsCalendarSql,
     failed: false as const,
     seasons: (seasons.data ?? []).map(asSeason).filter((row): row is SeasonRow => row !== null),
     entries: (entries.data ?? [])

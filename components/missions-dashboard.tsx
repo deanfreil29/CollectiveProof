@@ -51,6 +51,10 @@ export function MissionsDashboard({
     joinLabel: string;
     showJoin: boolean;
     failed: boolean;
+    nextLabel: string | null;
+    enrollmentOpen: boolean;
+    registrationOpensLabel: string | null;
+    pendingSql: boolean;
   };
   missions: CatalogMission[];
   enrollments: MemberMission[];
@@ -109,6 +113,10 @@ export function MissionsDashboard({
               joinLabel={seasonHome.joinLabel}
               showJoin={seasonHome.showJoin}
               failed={seasonHome.failed}
+              nextLabel={seasonHome.nextLabel}
+              enrollmentOpen={seasonHome.enrollmentOpen}
+              registrationOpensLabel={seasonHome.registrationOpensLabel}
+              pendingSql={seasonHome.pendingSql}
             />
             <Link className="local-tile" href="/missions?view=local">
               <span className="local-tile-copy">

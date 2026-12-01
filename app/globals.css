@@ -5014,6 +5014,11 @@ textarea.field {
   margin: 0;
 }
 
+.season-countdown {
+  margin: 0;
+  font-weight: 700;
+}
+
 .season-home-empty a {
   display: inline-flex;
   align-items: center;

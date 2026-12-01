@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { DraftNote } from "@/components/sql-paste";
+import { nextSeasonCountdown } from "@/lib/seasons/countdown";
 import {
   baselineWindow,
   countdownCopy,
@@ -9,7 +10,7 @@ import {
   pickCurrentSeason,
   seasonFlair,
   seasonPhase,
-  utcToday,
+  seasonToday,
 } from "@/lib/seasons/rules";
 import { PHASE_LABEL, type SeasonEntryRow, type SeasonRow } from "@/lib/seasons/types";
 
@@ -21,7 +22,7 @@ export function SeasonHub({
   rankNote,
   reviewLabel,
   baselineDays,
-  today = utcToday(),
+  today = seasonToday(),
 }: {
   seasons: SeasonRow[];
   entries: SeasonEntryRow[];
@@ -32,8 +33,14 @@ export function SeasonHub({
   baselineDays: number | null;
   today?: string;
 }) {
+  const nextSeason = nextSeasonCountdown(seasons, today);
+  const registering = seasons
+    .filter((season) => seasonPhase(season, today) === "registration")
+    .sort((left, right) => left.startsOn.localeCompare(right.startsOn));
   const current = pickCurrentSeason(seasons, today);
-  const rest = seasons.filter((season) => season.id !== current?.id);
+  const lead = registering.filter((season) => season.id !== current?.id);
+  const shown = new Set<string>([...lead.map((season) => season.id), ...(current ? [current.id] : [])]);
+  const rest = seasons.filter((season) => !shown.has(season.id));
   const past = rest
     .filter((season) => {
       const phase = seasonPhase(season, today);
@@ -47,15 +54,37 @@ export function SeasonHub({
   return (
     <div className="stack">
       <h1 className="page-title">Seasons</h1>
+      {nextSeason ? <p className="season-countdown">{nextSeason.label}</p> : null}
       {seasons.length === 0 ? (
         <section className="card stack">
           <h2>No seasons yet</h2>
-          <p>An admin creates a season from the review desk. Nothing is filled in until they type the name and dates.</p>
+          <p>
+            Seasons follow the calendar. Winter is January 1 through March 31, Spring is April 1 through June 30,
+            Summer is July 1 through September 30, and Fall is October 1 through December 31. Enrollment opens 28
+            days before the start.
+          </p>
           {admin ? (
             <Link className="btn-primary" href="/admin/seasons">
-              Create a season
+              Seasons desk
             </Link>
           ) : null}
+        </section>
+      ) : null}
+      {lead.length > 0 ? (
+        <section className="stack" aria-labelledby="open-seasons-title">
+          <h2 id="open-seasons-title">Open for registration</h2>
+          {lead.map((season) => (
+            <SeasonCard
+              key={season.id}
+              season={season}
+              entry={entries.find((item) => item.seasonId === season.id)}
+              today={today}
+              closedText={closedText}
+              rankNote={rankNote}
+              reviewLabel={reviewLabel}
+              baselineDays={baselineDays}
+            />
+          ))}
         </section>
       ) : null}
       {current ? (
