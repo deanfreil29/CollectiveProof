@@ -7,6 +7,7 @@ import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
 import { loadProposals } from "@/lib/experiments/load";
 import { loadLocalEvents } from "@/lib/events/load";
+import { loadSeasonCohorts } from "@/lib/engagement/load";
 import { loadMissionHome } from "@/lib/missions/load";
 import { loadMyStanding, loadReviewCatalog } from "@/lib/reviews/load";
 import { nextSeasonCountdown } from "@/lib/seasons/countdown";
@@ -29,7 +30,7 @@ export default async function MissionsPage({
 
   const params = await searchParams;
   const initialView = params.view === "find" || params.view === "local" ? params.view : "mine";
-  const [{ supabase }, home, catalog, proposals, standing, seasons, localEvents] = await Promise.all([
+  const [{ supabase }, home, catalog, proposals, standing, seasons, localEvents, cohorts] = await Promise.all([
     createClient(),
     loadMissionHome(),
     loadReviewCatalog(),
@@ -37,9 +38,11 @@ export default async function MissionsPage({
     loadMyStanding(),
     loadSeasonBundle(),
     loadLocalEvents(),
+    loadSeasonCohorts(),
   ]);
   const today = seasonToday();
-  const seasonView = dashboardSeasonHome(seasons.seasons, seasons.entries, today);
+  const cohortMap = Object.fromEntries(cohorts.cohorts.map((row) => [row.seasonId, row.enrolled]));
+  const seasonView = dashboardSeasonHome(seasons.seasons, seasons.entries, today, cohortMap);
   const nextSeason = seasons.failed ? null : nextSeasonCountdown(seasons.seasons, today);
   const { data } = await supabase
     .from("readings")

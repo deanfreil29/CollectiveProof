@@ -17,6 +17,7 @@ type RpcBody = {
   reminder?: string | null;
   helpful?: number;
   voted?: boolean;
+  checkedInToday?: number;
 };
 
 export function missingMissionSql(error: RpcError | null) {
@@ -82,6 +83,7 @@ export async function postRpc(name: string, args: Record<string, unknown>) {
       reminder: result.reminder,
       ...(typeof result.helpful === "number" ? { helpful: result.helpful } : {}),
       ...(typeof result.voted === "boolean" ? { voted: result.voted } : {}),
+      ...(typeof result.checkedInToday === "number" ? { checkedInToday: result.checkedInToday } : {}),
     },
     200,
     cacheHeaders,

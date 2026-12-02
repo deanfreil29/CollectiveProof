@@ -40,6 +40,15 @@ export function SeasonHome({
         <Link key={season.id} className="season-home-entry" href={season.href}>
           <strong>{season.flair}</strong>
           <span>{season.detail}</span>
+          {season.enrolled && season.enrolled > 1 ? (
+            <span className="belonging-note">{season.enrolled} people in this cohort</span>
+          ) : null}
+          {season.daysLeft !== null ? (
+            <span className="stat-note">
+              {season.daysLeft === 0 ? "Last day of this phase" : `${season.daysLeft} days left`}
+            </span>
+          ) : null}
+          {season.nextReadingLabel ? <span className="stat-note">{season.nextReadingLabel}</span> : null}
         </Link>
       ))}
       {!failed && joined.length === 0 && pendingSql ? (

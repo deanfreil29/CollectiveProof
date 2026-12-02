@@ -148,6 +148,9 @@ export default async function MissionPage({
           a prescription.
         </p>
       ) : null}
+      {mission.memberCount > 1 ? (
+        <p className="belonging-note">{mission.memberCount} people doing this with you</p>
+      ) : null}
       {mission.type === "community" && mission.status === "unlisted" ? (
         <p>Unlisted until 10 members join. {mission.memberCount} so far.</p>
       ) : null}

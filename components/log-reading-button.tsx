@@ -12,6 +12,7 @@ export function LogReadingButton({
   title = "Log reading",
   detail,
   buttonClass = "btn-primary",
+  confirmCopy,
 }: {
   condition: "blood_pressure" | "cholesterol";
   unitPreference: "mg_dl" | "mmol_l";
@@ -20,6 +21,7 @@ export function LogReadingButton({
   title?: string;
   detail?: string;
   buttonClass?: string;
+  confirmCopy?: string;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -66,6 +68,7 @@ export function LogReadingButton({
           initialMode={condition}
           embedded
           showHeading={false}
+          successCopy={confirmCopy}
         />
       </dialog>
     </>

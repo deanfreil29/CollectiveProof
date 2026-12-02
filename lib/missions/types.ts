@@ -10,6 +10,7 @@ export type CatalogMission = {
   difficulty: string | null;
   conditions: string[];
   copyApproved: boolean;
+  withYou: number;
 };
 
 export type MemberMission = {
@@ -28,6 +29,8 @@ export type MemberMission = {
   resultTag: "clean" | "combo" | null;
   logDates: string[];
   checkInWeeks: number[];
+  withYou: number;
+  checkedInToday: number;
 };
 
 export type MissionReading = {

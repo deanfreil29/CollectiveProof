@@ -14,6 +14,7 @@ import { ProposalList } from "@/components/proposal-list";
 import { NumbersCard, type ReadingRow } from "@/components/numbers-card";
 import { RankCard } from "@/components/rank-card";
 import { SeasonHome } from "@/components/season-home";
+import { VitalsRitual } from "@/components/vitals-ritual";
 import type { Proposal, ProposalNote } from "@/lib/experiments/types";
 import { type CatalogMission, type MemberMission } from "@/lib/missions/types";
 import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
@@ -92,6 +93,14 @@ export function MissionsDashboard({
               challenges={enrollments
                 .filter((mission) => mission.status === "active")
                 .map((mission) => ({ id: mission.id, name: mission.name, target: mission.target }))}
+            />
+            <VitalsRitual
+              condition={progressCondition}
+              unitPreference={unitPreference}
+              challenges={enrollments
+                .filter((mission) => mission.status === "active")
+                .map((mission) => ({ id: mission.id, name: mission.name, target: mission.target }))}
+              seasons={seasonHome.joined}
             />
             <RankCard standing={standing.standing} needsSql={standing.needsSql} failed={standing.failed} />
             <SeasonHome

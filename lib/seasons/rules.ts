@@ -198,12 +198,21 @@ export function pickCurrentSeason<T extends SeasonDates>(seasons: T[], today: st
 
 export type DashboardSeason = {
   id: string;
+  seasonId: string;
   flair: string;
   detail: string;
   href: string;
+  daysLeft: number | null;
+  enrolled: number | null;
+  nextReadingLabel: string | null;
 };
 
-export function dashboardSeasonHome(seasons: SeasonRow[], entries: SeasonEntryRow[], today: string) {
+export function dashboardSeasonHome(
+  seasons: SeasonRow[],
+  entries: SeasonEntryRow[],
+  today: string,
+  cohorts: Record<string, number> = {},
+) {
   const joined: DashboardSeason[] = entries.flatMap((entry) => {
     const season = seasons.find((item) => item.id === entry.seasonId);
 
@@ -212,13 +221,23 @@ export function dashboardSeasonHome(seasons: SeasonRow[], entries: SeasonEntryRo
     }
 
     const phase = seasonPhase(season, today);
+    const daysLeft =
+      phase === "active"
+        ? Math.max(0, daysBetween(today, season.endsOn))
+        : phase === "registration" || phase === "upcoming"
+          ? Math.max(0, daysBetween(today, season.startsOn))
+          : null;
 
     return [
       {
         id: entry.id,
+        seasonId: season.id,
         flair: seasonFlair(season.name, entry.bibNumber),
         detail: `${PHASE_LABEL[phase]}. ${countdownCopy(season, today)}`,
         href: `/seasons/${season.slug}/register`,
+        daysLeft,
+        enrolled: cohorts[season.id] ?? null,
+        nextReadingLabel: nextSeasonReadingLabel(season, phase, today),
       },
     ];
   });
@@ -248,6 +267,30 @@ export function dashboardSeasonHome(seasons: SeasonRow[], entries: SeasonEntryRo
     enrollmentOpen: Boolean(open),
     registrationOpensLabel: !open && upcoming ? formatSeasonDate(upcoming.registrationOpens) : null,
   };
+}
+
+function nextSeasonReadingLabel(season: SeasonRow, phase: SeasonPhase, today: string) {
+  if (phase === "registration" || phase === "upcoming") {
+    return `Baseline LDL before ${formatSeasonDate(season.startsOn)}`;
+  }
+
+  if (phase === "active") {
+    if (today < season.ldlFinishWindowStart) {
+      return `Next season reading window opens ${formatSeasonDate(season.ldlFinishWindowStart)}`;
+    }
+
+    if (today <= season.ldlFinishWindowEnd) {
+      return `Finish LDL due by ${formatSeasonDate(season.ldlFinishWindowEnd)}`;
+    }
+
+    return `Finish window closed ${formatSeasonDate(season.ldlFinishWindowEnd)}`;
+  }
+
+  if (phase === "finishing") {
+    return `Finish LDL was due by ${formatSeasonDate(season.ldlFinishWindowEnd)}`;
+  }
+
+  return null;
 }
 
 function seasonQuarter(name: string, startsOn: string): SeasonQuarter {

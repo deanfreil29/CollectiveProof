@@ -1,0 +1,54 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+
+import { GetStarted } from "@/components/get-started";
+import { MedicalDisclaimer } from "@/components/status-screens";
+import { getSessionState } from "@/lib/auth/session";
+import { loadSeasonCohorts } from "@/lib/engagement/load";
+import { loadMissionHome } from "@/lib/missions/load";
+import { loadSeasonBundle } from "@/lib/seasons/load";
+import { dashboardSeasonHome, seasonToday } from "@/lib/seasons/rules";
+import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Get started" };
+
+export default async function GetStartedPage() {
+  const session = await getSessionState();
+
+  if (session.status !== "ready") {
+    return null;
+  }
+
+  const [{ supabase }, home, seasons, cohorts] = await Promise.all([
+    createClient(),
+    loadMissionHome(),
+    loadSeasonBundle(),
+    loadSeasonCohorts(),
+  ]);
+  const { data: profile } = await supabase.from("profiles").select("reminder_time").maybeSingle();
+  const reminder =
+    typeof profile?.reminder_time === "string" ? profile.reminder_time.slice(0, 5) : null;
+  const today = seasonToday();
+  const cohortMap = Object.fromEntries(cohorts.cohorts.map((row) => [row.seasonId, row.enrolled]));
+  const seasonView = dashboardSeasonHome(seasons.seasons, seasons.entries, today, cohortMap);
+  const active = home.enrollments.find((mission) => mission.status === "active") ?? null;
+
+  if (home.needsSql) {
+    redirect("/missions");
+  }
+
+  return (
+    <div className="dash">
+      <GetStarted
+        missions={home.missions}
+        reminder={reminder}
+        unitPreference={session.profile.unit_preference}
+        focus={session.profile.focus}
+        seasons={seasonView.joined}
+        hasActive={Boolean(active)}
+        activeSlug={active?.slug ?? null}
+      />
+      <MedicalDisclaimer />
+    </div>
+  );
+}

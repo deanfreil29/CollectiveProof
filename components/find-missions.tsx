@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { LogReadingButton } from "@/components/log-reading-button";
 import { MissionArt } from "@/components/mission-art";
+import { withYouCopy } from "@/lib/engagement/present";
 import type { CatalogMission, MemberMission } from "@/lib/missions/types";
 import { emptyScore, gaugesFor } from "@/lib/reviews/present";
 import type { ReviewListItem, Scorecard } from "@/lib/reviews/types";
@@ -170,6 +171,7 @@ function ChallengeCard({
     true,
   ).find((gauge) => gauge.label === "Community outcome");
   const evidence = evidenceLabel(score?.science);
+  const withYou = withYouCopy(mission.withYou || enrollment?.withYou);
 
   const sameKind = challenges.filter((item) =>
     mission.target === "blood_pressure" ? item.target === "blood_pressure" : item.target !== "blood_pressure",
@@ -188,6 +190,7 @@ function ChallengeCard({
             </span>
           ) : null}
           <strong>{mission.name}</strong>
+          {withYou ? <span className="belonging-note">{withYou}</span> : null}
           <span className="impact-box">
             <span>Member-reported change</span>
             <strong>{ready ? outcome?.value : "Not enough results yet"}</strong>

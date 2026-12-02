@@ -22,6 +22,7 @@ export function ReadingForm({
   initialMode,
   embedded = false,
   showHeading = true,
+  successCopy,
 }: {
   challenges?: ShareChallenge[];
   unitPreference: "mg_dl" | "mmol_l";
@@ -29,6 +30,7 @@ export function ReadingForm({
   initialMode?: Mode;
   embedded?: boolean;
   showHeading?: boolean;
+  successCopy?: string;
 }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>(initialMode ?? (suggested === "cholesterol" || (suggested && lipidTargets.has(suggested)) ? "cholesterol" : "blood_pressure"));
@@ -87,7 +89,12 @@ export function ReadingForm({
       setConfirming(false);
       setValues({});
       setFlags(body.redFlags ?? []);
-      setMessage(body.message || (body.redFlags?.length ? "" : "Saved."));
+      setMessage(
+        body.message ||
+          (body.redFlags?.length
+            ? ""
+            : successCopy || "Saved. That reading is on your record for challenges and seasons."),
+      );
       router.refresh();
     } finally {
       setPending(false);

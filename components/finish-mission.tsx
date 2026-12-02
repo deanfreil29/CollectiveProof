@@ -46,7 +46,7 @@ export function FinishMission({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ enrollmentId, today: localToday() }),
       });
-      const body = (await response.json()) as { ok?: boolean; message?: string };
+      const body = (await response.json()) as { ok?: boolean; message?: string; checkedInToday?: number };
 
       if (!response.ok || !body.ok) {
         setCheckMessage(body.message || "Something went wrong. Try again.");
@@ -54,6 +54,13 @@ export function FinishMission({
       }
 
       setMarked(true);
+      if (typeof body.checkedInToday === "number" && body.checkedInToday > 1) {
+        setCheckMessage(`You’re one of ${body.checkedInToday} who checked in today.`);
+      } else if (typeof body.checkedInToday === "number" && body.checkedInToday === 1) {
+        setCheckMessage("You’re the first to check in today.");
+      } else {
+        setCheckMessage("Checked in for today.");
+      }
       router.refresh();
     } finally {
       checkingRef.current = false;
@@ -119,13 +126,13 @@ export function FinishMission({
         {reminder}
         <button type="button" className="btn-primary protocol-submit" onClick={() => void checkIn()} disabled={checking || checked}>
           <CheckIcon />
-          <span>{checked ? "Checked in" : checking ? "Checking in…" : "Check-In Today"}</span>
+          <span>{checked ? "Done today" : checking ? "Saving…" : "Done today"}</span>
         </button>
         <button type="button" className="protocol-leave" onClick={() => setOutcome("ended_early")}>
           <span>Leave Challenge</span>
         </button>
       </div>
-      {checkMessage ? <p className="form-error">{checkMessage}</p> : null}
+      {checkMessage ? <p className={checked ? "stat-note belonging-note" : "form-error"}>{checkMessage}</p> : null}
       {outcome ? (
     <form className="card stack protocol-form" onSubmit={submit}>
       <h2>What stopped you?</h2>

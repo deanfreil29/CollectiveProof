@@ -32,6 +32,7 @@ function asMission(value: unknown): CatalogMission | null {
     difficulty: typeof row.difficulty === "string" ? row.difficulty : null,
     conditions: asArray<string>(row.conditions).filter((item) => typeof item === "string"),
     copyApproved: row.copyApproved === true,
+    withYou: Number(row.withYou) || 0,
   };
 }
 
@@ -67,6 +68,8 @@ function asMember(value: unknown): MemberMission | null {
     checkInWeeks: asArray<number>(row.checkInWeeks)
       .map((item) => Number(item))
       .filter((item) => Number.isFinite(item)),
+    withYou: Number(row.withYou) || 0,
+    checkedInToday: Number(row.checkedInToday) || 0,
   };
 }
 

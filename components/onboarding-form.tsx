@@ -161,13 +161,13 @@ export function OnboardingForm() {
           return;
         }
 
-        router.push("/missions");
+        router.push("/missions/get-started");
         router.refresh();
         return;
       }
 
       if (body.code === "already_onboarded") {
-        router.push("/missions");
+        router.push("/missions/get-started");
         router.refresh();
         return;
       }
@@ -190,7 +190,7 @@ export function OnboardingForm() {
   }
 
   function continueToMissions() {
-    router.push("/missions");
+    router.push("/missions/get-started");
     router.refresh();
   }
 
