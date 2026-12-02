@@ -1,7 +1,8 @@
 import "server-only";
 
 import { jsonNoStore } from "@/lib/http/respond";
-import { missingSeasonSql, SEASONS_SQL_MESSAGE } from "@/lib/seasons/types";
+import { missingSeasonSql } from "@/lib/seasons/types";
+import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 import { createClient } from "@/lib/supabase/server";
 
 export async function callSeason(name: string, args: Record<string, unknown>) {
@@ -19,7 +20,7 @@ export async function callSeason(name: string, args: Record<string, unknown>) {
   if (error) {
     const missing = missingSeasonSql(error);
     return jsonNoStore(
-      { ok: false, message: missing ? SEASONS_SQL_MESSAGE : "Something went wrong. Try again.", needsSql: missing },
+      { ok: false, message: missing ? MEMBER_UNAVAILABLE : "Something went wrong. Try again.", needsSql: missing },
       missing ? 503 : 500,
       cacheHeaders,
     );

@@ -252,7 +252,7 @@ What to do with a surprising result
 
 If an ordinary reading is higher than you expected, check your setup. Were your feet on the floor? Was the cuff on bare skin and the right size for your arm? Sit quietly, take the scheduled repeat, and save both values. If your average is above your agreed goal, share the log with your care team. Take prescribed medicines as directed.
 
-A very high reading calls for a different response. For a nonpregnant adult, if the top number is above 180 or the bottom is above 120 and you have chest pain, shortness of breath, new weakness, trouble speaking, or vision changes, call 911 in the U.S. right away. If you feel well, repeat after at least one minute. If it is still that high, contact your clinician immediately. Stroke symptoms or possible heart attack symptoms warrant emergency help at any reading.
+A very high reading calls for a different response. Rest 5 minutes and recheck. If it's still this high, contact your doctor today. If you have chest pain, shortness of breath, weakness, numbness, or trouble seeing or speaking, call 911.
 
 Ask for your own action thresholds
 

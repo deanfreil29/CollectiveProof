@@ -23,12 +23,13 @@ export default async function AdminSeasonsPage() {
 
   const bundle = await loadSeasonBundle();
   const today = seasonToday();
+  const setup = process.env.NEXT_PUBLIC_APP_ENV !== "live";
 
   return (
     <div className="stack">
       <h1>Seasons</h1>
-      {bundle.needsSql ? <SqlPaste /> : null}
-      {!bundle.needsSql && bundle.needsCalendarSql ? <CalendarSqlPaste /> : null}
+      {bundle.needsSql ? <SqlPaste setup={setup} /> : null}
+      {!bundle.needsSql && bundle.needsCalendarSql ? <CalendarSqlPaste setup={setup} /> : null}
       {bundle.failed ? <p>Seasons could not be loaded. Refresh and try again.</p> : null}
       {bundle.needsSql || bundle.failed ? null : (
         <>

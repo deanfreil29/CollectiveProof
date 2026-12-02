@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 
 import { PHASE4_SQL_MESSAGE } from "@/lib/experiments/types";
+import { adminSetupNotice } from "@/lib/setup/notice";
 import { learnSections } from "@/lib/learn/types";
 
 const rejectReasons = [
@@ -297,7 +298,7 @@ export function ArticleEditor({
         </select>
       </label>
       <label>
-        {actionType === "see_reviews" ? "Review target, such as item/atorvastatin" : "Challenge slug, such as 7-day-bp-baseline"}
+        {actionType === "see_reviews" ? "Review target, such as item/atorvastatin" : "Challenge slug, such as 30-minute-daily-walk"}
         <input className="field" value={actionTarget} onChange={(event) => setActionTarget(event.target.value)} />
       </label>
       <label>
@@ -420,7 +421,7 @@ export function DeskState({
   }
 
   if (state === "sql") {
-    return <p className="card">{sqlMessage}</p>;
+    return <p className="card">{adminSetupNotice(sqlMessage)}</p>;
   }
 
   if (state === "forbidden") {

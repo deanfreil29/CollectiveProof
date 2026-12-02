@@ -3,9 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ChallengeForum } from "@/components/challenge-forum";
-import { LearnFigure } from "@/components/learn-figure";
 import { ChallengeRecord } from "@/components/challenge-record";
 import { UpdateChallenge } from "@/components/challenge-update";
+import { ChallengeBriefView } from "@/components/challenge-brief";
+import { DailyInstructionsView } from "@/components/daily-instructions";
 import { DayGrid } from "@/components/day-grid";
 import { FlagButton } from "@/components/flag-button";
 import { FinishMission } from "@/components/finish-mission";
@@ -19,9 +20,11 @@ import { checkedToday } from "@/lib/missions/progress";
 import { readingOnEnrollment, type ReadingRow } from "@/lib/readings/entries";
 import { loadLinkedReadingIds, loadOwnReadings } from "@/lib/readings/load";
 import { sourceLabel } from "@/lib/experiments/types";
-import { SQL_MESSAGE } from "@/lib/missions/types";
+import { challengeBrief } from "@/lib/missions/briefs";
+import { dailyInstructionsFrom } from "@/lib/missions/daily-instructions";
+import { challengePhoto } from "@/components/mission-art";
+import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 import { emptyScore, gaugesFor, outcomeNote } from "@/lib/reviews/present";
-import { figuresForChallenge } from "@/lib/learn/figures";
 import { loadReviewCatalog } from "@/lib/reviews/load";
 
 export async function generateMetadata({
@@ -53,7 +56,7 @@ export default async function MissionPage({
   const [loaded, catalog, home] = await Promise.all([loadMission(slug), loadReviewCatalog(), loadMissionHome()]);
 
   if (loaded.needsSql) {
-    return <p className="card">{SQL_MESSAGE}</p>;
+    return <p className="card">{MEMBER_UNAVAILABLE}</p>;
   }
 
   if (loaded.missing || !loaded.detail) {
@@ -63,14 +66,21 @@ export default async function MissionPage({
   const mission = loaded.detail;
   const enrollment = loaded.enrollment;
   const active = enrollment?.status === "active";
+  const scriptParagraphs = readableScript(mission.instructions, mission.type);
   const steps =
     mission.type === "community"
       ? mission.steps
       : mission.copyApproved
         ? mission.steps.filter((step) => !/draft/i.test(step))
         : [];
+  const daily = mission.type === "community" ? null : dailyInstructionsFrom(mission.instructions, steps);
+  const brief = challengeBrief(mission.slug);
   const warning =
-    mission.copyApproved && mission.doctorWarning && !/draft/i.test(mission.doctorWarning)
+    !daily &&
+    scriptParagraphs.length === 0 &&
+    mission.copyApproved &&
+    mission.doctorWarning &&
+    !/draft/i.test(mission.doctorWarning)
       ? mission.doctorWarning
       : null;
   const note = mission.scienceNote && !/draft|sample/i.test(mission.scienceNote) ? mission.scienceNote : null;
@@ -92,8 +102,8 @@ export default async function MissionPage({
   }
 
   const showStart = !enrollment && canStart;
-  const instruction = instructionCopy(steps);
-  const sourceArt = figuresForChallenge(mission.slug);
+  const photo = challengePhoto(mission.slug);
+  const pending = daily ? null : pendingInstructions(scriptParagraphs, steps);
   const guide = (
     <>
       {mission.amount ? <p>How much: {mission.amount}</p> : null}
@@ -113,16 +123,16 @@ export default async function MissionPage({
         <Link className="protocol-back" href="/missions?view=find">
           ← Back to Challenges
         </Link>
+        {photo ? <img className="challenge-photo" src={photo.src} alt={photo.alt} /> : null}
         <div className="protocol-head">
           <div className="protocol-copy">
             <h1 className="page-title">{mission.name}</h1>
-            <p className="challenge-instruction">{instruction}</p>
           </div>
           <div className="protocol-scores">
             <ScoreGauges gauges={gaugesFor(scored)} layout="cards" />
           </div>
         </div>
-        {listed ? <p className="challenge-outcome-note">{outcomeNote(listed)}</p> : null}
+        {listed?.score.clean.ready ? <p className="challenge-outcome-note">{outcomeNote(listed)}</p> : null}
         {note ? <p className="protocol-summary">{note}</p> : null}
       </div>
       {mission.proposer ? <p>Proposed by {mission.proposer}</p> : null}
@@ -148,15 +158,15 @@ export default async function MissionPage({
         <p>This experiment is hidden while a reviewer checks a report.</p>
       ) : null}
 
-      {sourceArt.length > 0 ? (
-        <div className="challenge-figures">
-          {sourceArt.map((figure) => (
-            <LearnFigure key={figure.src} src={figure.src} alt={figure.alt} />
-          ))}
-        </div>
-      ) : null}
       <div className="challenge-columns">
         <div className="challenge-main">
+      {brief ? (
+        <ChallengeBriefView brief={brief} />
+      ) : daily ? (
+        <DailyInstructionsView daily={daily} />
+      ) : (
+        <p>{pending}</p>
+      )}
       {enrollment ? (
         <DayGrid
           startedAt={enrollment.startedAt}
@@ -223,6 +233,45 @@ export default async function MissionPage({
       </div>
       <MedicalDisclaimer />
     </div>
+  );
+}
+
+function readableScript(instructions: string | null, type: string) {
+  if (type === "community" || !instructions) {
+    return [];
+  }
+
+  const text = instructions.replace(/\r\n/g, "\n").trim();
+
+  if (!text.includes("\n\n") || /^DRAFT, needs review\b/i.test(text) || /\bplaceholder\b/i.test(text)) {
+    return [];
+  }
+
+  return text
+    .split(/\n\n+/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
+}
+
+function pendingInstructions(paragraphs: string[], steps: string[]) {
+  const first = paragraphs.find((paragraph) => !hasSectionLabel(paragraph));
+
+  if (first) {
+    return first;
+  }
+
+  const plain = steps.map((step) => step.trim()).filter((step) => step && !hasSectionLabel(step));
+
+  if (plain.length > 0 && !steps.some((step) => /^daily instructions\b/i.test(step))) {
+    return instructionCopy(plain);
+  }
+
+  return "The instructions for this challenge are in review.";
+}
+
+function hasSectionLabel(text: string) {
+  return /^(the evidence|daily instructions|tips for success|how to track it|safety|not medical advice|sources)\b/i.test(
+    text.trim(),
   );
 }
 

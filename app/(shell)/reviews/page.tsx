@@ -5,7 +5,7 @@ import { ReviewBoard } from "@/components/review-board";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
 import { loadProofLeaders, loadReviewCatalog } from "@/lib/reviews/load";
-import { REVIEW_SQL_MESSAGE } from "@/lib/reviews/types";
+import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 
 export const metadata: Metadata = { title: "Proof Board" };
 
@@ -22,7 +22,7 @@ export default async function ReviewsPage() {
   ]);
 
   if (catalog.needsSql) {
-    return <p className="card">{REVIEW_SQL_MESSAGE}</p>;
+    return <p className="card">{MEMBER_UNAVAILABLE}</p>;
   }
 
   if (catalog.failed) {

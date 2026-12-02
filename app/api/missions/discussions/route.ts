@@ -1,6 +1,6 @@
-import { DISCUSSION_SQL_MESSAGE } from "@/lib/discussions/types";
 import { missingDiscussionSql } from "@/lib/discussions/load";
 import { jsonNoStore } from "@/lib/http/respond";
+import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 import { createClient } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
 
   if (error) {
     return jsonNoStore(
-      { ok: false, message: missingDiscussionSql(error) ? DISCUSSION_SQL_MESSAGE : "Something went wrong. Try again." },
+      { ok: false, message: missingDiscussionSql(error) ? MEMBER_UNAVAILABLE : "Something went wrong. Try again." },
       missingDiscussionSql(error) ? 503 : 500,
       cacheHeaders,
     );

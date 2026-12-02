@@ -1,4 +1,5 @@
-import { PROOF_SQL_MESSAGE, type LeaderRow } from "@/lib/reviews/types";
+import { type LeaderRow } from "@/lib/reviews/types";
+import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 
 export function ProofLeaderboard({
   rows,
@@ -16,7 +17,7 @@ export function ProofLeaderboard({
         Top 10 by completion, challenges joined, days continued after a challenge, and whether the latest readings meet a
         benchmark. The readings themselves stay off this board.
       </p>
-      {needsSql ? <p className="leader-status">{PROOF_SQL_MESSAGE}</p> : null}
+      {needsSql ? <p className="leader-status">{MEMBER_UNAVAILABLE}</p> : null}
       {failed ? <p className="leader-status">Ranks could not be loaded. Refresh and try again.</p> : null}
       {!needsSql && !failed && rows.length === 0 ? (
         <p className="leader-status">No ranks yet. Check in, join a challenge, or log a reading to appear here.</p>

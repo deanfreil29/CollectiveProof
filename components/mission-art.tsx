@@ -1,3 +1,41 @@
+const challengePhotos: Record<string, string> = {
+  "30-minute-daily-walk": "A tree-lined walking path",
+  "7-day-bp-baseline": "A home blood pressure cuff on a table",
+  "cut-sodium": "A salt cellar beside herbs and lemon",
+  "handful-of-nuts-daily": "Walnuts and almonds on linen",
+  "mediterranean-diet": "A Mediterranean plate with greens, tomatoes, and fish",
+  "oats-every-morning": "A bowl of oats with blueberries",
+  "olive-oil-for-butter": "A glass cruet of olive oil",
+  "plant-sterols-2g-a-day": "Plant spread with whole-grain bread",
+  "psyllium-10g-a-day": "Psyllium husk beside a glass of water",
+  "switch-to-filtered-coffee": "Pour-over coffee with a paper filter",
+  "wall-sits": "A person holding a wall sit",
+  "lose-5-to-10-percent": "A modest plate of fish, vegetables, and a glass of water",
+  "fish-poultry-or-beans": "Grilled fish, skinless chicken, and a bowl of beans",
+  "low-fat-dairy": "A glass of milk, yogurt, and pale cheese",
+  "skip-trans-fat": "A simple loaf, an egg, and flour",
+  "one-serving-of-soy": "Tofu, edamame, and a glass of soy milk",
+  "potassium-rich-foods": "A banana, leafy greens, a potato, beans, and yogurt",
+  "daily-meditation": "A person sitting quietly on a floor cushion",
+  "slow-breathing": "A person seated by a window with a hand on the chest",
+  "yoga-or-tai-chi": "A person practicing tai chi on a park path",
+  "check-for-sleep-apnea": "A CPAP mask on a bedside table",
+  "sleep-7-9-hours": "A made bed with a bedside lamp and clock",
+  "avoid-sugar-sweetened-drinks": "A pitcher of water with lemon and mint",
+  "quit-smoking": "An open window with a houseplant and clean dish",
+  "quit-vaping": "An open window with a water bottle and mint",
+};
+
+export function challengePhoto(slug: string) {
+  const alt = challengePhotos[slug];
+
+  if (!alt) {
+    return null;
+  }
+
+  return { src: `/challenges/${slug}.jpg`, alt };
+}
+
 export function MissionArt({
   slug,
   variant = "default",
@@ -5,6 +43,12 @@ export function MissionArt({
   slug: string;
   variant?: "default" | "feature";
 }) {
+  const photo = variant === "feature" ? challengePhoto(slug) : null;
+
+  if (photo) {
+    return <img className="mission-photo" src={photo.src} alt="" />;
+  }
+
   return (
     <svg
       className={variant === "feature" ? "mission-art mission-art-feature" : "mission-art"}

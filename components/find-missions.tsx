@@ -3,11 +3,8 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
-import { LocalEvents } from "@/components/local-events";
 import { LogReadingButton } from "@/components/log-reading-button";
 import { MissionArt } from "@/components/mission-art";
-import { figuresForChallenge } from "@/lib/learn/figures";
-import type { LocalBoard } from "@/lib/events/types";
 import type { CatalogMission, MemberMission } from "@/lib/missions/types";
 import { emptyScore, gaugesFor } from "@/lib/reviews/present";
 import type { ReviewListItem, Scorecard } from "@/lib/reviews/types";
@@ -32,13 +29,11 @@ export function FindMissions({
   enrollments,
   scores = [],
   unitPreference,
-  localEvents,
 }: {
   missions: CatalogMission[];
   enrollments: MemberMission[];
   scores?: ReviewListItem[];
   unitPreference: "mg_dl" | "mmol_l";
-  localEvents: LocalBoard;
 }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
@@ -77,8 +72,6 @@ export function FindMissions({
           <PlusIcon /> Propose challenge
         </Link>
       </header>
-
-      <LocalEvents variant="preview" board={localEvents} />
 
       <div className="catalog-tools">
         <label className="search find-search catalog-search">
@@ -182,19 +175,11 @@ function ChallengeCard({
     mission.target === "blood_pressure" ? item.target === "blood_pressure" : item.target !== "blood_pressure",
   );
 
-  const sourceArt = figuresForChallenge(mission.slug)[0];
-
   return (
     <article className="protocol-tile">
       <Link className="protocol-tile-main" href={`/missions/${mission.slug}`}>
         <span className="protocol-art">
-          {sourceArt ? (
-            // Source infographic from the Learn site. The app does not optimize graphics.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img className="protocol-source-art" src={sourceArt.src} alt={sourceArt.title} />
-          ) : (
-            <MissionArt slug={mission.slug} variant="feature" />
-          )}
+          <MissionArt slug={mission.slug} variant="feature" />
         </span>
         <span className="protocol-body">
           {evidence ? (
@@ -219,7 +204,7 @@ function ChallengeCard({
             label="Check in"
             title="Log reading"
             detail={mission.name}
-            buttonClass="view-protocol"
+            buttonClass="check-in-protocol"
           />
         ) : (
           <Link className="view-protocol" href={`/missions/${mission.slug}`}>

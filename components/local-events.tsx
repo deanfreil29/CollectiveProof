@@ -10,12 +10,12 @@ import { eventWhen, formatCost, formatEventWhen, formatMiles, inWindow } from "@
 import { pacificToday } from "@/lib/events/time";
 import {
   EVENT_TYPE_LABEL,
-  LOCAL_EVENTS_SQL_MESSAGE,
   eventTypes,
   type EventType,
   type LocalBoard,
   type LocalEvent,
 } from "@/lib/events/types";
+import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 import type { CatalogMission } from "@/lib/missions/types";
 
 type Distance = 5 | 10 | 20 | 30;
@@ -202,8 +202,7 @@ function TypeList({ events }: { events: { event: LocalEvent; at: number }[] }) {
 function SqlNote() {
   return (
     <section className="card stack">
-      <h2>Local events are not loaded yet</h2>
-      <p>{LOCAL_EVENTS_SQL_MESSAGE}</p>
+      <p>{MEMBER_UNAVAILABLE}</p>
     </section>
   );
 }

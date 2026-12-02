@@ -26,7 +26,6 @@ export default async function LearnPage() {
           articles={loaded.articles}
           focus={focus}
           signedIn={session.status === "ready"}
-          testing={process.env.NEXT_PUBLIC_APP_ENV !== "live"}
         />
       )}
       <MedicalDisclaimer />

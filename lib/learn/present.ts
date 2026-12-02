@@ -1,22 +1,32 @@
+import { isRetiredChallenge } from "@/lib/missions/names";
+import { withSharedSafetyCopy } from "@/lib/readings/safety";
 import { learnSections, type LearnArticle, type LearnSection } from "@/lib/learn/types";
 
 const missionNames: Record<string, string> = {
   "30-minute-daily-walk": "30-Minute Daily Walk",
-  "7-day-bp-baseline": "7-Day BP Baseline",
-  "cut-sodium": "Cut Sodium",
+  "cut-sodium": "Reduce Sodium",
   "mediterranean-diet": "Mediterranean Diet",
-  "psyllium-10g-a-day": "Psyllium 10 g a day",
-  "plant-sterols-2g-a-day": "Plant Sterols 2 g a day",
-  "switch-to-filtered-coffee": "Switch to Filtered Coffee",
+  "psyllium-10g-a-day": "Psyllium Husk 5-10 Grams",
+  "plant-sterols-2g-a-day": "Eat More Plant Sterols",
+  "switch-to-filtered-coffee": "Filtered or Instant Coffee",
   "handful-of-nuts-daily": "Handful of Nuts Daily",
-  "olive-oil-for-butter": "Olive Oil for Butter",
-  "oats-every-morning": "Oats Every Morning",
+  "olive-oil-for-butter": "Use Olive or Canola Oil",
+  "oats-every-morning": "Eat More Oats or Barley",
   "build-a-dash-plate": "Build a DASH Plate",
-  "lift-twice-a-week": "Lift Twice a Week",
+  "lift-twice-a-week": "Strength Training",
   "add-a-scoop-of-beans": "Add a Scoop of Beans",
   "take-an-alcohol-break": "Take an Alcohol Break",
   "switch-your-cooking-salt": "Switch Your Cooking Salt",
   "try-the-portfolio-diet": "Try the Portfolio Diet",
+  "lose-5-to-10-percent": "Lose 5-10% Weight",
+  "low-fat-dairy": "Switch to Low-Fat Dairy",
+  "one-serving-of-soy": "Eat More Soy",
+  "potassium-rich-foods": "Eat Potassium-Rich Foods",
+  "skip-trans-fat": "Avoid Trans Fats",
+  "sleep-7-9-hours": "Sleep 7-9 Hours",
+  "avoid-sugar-sweetened-drinks": "Avoid Sugar-Sweetened Drinks",
+  "quit-smoking": "Quit Smoking",
+  "quit-vaping": "Quit Vaping",
 };
 
 const reviewNames: Record<string, string> = {
@@ -35,11 +45,11 @@ export function actionHref(type: string | null, target: string | null) {
     return null;
   }
 
-  if (type === "start_mission" && /^[a-z0-9-]+$/.test(target)) {
+  if (type === "start_mission" && /^[a-z0-9-]+$/.test(target) && !isRetiredChallenge(target)) {
     return `/missions/${target}`;
   }
 
-  if (type === "see_reviews" && /^(mission|item)\/[a-z0-9-]+$/.test(target)) {
+  if (type === "see_reviews" && /^(mission|item)\/[a-z0-9-]+$/.test(target) && !isRetiredChallenge(target.split("/")[1])) {
     return `/reviews/${target}`;
   }
 
@@ -109,7 +119,7 @@ export type ArticleBlock =
   | { type: "figure"; src: string; alt: string };
 
 export function articleBlocks(body: string): ArticleBlock[] {
-  return articleParagraphs(body).map((paragraph) => {
+  return articleParagraphs(withSharedSafetyCopy(body)).map((paragraph) => {
     const figure = learnFigure.exec(paragraph);
 
     if (!figure || figure[2].includes("..")) {

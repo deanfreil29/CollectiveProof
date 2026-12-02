@@ -302,42 +302,10 @@ const figures = {
   },
 } as const satisfies Record<string, LearnFigureArt>;
 
-// A challenge gets a picture when the source article's subject is that
-// challenge, or when an existing challenge has no source protocol but the
-// picture is that challenge's subject. Explainer pictures stay on articles.
-const challengeFiles = {
-  "psyllium-10g-a-day": ["15-taking-psyllium-for-ldl-dose-water-and-timing.svg"],
-  "build-a-dash-plate": ["09-build-a-dash-meal-from-foods-you-already-buy.svg"],
-  "30-minute-daily-walk": ["11-how-brisk-should-your-blood-pressure-walk-feel.svg"],
-  "switch-to-filtered-coffee": ["20-coffee-and-ldl-does-your-brew-pass-through-paper.svg"],
-  "cut-sodium": [
-    "07-how-to-spot-the-lower-sodium-choice-on-a-label.svg",
-    "10-order-a-lower-sodium-meal-you-still-look-forward-to.svg",
-  ],
-  "oats-every-morning": ["16-do-your-oats-have-enough-beta-glucan.svg"],
-  "lift-twice-a-week": ["12-strength-training-for-blood-pressure-one-set-at-a-time.svg"],
-  "add-a-scoop-of-beans": ["17-a-scoop-of-beans-for-ldl-without-rushing-your-gut.svg"],
-  "olive-oil-for-butter": ["18-lowering-saturated-fat-what-takes-its-place.svg", "19-olive-canola-or-coconut-pick-a-cooking-fat-for-the-job.svg"],
-  "take-an-alcohol-break": ["13-alcohol-and-blood-pressure-what-changes-when-you-cut-back.svg"],
-  "switch-your-cooking-salt": ["08-is-potassium-salt-a-good-fit-for-your-kitchen.svg"],
-  "try-the-portfolio-diet": ["23-the-portfolio-diet-four-ways-to-work-on-ldl.svg", "21-nuts-and-soy-two-practical-swaps-for-ldl.svg", "22-plant-sterols-read-the-promise-and-the-portion.svg"],
-  "plant-sterols-2g-a-day": ["22-plant-sterols-read-the-promise-and-the-portion.svg"],
-  "7-day-bp-baseline": ["04-get-a-home-blood-pressure-reading-you-can-trust.svg", "05-how-to-average-a-week-of-blood-pressure-readings.svg"],
-} as const satisfies Record<string, readonly (keyof typeof figures)[]>;
-
 const bySrc = new Map<string, LearnFigureArt>(
   Object.values(figures).map((figure) => [figure.src, figure]),
 );
 
 export function figureBySrc(src: string): LearnFigureArt | null {
   return bySrc.get(src) ?? null;
-}
-
-export function figuresForChallenge(slug: string): LearnFigureArt[] {
-  const files = challengeFiles[slug as keyof typeof challengeFiles];
-  if (!files) {
-    return [];
-  }
-
-  return files.map((file) => figures[file]);
 }

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { challengeName, isRetiredChallenge } from "@/lib/missions/names";
 import { asScienceOutcome } from "@/lib/reviews/present";
 import type { LeaderRow, ProofStanding, PublicReview, ReviewKind, ReviewListItem, ReviewPageData, Scorecard, ScoreStats } from "@/lib/reviews/types";
 import { createClient } from "@/lib/supabase/server";
@@ -143,11 +144,15 @@ function asItem(value: unknown): ReviewListItem | null {
     return null;
   }
 
+  if (kind === "mission" && isRetiredChallenge(row.slug)) {
+    return null;
+  }
+
   return {
     kind,
     id: row.id,
     slug: row.slug,
-    name: row.name,
+    name: kind === "mission" ? challengeName(row.name, row.slug) : row.name,
     category: typeof row.category === "string" ? row.category : "lifestyle",
     type: typeof row.type === "string" ? row.type : "science_backed",
     conditions: asArray(row.conditions).filter((item): item is string => typeof item === "string"),

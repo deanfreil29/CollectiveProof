@@ -12,12 +12,10 @@ export function LearnBoard({
   articles,
   focus,
   signedIn,
-  testing,
 }: {
   articles: LearnArticle[];
   focus: "blood_pressure" | "cholesterol" | "both" | null;
   signedIn: boolean;
-  testing: boolean;
 }) {
   const [condition, setCondition] = useState<"blood_pressure" | "cholesterol">(
     focus === "cholesterol" ? "cholesterol" : "blood_pressure",
@@ -98,11 +96,7 @@ export function LearnBoard({
           {visible.length === 0 ? (
             <section className="card mission-empty">
               <h2>Nothing published yet</h2>
-              <p>
-                {testing
-                  ? "Short guides will appear here after a reviewer approves them. If the testing project has none yet, run the Learn SQL files, then cp-app/supabase/migrations/20261130220000_learn_sections.sql, with nothing highlighted."
-                  : "Short guides will appear here after a reviewer approves them."}
-              </p>
+              <p>Short guides will appear here after a reviewer approves them.</p>
             </section>
           ) : (
             <section className="stack" aria-labelledby={`learn-section-${section}`}>

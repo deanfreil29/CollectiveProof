@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { AuthShell } from "@/components/auth-shell";
 import { SignupForm } from "@/components/signup-form";
@@ -30,16 +29,10 @@ export default async function SignupPage({
   return (
     <AuthShell
       title="Create account"
-      tagline="Lower your numbers, one challenge at a time."
       notice={
         session.status === "unconfigured"
           ? `Add ${session.missing.join(", ")} to cp-app/.env.local, then restart the app. You can look through the form before that.`
           : undefined
-      }
-      trailing={
-        <Link className="btn-secondary" href="/login">
-          Log in
-        </Link>
       }
     >
       <SignupForm initialMessage={feedback?.message} initialField={feedback?.field} />

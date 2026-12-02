@@ -60,6 +60,7 @@ export type MissionDetail = {
   ideaSource: string | null;
   memberCount: number;
   flaggedByMe: boolean;
+  instructions: string | null;
 };
 
 export const SQL_FILE = "cp-app/supabase/migrations/20261124180000_phase2_missions.sql";

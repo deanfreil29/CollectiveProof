@@ -1,6 +1,6 @@
 import "server-only";
 
-import { SQL_MESSAGE } from "@/lib/missions/types";
+import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 import { jsonNoStore } from "@/lib/http/respond";
 import { createClient } from "@/lib/supabase/server";
 
@@ -47,7 +47,7 @@ export async function postRpc(name: string, args: Record<string, unknown>) {
   if (error) {
     const missing = missingMissionSql(error);
     return jsonNoStore(
-      { ok: false, message: missing ? SQL_MESSAGE : "Something went wrong. Try again." },
+      { ok: false, message: missing ? MEMBER_UNAVAILABLE : "Something went wrong. Try again." },
       missing ? 503 : 500,
       cacheHeaders,
     );

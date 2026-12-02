@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
-import { DISCUSSION_SQL_MESSAGE, type ChallengePost } from "@/lib/discussions/types";
+import { type ChallengePost } from "@/lib/discussions/types";
+import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 
 const pageSize = 5;
 const postedAt = new Intl.DateTimeFormat("en-US", {
@@ -145,7 +146,7 @@ export function ChallengeForum({
           type="search"
         />
       </label>
-      {needsSql ? <p className="forum-status">{DISCUSSION_SQL_MESSAGE}</p> : null}
+      {needsSql ? <p className="forum-status">{MEMBER_UNAVAILABLE}</p> : null}
       {failed ? <p className="forum-status">Notes could not be loaded. Refresh and try again.</p> : null}
       {needsSql ? null : (
         <form

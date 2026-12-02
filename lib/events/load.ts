@@ -1,5 +1,6 @@
 import "server-only";
 
+import { challengeName } from "@/lib/missions/names";
 import { upcomingNearby } from "@/lib/events/present";
 import { emptyLocalBoard, type EventRecurrence, type EventType, type LocalBoard, type LocalEvent } from "@/lib/events/types";
 import { zipPoint } from "@/lib/events/zip";
@@ -74,6 +75,9 @@ function asEvent(value: unknown): LocalEvent[] {
     return [];
   }
 
+  const missionSlug = textOrNull(row.missionSlug);
+  const missionName = textOrNull(row.missionName);
+
   return [
     {
       id: row.id,
@@ -84,8 +88,8 @@ function asEvent(value: unknown): LocalEvent[] {
       description: textOrNull(row.description),
       eventType,
       missionId: textOrNull(row.missionId),
-      missionName: textOrNull(row.missionName),
-      missionSlug: textOrNull(row.missionSlug),
+      missionSlug,
+      missionName: missionName ? challengeName(missionName, missionSlug) : null,
       conditions: asArray(row.conditions).filter((item): item is string => typeof item === "string"),
       isFree: row.isFree !== false,
       costCents: asNumber(row.costCents),

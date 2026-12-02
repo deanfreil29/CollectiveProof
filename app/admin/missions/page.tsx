@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { DeskState, GradeEditor } from "@/components/admin-desk";
 import { loadStaff } from "@/lib/admin/load";
+import { challengeName } from "@/lib/missions/names";
 
 export const metadata: Metadata = { title: "Challenges and grades" };
 
@@ -20,7 +21,9 @@ export default async function AdminMissionsPage() {
     return <DeskState state={loaded.state} message={loaded.data.message} />;
   }
 
-  const missions = Array.isArray(loaded.data.missions) ? (loaded.data.missions as MissionGrade[]) : [];
+  const missions = (Array.isArray(loaded.data.missions) ? (loaded.data.missions as MissionGrade[]) : []).map(
+    (mission) => ({ ...mission, name: challengeName(mission.name) }),
+  );
 
   return (
     <div className="stack">
