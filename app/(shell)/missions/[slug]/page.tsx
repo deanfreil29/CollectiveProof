@@ -22,6 +22,8 @@ import { loadLinkedReadingIds, loadOwnReadings } from "@/lib/readings/load";
 import { sourceLabel } from "@/lib/experiments/types";
 import { challengeBrief } from "@/lib/missions/briefs";
 import { dailyInstructionsFrom } from "@/lib/missions/daily-instructions";
+import { mealGuide } from "@/lib/missions/meal-guides";
+import { ldlRetestDay } from "@/lib/missions/marks";
 import { challengePhoto } from "@/components/mission-art";
 import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 import { emptyScore, gaugesFor, outcomeNote } from "@/lib/reviews/present";
@@ -75,6 +77,8 @@ export default async function MissionPage({
         : [];
   const daily = mission.type === "community" ? null : dailyInstructionsFrom(mission.instructions, steps);
   const brief = challengeBrief(mission.slug);
+  const meals = mealGuide(mission.slug);
+  const retestDay = ldlRetestDay(mission.days, mission.target, mission.conditions);
   const warning =
     !daily &&
     scriptParagraphs.length === 0 &&
@@ -164,9 +168,9 @@ export default async function MissionPage({
       <div className="challenge-columns">
         <div className="challenge-main">
       {brief ? (
-        <ChallengeBriefView brief={brief} />
+        <ChallengeBriefView brief={brief} guide={meals} />
       ) : daily ? (
-        <DailyInstructionsView daily={daily} />
+        <DailyInstructionsView daily={daily} guide={meals} />
       ) : (
         <p>{pending}</p>
       )}
@@ -175,13 +179,17 @@ export default async function MissionPage({
           startedAt={enrollment.startedAt}
           duration={mission.days}
           logDates={enrollment.logDates}
+          skipDates={enrollment.skipDates}
           alsoDone={challengeRows.map((row) => row.measured_at)}
+          retestDay={retestDay}
           title={`${mission.days}-Day Challenge`}
           actions={
             active ? (
               <FinishMission
                 enrollmentId={enrollment.id}
                 checkedIn={checkedToday(enrollment.logDates)}
+                skippedToday={checkedToday(enrollment.skipDates)}
+                skipsUsed={enrollment.skipDates.length}
                 reminder={<ReminderForm initial={loaded.reminder} />}
               />
             ) : null
@@ -190,6 +198,7 @@ export default async function MissionPage({
       ) : (
         <DayGrid
           duration={mission.days}
+          retestDay={retestDay}
           title={`${mission.days}-Day Challenge`}
           startFormId={canStart ? `start-${mission.id}` : undefined}
           actions={showStart ? <StartMission missionId={mission.id} hero formId={`start-${mission.id}`} /> : null}

@@ -74,11 +74,12 @@ const briefs: Record<string, ChallengeBrief> = {
     ],
   },
   "handful-of-nuts-daily": {
-    instruction: "Eat a small handful of unsalted nuts most days, in place of a less healthy snack.",
-    scienceBefore: "A daily serving of tree nuts is associated with ",
+    instruction:
+      "Eat a small handful of unsalted nuts most days, in place of a less healthy snack. A common serving is about 1 ounce (28 grams) — for example a small handful of almonds, walnuts, pecans, or cashews.",
+    scienceBefore: "A small daily handful of tree nuts is linked with about ",
     scienceLink: "4.8 mg/dL",
     scienceHref: "https://pubmed.ncbi.nlm.nih.gov/26561616/",
-    scienceAfter: " lower LDL.",
+    scienceAfter: " lower LDL (the cholesterol that can clog arteries).",
     sources: [
       {
         label: "ACC/AHA cholesterol guideline, 2026",
@@ -99,7 +100,8 @@ const briefs: Record<string, ChallengeBrief> = {
     },
   },
   "mediterranean-diet": {
-    instruction: "Build meals around vegetables, fruit, beans, whole grains, fish, and olive oil, and cut back on processed food.",
+    instruction:
+      "Build meals around vegetables, fruit, beans, whole grains, fish, and olive oil, and cut back on processed food. Common servings include about ½ cup cooked vegetables or beans, 1 cup raw leafy greens, one medium fruit, about 1 tablespoon olive oil when you cook or dress food, a small handful of unsalted nuts (~1 ounce), and about 3 to 4 ounces cooked fish when you have seafood.",
     scienceBefore: "The Mediterranean diet is associated with ",
     scienceLink: "0.7 to 2 mmHg",
     scienceHref: "https://pubmed.ncbi.nlm.nih.gov/33143083/",
@@ -119,11 +121,13 @@ const briefs: Record<string, ChallengeBrief> = {
     ],
   },
   "oats-every-morning": {
-    instruction: "Eat oatmeal, oat bran, or barley every day.",
-    scienceBefore: "Three servings of oatmeal a day are associated with ",
+    instruction:
+      "Eat oatmeal, oat bran, or barley every day. A common breakfast is about ½ cup dry rolled oats (about 40 g) cooked with water or a nut-based milk — that usually supplies about 1.5–2 g of oat beta-glucan. Guidance often aims for about 3 g across the day, so have a second oat serving later or use oat bran (about ⅓ cup dry is denser in beta-glucan).",
+    scienceBefore:
+      "The soluble fiber in oats (beta-glucan) helps your body clear some cholesterol from the blood. About three oat servings a day are linked with ",
     scienceLink: "under 5 mg/dL",
     scienceHref: "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001423",
-    scienceAfter: " lower LDL.",
+    scienceAfter: " lower LDL (the cholesterol that can clog arteries).",
     sources: [
       {
         label: "ACC/AHA cholesterol guideline, 2026",
@@ -135,12 +139,13 @@ const briefs: Record<string, ChallengeBrief> = {
       },
     ],
     advice: [
-      "Cook a bowl of rolled oats or barley for breakfast, or stir oat bran into yogurt or soup. Three servings across the day is the amount tied to the LDL figure above.",
-      "Weigh a dry serving once, then mark the fill line on a scoop.",
+      "Cook about ½ cup dry rolled oats for breakfast, or stir oat bran into yogurt or soup. Barley works the same way at lunch or dinner.",
+      "Weigh a dry serving once, then mark the fill line on a scoop so the next bowls match without measuring again.",
     ],
   },
   "olive-oil-for-butter": {
-    instruction: "Cook with olive oil or canola oil instead of butter, lard, coconut oil, or palm oil.",
+    instruction:
+      "Cook with olive oil or canola oil instead of butter, lard, coconut oil, or palm oil. For a swap, a common amount is about 1 tablespoon of oil in place of a similar spoonful of butter.",
     scienceBefore: "Replacing those saturated fats with olive or canola oil is associated with ",
     scienceLink: "lower LDL",
     scienceHref: "https://pubmed.ncbi.nlm.nih.gov/41824590/",
@@ -156,16 +161,19 @@ const briefs: Record<string, ChallengeBrief> = {
       },
     ],
     advice: [
-      "Use the oil in the pan, on toast, or over cooked vegetables. Swap the amount you already use, rather than adding oil on top.",
+      "Use about 1 tablespoon of the oil in the pan, on toast, or over cooked vegetables. Swap the amount you already use, rather than adding oil on top.",
       "Pick one meal you repeat, such as eggs for breakfast, so you practice the swap most days.",
     ],
   },
   "plant-sterols-2g-a-day": {
-    instruction: "Take 2 g of plant sterols a day with your largest meal.",
-    scienceBefore: "About 2 grams a day of plant sterols is associated with ",
+    instruction:
+      "Aim for about 2 g of plant sterols or stanols a day with meals. Ordinary fruits, vegetables, and nuts only supply tiny amounts, so use fortified foods labeled with plant sterols or stanols — spreads, yogurts, yogurt drinks, or juices. One gram is 1,000 mg. Typical labeled servings: about 0.5–1 g per tablespoon of fortified spread (often about 2–4 tablespoons across the day), about 2 g in one fortified yogurt drink bottle, or about 1 g per cup of fortified juice (two cups). Add the labeled amounts until you reach about 2 g.",
+    scienceBefore:
+      "Plant sterols block some cholesterol from food from getting into your blood. About 2 grams a day is linked with ",
     scienceLink: "5% to 15%",
     scienceHref: "https://doi.org/10.1038/nrendo.2016.210",
-    scienceAfter: " lower LDL, and the drop can add to a statin.",
+    scienceAfter:
+      " lower LDL (the cholesterol that can clog arteries). That drop can add to what a cholesterol medicine already does — keep taking prescribed medicine.",
     sources: [
       {
         label: "Functional foods review, 2017",
@@ -177,16 +185,18 @@ const briefs: Record<string, ChallengeBrief> = {
       },
     ],
     advice: [
-      "Take them with a meal. Check the label for added plant sterols per serving. One gram is 1,000 mg. If a serving lists 1 g, two servings supply 2 g.",
-      "This adds to a statin. Keep taking prescribed medicine. A product that lists 400 mg per serving supplies less than half a gram.",
+      "Shop the margarine/spread aisle and the dairy case for packs that say “plant sterols” or “plant stanols” on the front, then check the Nutrition Facts for grams (or mg) per serving. One gram is 1,000 mg. If one serving lists 1 g, two servings make about 2 g; a 400 mg serving is under half a gram.",
+      "Eat or drink the fortified food with a meal, not alone. A single yogurt-drink bottle that lists about 2 g covers the day; otherwise split spread or juice across breakfast and dinner until the label math adds up to about 2 g.",
     ],
   },
   "psyllium-10g-a-day": {
-    instruction: "Take psyllium fiber every day with a full glass of water.",
-    scienceBefore: "About 5 to 10 grams a day of viscous fiber is associated with ",
+    instruction:
+      "Take psyllium fiber every day with a full glass of water (at least 8 ounces). A common daily amount is about 5 to 10 grams of psyllium husk; a common starting amount is about 3.4 grams (often one rounded teaspoon of plain husk powder, or one labeled scoop of a flavored mix) at breakfast.",
+    scienceBefore:
+      "Psyllium is a gel-forming fiber that helps pull some cholesterol out of the body. About 5 to 10 grams a day is linked with ",
     scienceLink: "4% to 8%",
     scienceHref: "https://pubmed.ncbi.nlm.nih.gov/36599607/",
-    scienceAfter: " lower LDL.",
+    scienceAfter: " lower LDL (the cholesterol that can clog arteries).",
     sources: [
       {
         label: "JACC commentary on supplements and LDL, 2023",
@@ -225,7 +235,8 @@ const briefs: Record<string, ChallengeBrief> = {
     ],
   },
   "build-a-dash-plate": {
-    instruction: "Fill half the plate with vegetables and fruit at every meal, and use low-fat dairy.",
+    instruction:
+      "Fill half the plate with vegetables and fruit at every meal, and use low-fat dairy. For someone eating about 2,000 calories a day, aim for about 4–5 vegetable servings, 4–5 fruit servings, and 2–3 low-fat dairy servings. A common serving is ½ cup cooked vegetables, 1 cup raw leafy greens, one medium fruit, or 1 cup milk or yogurt.",
     scienceBefore: "The DASH pattern is associated with ",
     scienceLink: "5.5/3.0 mmHg",
     scienceHref: "https://linkinghub.elsevier.com/retrieve/pii/S0735-1097(25)06480-0",
@@ -293,11 +304,12 @@ const briefs: Record<string, ChallengeBrief> = {
     ],
   },
   "add-a-scoop-of-beans": {
-    instruction: "Eat beans, lentils, or chickpeas on most days.",
-    scienceBefore: "These foods are associated with ",
+    instruction:
+      "Eat beans, lentils, or chickpeas on most days. A common serving is about ½ to ⅔ cup cooked beans (roughly 130 grams), used in place of part of a usual grain or meat portion.",
+    scienceBefore: "Beans, lentils, and chickpeas are linked with about ",
     scienceLink: "3 to 7 mg/dL",
     scienceHref: "https://pubmed.ncbi.nlm.nih.gov/42132198/",
-    scienceAfter: " lower LDL.",
+    scienceAfter: " lower LDL (the cholesterol that can clog arteries).",
     sources: [
       {
         label: "ACC/AHA cholesterol guideline, 2026",
@@ -380,7 +392,8 @@ const briefs: Record<string, ChallengeBrief> = {
     ],
   },
   "try-the-portfolio-diet": {
-    instruction: "Each day, aim for 45 g of nuts, 45 g of plant protein, 20 g of gel-forming fiber, and 2 g of plant sterols.",
+    instruction:
+      "Each day, aim for about 45 g of nuts (a generous handful or two small handfuls), about 45 g of plant protein such as soy or beans (for example roughly ½ cup tofu plus beans across meals), about 20 g of gel-forming fiber from oats, barley, beans, or psyllium, and about 2 g of plant sterols from fortified spreads, yogurts, yogurt drinks, or juices labeled with plant sterols or stanols (add labeled amounts until you reach about 2 g).",
     scienceBefore: "The Portfolio diet is associated with ",
     scienceLink: "22 to 34 mg/dL",
     scienceHref: "https://pubmed.ncbi.nlm.nih.gov/29807048/",
@@ -424,7 +437,8 @@ const briefs: Record<string, ChallengeBrief> = {
     ],
   },
   "fish-poultry-or-beans": {
-    instruction: "Choose fish, skinless poultry, or beans instead of red and processed meat.",
+    instruction:
+      "Choose fish, skinless poultry, or beans instead of red and processed meat. A common cooked fish or poultry serving is about 3 to 4 ounces; for beans, about ½ cup cooked is a usual serving. Make one swap a day.",
     scienceBefore: "Plant protein instead of meat is associated with ",
     scienceLink: "7.7 mg/dL",
     scienceHref: "https://pubmed.ncbi.nlm.nih.gov/41824590/",
@@ -441,7 +455,8 @@ const briefs: Record<string, ChallengeBrief> = {
     ],
   },
   "low-fat-dairy": {
-    instruction: "Switch from whole milk, cream, and full-fat cheese to fat-free or low-fat dairy.",
+    instruction:
+      "Switch from whole milk, cream, and full-fat cheese to fat-free or low-fat dairy. A common dairy serving is about 1 cup of milk or yogurt, or about 1½ ounces of cheese.",
     scienceBefore: "The swap cuts saturated fat and is part of the DASH pattern, which is associated with ",
     scienceLink: "lower LDL and blood pressure",
     scienceHref: "https://pubmed.ncbi.nlm.nih.gov/41824590/",
@@ -483,7 +498,8 @@ const briefs: Record<string, ChallengeBrief> = {
     ],
   },
   "one-serving-of-soy": {
-    instruction: "Replace one serving of meat or dairy a day with soy, such as tofu, edamame, or soy milk.",
+    instruction:
+      "Replace one serving of meat or dairy a day with soy, such as tofu, edamame, or soy milk. One serving is about ½ cup tofu, ½ cup shelled edamame, or about 1 cup soy milk.",
     scienceBefore: "Soy is one part of the Portfolio pattern. The combined pattern is associated with ",
     scienceLink: "about 26 mg/dL",
     scienceHref: "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001423",
@@ -500,7 +516,8 @@ const briefs: Record<string, ChallengeBrief> = {
     ],
   },
   "potassium-rich-foods": {
-    instruction: "Eat potassium-rich foods every day, such as beans, leafy greens, potatoes, bananas, or yogurt.",
+    instruction:
+      "Eat potassium-rich foods every day, such as beans, leafy greens, potatoes, bananas, or yogurt. Common servings include one medium banana, about 1 cup cooked beans or yogurt, one medium potato, or about 1 cup cooked leafy greens.",
     scienceBefore: "More potassium from food is associated with about ",
     scienceLink: "2.4 mmHg",
     scienceHref: "https://linkinghub.elsevier.com/retrieve/pii/S0735-1097(25)06480-0",

@@ -1,14 +1,17 @@
 import type { ChallengeBrief } from "@/lib/missions/briefs";
+import type { MealGuide } from "@/lib/missions/meal-guides";
+import { MealGuideButton } from "@/components/meal-guide";
 
-export function ChallengeBriefView({ brief }: { brief: ChallengeBrief }) {
+export function ChallengeBriefView({ brief, guide = null }: { brief: ChallengeBrief; guide?: MealGuide | null }) {
   return (
-    <section className="daily-instructions" aria-labelledby="daily-instructions">
+    <section className="daily-instructions" aria-labelledby="daily-instructions" data-instruction-layout="daily">
       <section className="instruction-panel">
         <h2 id="daily-instructions">Instructions</h2>
         <p>{brief.instruction}</p>
+        {guide ? <MealGuideButton guide={guide} /> : null}
       </section>
       <section className="instruction-panel">
-        <h3>Science support</h3>
+        <h3>Science</h3>
         <p>
           {brief.scienceBefore}
           <a href={brief.scienceHref} rel="noopener noreferrer" target="_blank">
@@ -34,17 +37,6 @@ export function ChallengeBriefView({ brief }: { brief: ChallengeBrief }) {
             </span>
           ))}
         </p>
-        {brief.sources?.length ? (
-          <ul className="instruction-sources">
-            {brief.sources.map((source) => (
-              <li key={source.href}>
-                <a href={source.href} rel="noopener noreferrer" target="_blank">
-                  {source.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        ) : null}
       </section>
       <section className="instruction-panel">
         <h3>Advice</h3>

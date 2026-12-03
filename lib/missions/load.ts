@@ -65,6 +65,7 @@ function asMember(value: unknown): MemberMission | null {
     share: row.share === true,
     resultTag: tag,
     logDates: asArray<string>(row.logDates).filter((item) => typeof item === "string"),
+    skipDates: asArray<string>(row.skipDates).filter((item) => typeof item === "string"),
     checkInWeeks: asArray<number>(row.checkInWeeks)
       .map((item) => Number(item))
       .filter((item) => Number.isFinite(item)),
