@@ -68,7 +68,7 @@ export function ConditionToggle({
           );
         })}
       </div>
-      <ComingSoonConditionPill className="condition-tab" icon={<GlucoseIcon />} />
+      <ComingSoonConditionPill className="condition-tab" icon={<SugarCubeIcon />} />
     </div>
   );
 }
@@ -137,7 +137,7 @@ export function ConditionFolder({
             );
           })}
         </div>
-        <ComingSoonConditionPill className="folder-tab is-coming-soon" icon={<GlucoseIcon />} />
+        <ComingSoonConditionPill className="folder-tab is-coming-soon" icon={<SugarCubeIcon />} />
       </div>
       <div
         id="condition-folder-panel"
@@ -198,17 +198,17 @@ function DropIcon() {
   );
 }
 
-function GlucoseIcon() {
+function SugarCubeIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
       <path
-        d="M12 3.5 18.5 7v10L12 20.5 5.5 17V7L12 3.5Z"
+        d="M7 9.2 12 6.4 17 9.2v5.6L12 17.6 7 14.8V9.2Z"
         fill="none"
         stroke="currentColor"
         strokeWidth="2"
         strokeLinejoin="round"
       />
-      <path d="M12 8.5v7M9 12h6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <path d="M7 9.2 12 12l5-2.8M12 12v5.6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
     </svg>
   );
 }
