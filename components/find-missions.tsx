@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
+import { BloodPressureCuffIcon, BloodTestTubeIcon, SugarPileIcon } from "@/components/condition-icons";
 import { LogReadingButton } from "@/components/log-reading-button";
 import { MissionArt } from "@/components/mission-art";
 import { withYouCopy } from "@/lib/engagement/present";
@@ -105,11 +106,17 @@ export function FindMissions({
             My challenges ({yours.length})
           </FilterChip>
           <FilterChip pressed={filter === "blood_pressure"} onClick={() => setFilter("blood_pressure")}>
-            Blood pressure ({missions.filter((mission) => isBloodPressure(mission)).length})
+            <BloodPressureCuffIcon /> Blood pressure ({missions.filter((mission) => isBloodPressure(mission)).length})
           </FilterChip>
           <FilterChip pressed={filter === "cholesterol"} onClick={() => setFilter("cholesterol")}>
-            Cholesterol ({missions.filter((mission) => isCholesterol(mission)).length})
+            <BloodTestTubeIcon /> Cholesterol ({missions.filter((mission) => isCholesterol(mission)).length})
           </FilterChip>
+          <span className="catalog-chip is-coming-soon" aria-disabled="true" aria-label="Diabetes, coming soon">
+            <span className="coming-soon-badge" aria-hidden="true">
+              Coming soon
+            </span>
+            <SugarPileIcon /> Diabetes
+          </span>
         </div>
         <SortMenu sort={sort} onSort={setSort} />
       </div>

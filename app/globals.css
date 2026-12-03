@@ -804,6 +804,13 @@ button:disabled {
   margin: 0 0.85rem;
 }
 
+.folder-tabs-list {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
 .folder-tab {
   position: relative;
   display: inline-flex;
@@ -886,6 +893,12 @@ button:disabled {
     margin-inline: 0.2rem;
   }
 
+  .folder-tabs-list {
+    flex: 1 1 auto;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
   .folder-tab {
     flex: 1 1 0;
     min-width: 0;
@@ -898,9 +911,13 @@ button:disabled {
     display: none;
   }
 
-  .folder-tab span {
+  .folder-tab span:not(.coming-soon-badge) {
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .folder-tab.is-coming-soon {
+    flex: 0 1 auto;
   }
 }
 
@@ -913,10 +930,18 @@ button:disabled {
 .condition-tabs {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.condition-tabs-list {
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.65rem;
 }
 
 .condition-tab {
+  position: relative;
   display: inline-flex;
   min-height: 44px;
   align-items: center;
@@ -938,6 +963,36 @@ button:disabled {
 
 .condition-tab svg {
   flex: none;
+}
+
+.condition-tab.is-coming-soon,
+.folder-tab.is-coming-soon,
+.catalog-chip.is-coming-soon {
+  pointer-events: none;
+  cursor: default;
+  opacity: 0.72;
+  color: #6f6860;
+  box-shadow: none;
+  border: 1px solid rgba(112, 104, 96, 0.22);
+  background: rgba(255, 252, 251, 0.72);
+}
+
+.coming-soon-badge {
+  position: absolute;
+  top: -0.45rem;
+  right: -0.15rem;
+  z-index: 1;
+  border-radius: 999px;
+  background: #5f6b58;
+  padding: 0.12rem 0.42rem;
+  color: white;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(70, 60, 50, 0.18);
 }
 
 
@@ -4943,6 +4998,10 @@ textarea.field {
 }
 
 .catalog-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   border: 0;
   border-radius: 999px;
   background: white;
@@ -4952,10 +5011,18 @@ textarea.field {
   font-weight: 700;
 }
 
+.catalog-chip svg {
+  flex: none;
+}
+
 .catalog-chip[aria-pressed="true"] {
   background: #7f8c78;
   box-shadow: 0 7px 16px rgba(95, 107, 88, 0.32);
   color: white;
+}
+
+.catalog-chip.is-coming-soon {
+  min-height: 36px;
 }
 
 .catalog-section {
