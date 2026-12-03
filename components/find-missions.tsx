@@ -5,7 +5,6 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { BloodPressureCuffIcon, BloodTestTubeIcon, SugarPileIcon } from "@/components/condition-icons";
 import { LogReadingButton } from "@/components/log-reading-button";
-import { MemberOrScienceChange } from "@/components/member-or-science-change";
 import { MissionArt } from "@/components/mission-art";
 import { withYouCopy } from "@/lib/engagement/present";
 import type { CatalogMission, MemberMission } from "@/lib/missions/types";
@@ -186,7 +185,6 @@ function ChallengeCard({
           ) : null}
           <strong>{mission.name}</strong>
           {withYou ? <span className="belonging-note">{withYou}</span> : null}
-          <MemberOrScienceChange slug={mission.slug} target={mission.target} score={score} />
         </span>
       </Link>
       <div className="protocol-action">
