@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 
-import { BookIcon, DashboardIcon, SeasonIcon, StarIcon, TargetIcon } from "@/components/icons";
+import { BookIcon, ChallengeIcon, DashboardIcon, ProofBoardIcon, SeasonIcon } from "@/components/icons";
 
 const tabs = [
   { href: "/missions", label: "Dashboard", icon: DashboardIcon, id: "dashboard" },
-  { href: "/missions?view=find", label: "Find Challenges", icon: TargetIcon, id: "missions" },
+  { href: "/missions?view=find", label: "Find Challenges", icon: ChallengeIcon, id: "missions" },
   { href: "/seasons", label: "Seasons", icon: SeasonIcon, id: "seasons" },
-  { href: "/reviews", label: "Proof Board", icon: StarIcon, id: "reviews" },
+  { href: "/reviews", label: "Proof Board", icon: ProofBoardIcon, id: "reviews" },
   { href: "/learn", label: "Learn", icon: BookIcon, id: "learn" },
 ];
 
