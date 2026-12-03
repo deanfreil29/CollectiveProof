@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { AccountGate } from "@/components/account-gate";
 import { ProofLeaderboard } from "@/components/proof-leaderboard";
 import { ProofWins } from "@/components/proof-wins";
 import { ReviewBoard } from "@/components/review-board";
@@ -13,6 +14,17 @@ export const metadata: Metadata = { title: "Proof Board" };
 
 export default async function ReviewsPage() {
   const session = await getSessionState();
+
+  if (session.status === "anonymous") {
+    return (
+      <AccountGate
+        title="Log in to open the Proof Board"
+        detail="Ratings and your standing need an account."
+        next="/reviews"
+      />
+    );
+  }
+
   const focus = session.status === "ready" ? session.profile.focus : null;
   const [catalog, leaders, wins] = await Promise.all([
     loadReviewCatalog(),

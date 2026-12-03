@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AccountGate } from "@/components/account-gate";
 import { LogDesk } from "@/components/log-desk";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
@@ -11,6 +12,16 @@ export const metadata: Metadata = { title: "Log numbers" };
 
 export default async function LogPage() {
   const session = await getSessionState();
+
+  if (session.status === "anonymous") {
+    return (
+      <AccountGate
+        title="Log in to save a reading"
+        detail="Reading logs stay with your account."
+        next="/missions/log"
+      />
+    );
+  }
 
   if (session.status !== "ready") {
     return null;

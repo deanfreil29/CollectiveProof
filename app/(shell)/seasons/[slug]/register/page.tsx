@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AccountGate } from "@/components/account-gate";
 import { SeasonRegisterForm } from "@/components/season-register-form";
 import { CalendarSqlPaste, DraftNote, SqlPaste } from "@/components/sql-paste";
 import { LogoutButton } from "@/components/logout-button";
@@ -24,6 +25,16 @@ export const metadata: Metadata = { title: "Join a season" };
 
 export default async function SeasonRegisterPage({ params }: { params: Promise<{ slug: string }> }) {
   const session = await getSessionState();
+
+  if (session.status === "anonymous") {
+    return (
+      <AccountGate
+        title="Log in to join a season"
+        detail="Season registration needs an account."
+        next={`/seasons/${(await params).slug}/register`}
+      />
+    );
+  }
 
   if (session.status !== "ready") {
     return null;

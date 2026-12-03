@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ChallengeForum } from "@/components/challenge-forum";
+import { GuestChallenge } from "@/components/guest-challenge";
 import { ChallengeRecord } from "@/components/challenge-record";
 import { UpdateChallenge } from "@/components/challenge-update";
 import { ChallengeBriefView } from "@/components/challenge-brief";
@@ -16,6 +17,7 @@ import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
 import { loadChallengePosts } from "@/lib/discussions/load";
 import { loadMission, loadMissionHome } from "@/lib/missions/load";
+import { loadPublicMission } from "@/lib/missions/public";
 import { checkedToday } from "@/lib/missions/progress";
 import { readingOnEnrollment, type ReadingRow } from "@/lib/readings/entries";
 import { loadLinkedReadingIds, loadOwnReadings } from "@/lib/readings/load";
@@ -37,7 +39,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const loaded = await loadMission(slug);
+  const session = await getSessionState();
+  const loaded = session.status === "anonymous" ? await loadPublicMission(slug) : await loadMission(slug);
 
   return { title: loaded.detail?.name ?? "Challenge" };
 }
@@ -50,12 +53,15 @@ export default async function MissionPage({
   searchParams: Promise<{ held?: string }>;
 }) {
   const session = await getSessionState();
+  const { slug } = await params;
+
+  if (session.status === "anonymous") {
+    return <GuestChallenge slug={slug} />;
+  }
 
   if (session.status !== "ready") {
     return null;
   }
-
-  const { slug } = await params;
   const query = await searchParams;
   const [loaded, catalog, home] = await Promise.all([loadMission(slug), loadReviewCatalog(), loadMissionHome()]);
 

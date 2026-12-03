@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
+import { AccountGate } from "@/components/account-gate";
+import { FindMissions } from "@/components/find-missions";
 import { MissionsDashboard } from "@/components/missions-dashboard";
 import { type ReadingRow } from "@/components/numbers-card";
 import { MedicalDisclaimer } from "@/components/status-screens";
@@ -8,6 +10,7 @@ import { getSessionState } from "@/lib/auth/session";
 import { loadLocalEvents } from "@/lib/events/load";
 import { loadSeasonCohorts } from "@/lib/engagement/load";
 import { loadMissionHome } from "@/lib/missions/load";
+import { loadPublicCatalog } from "@/lib/missions/public";
 import { loadMyStanding, loadReviewCatalog } from "@/lib/reviews/load";
 import { nextSeasonCountdown } from "@/lib/seasons/countdown";
 import { loadSeasonBundle } from "@/lib/seasons/load";
@@ -22,12 +25,44 @@ export default async function MissionsPage({
   searchParams: Promise<{ view?: string }>;
 }) {
   const session = await getSessionState();
+  const params = await searchParams;
+
+  if (session.status === "anonymous") {
+    if (params.view !== "find") {
+      return (
+        <AccountGate
+          title="Log in to see your challenges"
+          detail="Your challenges, check-ins, and readings stay with your account."
+          next={params.view === "local" ? "/missions?view=local" : "/missions"}
+        />
+      );
+    }
+
+    const [catalog, reviews] = await Promise.all([loadPublicCatalog(), loadReviewCatalog()]);
+
+    return (
+      <div className="dash">
+        {catalog.failed ? (
+          <p className="card">Challenges could not be loaded. Refresh and try again.</p>
+        ) : (
+          <div className="challenge-catalog">
+            <FindMissions
+              missions={catalog.missions}
+              enrollments={[]}
+              scores={reviews.items}
+              unitPreference="mg_dl"
+            />
+          </div>
+        )}
+        <MedicalDisclaimer />
+      </div>
+    );
+  }
 
   if (session.status !== "ready") {
     return null;
   }
 
-  const params = await searchParams;
   const initialView = params.view === "find" || params.view === "local" ? params.view : "mine";
   const [{ supabase }, home, catalog, standing, seasons, localEvents, cohorts] = await Promise.all([
     createClient(),

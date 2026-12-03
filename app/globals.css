@@ -450,6 +450,13 @@ button,
   text-decoration: none;
 }
 
+.landing-preview .landing-cta {
+  line-height: 1.25;
+  padding-block: 0.9rem;
+  text-wrap: balance;
+  white-space: normal;
+}
+
 @media (min-width: 48rem) {
   .landing-main {
     justify-content: center;

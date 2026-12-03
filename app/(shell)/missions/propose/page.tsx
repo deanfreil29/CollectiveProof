@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AccountGate } from "@/components/account-gate";
 import { ProposeForm } from "@/components/propose-form";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
@@ -15,6 +16,16 @@ export default async function ProposePage({
   searchParams: Promise<{ name?: string; condition?: string; id?: string }>;
 }) {
   const session = await getSessionState();
+
+  if (session.status === "anonymous") {
+    return (
+      <AccountGate
+        title="Log in to propose a challenge"
+        detail="Proposing a challenge needs an account."
+        next="/missions/propose"
+      />
+    );
+  }
 
   if (session.status !== "ready") {
     return null;

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { AccountGate } from "@/components/account-gate";
 import { SeasonHub } from "@/components/season-hub";
 import { CalendarSqlPaste, SqlPaste } from "@/components/sql-paste";
 import { MedicalDisclaimer } from "@/components/status-screens";
@@ -12,6 +13,16 @@ export const metadata: Metadata = { title: "Seasons" };
 
 export default async function SeasonsPage() {
   const session = await getSessionState();
+
+  if (session.status === "anonymous") {
+    return (
+      <AccountGate
+        title="Log in to open Seasons"
+        detail="Joining a season needs an account."
+        next="/seasons"
+      />
+    );
+  }
 
   if (session.status !== "ready") {
     return null;
