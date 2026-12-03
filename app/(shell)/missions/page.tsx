@@ -5,7 +5,6 @@ import { MissionsDashboard } from "@/components/missions-dashboard";
 import { type ReadingRow } from "@/components/numbers-card";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
-import { loadProposals } from "@/lib/experiments/load";
 import { loadLocalEvents } from "@/lib/events/load";
 import { loadSeasonCohorts } from "@/lib/engagement/load";
 import { loadMissionHome } from "@/lib/missions/load";
@@ -30,11 +29,10 @@ export default async function MissionsPage({
 
   const params = await searchParams;
   const initialView = params.view === "find" || params.view === "local" ? params.view : "mine";
-  const [{ supabase }, home, catalog, proposals, standing, seasons, localEvents, cohorts] = await Promise.all([
+  const [{ supabase }, home, catalog, standing, seasons, localEvents, cohorts] = await Promise.all([
     createClient(),
     loadMissionHome(),
     loadReviewCatalog(),
-    loadProposals(),
     loadMyStanding(),
     loadSeasonBundle(),
     loadLocalEvents(),
@@ -72,10 +70,7 @@ export default async function MissionsPage({
         missions={home.missions}
         enrollments={home.enrollments}
         scores={catalog.items}
-        proposals={proposals.proposals}
-        notes={proposals.notes}
         needsSql={home.needsSql}
-        needsPhase4={proposals.needsSql}
         initialView={initialView}
         asOf={new Date().toISOString()}
         unitPreference={session.profile.unit_preference}

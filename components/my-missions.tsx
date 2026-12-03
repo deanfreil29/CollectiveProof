@@ -23,21 +23,6 @@ export function MyMissions({
 
   return (
     <div className="my-missions stack">
-      {active.length === 0 ? (
-        <section className="card mission-empty dashboard-empty">
-          <div>
-            <h3>Choose your first challenge</h3>
-            <p>Pick one practical action, set a reminder, then mark Done today.</p>
-          </div>
-          <Link className="btn-primary" href="/missions/get-started">
-            Get into the loop
-          </Link>
-        </section>
-      ) : (
-        active.map((mission) => (
-          <ActiveCard key={mission.id} mission={mission} />
-        ))
-      )}
       <div className="home-bottom">
         <section className="week-strip" aria-label="This week">
           <p className="home-kicker">Your streak</p>
@@ -67,6 +52,21 @@ export function MyMissions({
           <ArrowIcon />
         </Link>
       </div>
+      {active.length === 0 ? (
+        <section className="card mission-empty dashboard-empty">
+          <div>
+            <h3>Choose your first challenge</h3>
+            <p>Pick one practical action, set a reminder, then mark Done today.</p>
+          </div>
+          <Link className="btn-primary" href="/missions/get-started">
+            Get into the loop
+          </Link>
+        </section>
+      ) : (
+        active.map((mission) => (
+          <ActiveCard key={mission.id} mission={mission} />
+        ))
+      )}
       {finished.length > 0 ? (
         <section className="stack">
           <h2>Finished</h2>

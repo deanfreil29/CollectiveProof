@@ -10,12 +10,9 @@ import { LocalEvents } from "@/components/local-events";
 import { MyMissions } from "@/components/my-missions";
 import { formatEventWhen } from "@/lib/events/present";
 import type { LocalBoard } from "@/lib/events/types";
-import { ProposalList } from "@/components/proposal-list";
 import { NumbersCard, type ReadingRow } from "@/components/numbers-card";
 import { RankCard } from "@/components/rank-card";
 import { SeasonHome } from "@/components/season-home";
-import { VitalsRitual } from "@/components/vitals-ritual";
-import type { Proposal, ProposalNote } from "@/lib/experiments/types";
 import { type CatalogMission, type MemberMission } from "@/lib/missions/types";
 import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 import type { DashboardSeason } from "@/lib/seasons/rules";
@@ -31,10 +28,7 @@ export function MissionsDashboard({
   missions,
   enrollments,
   scores = [],
-  proposals = [],
-  notes = [],
   needsSql,
-  needsPhase4 = false,
   initialView = "mine",
   asOf,
   unitPreference,
@@ -61,10 +55,7 @@ export function MissionsDashboard({
   missions: CatalogMission[];
   enrollments: MemberMission[];
   scores?: ReviewListItem[];
-  proposals?: Proposal[];
-  notes?: ProposalNote[];
   needsSql: boolean;
-  needsPhase4?: boolean;
   initialView?: MissionView;
   asOf: string;
   unitPreference: "mg_dl" | "mmol_l";
@@ -93,14 +84,6 @@ export function MissionsDashboard({
               challenges={enrollments
                 .filter((mission) => mission.status === "active")
                 .map((mission) => ({ id: mission.id, name: mission.name, target: mission.target }))}
-            />
-            <VitalsRitual
-              condition={progressCondition}
-              unitPreference={unitPreference}
-              challenges={enrollments
-                .filter((mission) => mission.status === "active")
-                .map((mission) => ({ id: mission.id, name: mission.name, target: mission.target }))}
-              seasons={seasonHome.joined}
             />
             <RankCard standing={standing.standing} needsSql={standing.needsSql} failed={standing.failed} />
             <SeasonHome
@@ -141,7 +124,6 @@ export function MissionsDashboard({
             <>
               <MyMissions enrollments={enrollments} condition="all" />
               <AttendedEvents events={localEvents.events} />
-              <ProposalList proposals={proposals} notes={notes} needsSql={needsPhase4} condition={condition} />
             </>
           ) : null}
         </section>
