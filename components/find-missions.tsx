@@ -63,10 +63,9 @@ export function FindMissions({
     <div className="catalog-page">
       <header className="catalog-hero">
         <div>
-          <p className="catalog-kicker">Blood pressure and cholesterol</p>
           <h1 className="page-title">Challenges</h1>
           <p className="catalog-lead">
-            Science-backed challenges for blood pressure and cholesterol. Start one and track your own numbers.
+            Science and community-backed challenges to improve your health today
           </p>
         </div>
         <Link className="btn-primary catalog-propose" href="/missions/propose">
@@ -115,13 +114,7 @@ export function FindMissions({
         <SortMenu sort={sort} onSort={setSort} />
       </div>
 
-      <section className="catalog-section" aria-labelledby="all-challenges">
-        <div className="catalog-section-head">
-          <div>
-            <h2 id="all-challenges">All challenges</h2>
-            <p>Challenges you can start. Member-reported changes show after enough people finish.</p>
-          </div>
-        </div>
+      <section className="catalog-section" aria-label="Challenges">
         {curated.length === 0 ? (
           <p className="catalog-empty">
             {term ? (
