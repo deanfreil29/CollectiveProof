@@ -5568,6 +5568,13 @@ textarea.field {
   color: var(--color-muted-strong);
 }
 
+/* Beats `button:disabled { opacity: 1 }` so a closed season stays visible but faded. */
+button.btn-primary.season-signup:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
 .nearby-board {
   display: flex;
   flex-direction: column;
