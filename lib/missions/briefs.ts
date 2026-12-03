@@ -76,10 +76,10 @@ const briefs: Record<string, ChallengeBrief> = {
   "handful-of-nuts-daily": {
     instruction:
       "Eat a small handful of unsalted nuts most days, in place of a less healthy snack. A common serving is about 1 ounce (28 grams) — for example a small handful of almonds, walnuts, pecans, or cashews.",
-    scienceBefore: "A daily serving of tree nuts is associated with ",
+    scienceBefore: "A small daily handful of tree nuts is linked with about ",
     scienceLink: "4.8 mg/dL",
     scienceHref: "https://pubmed.ncbi.nlm.nih.gov/26561616/",
-    scienceAfter: " lower LDL.",
+    scienceAfter: " lower LDL (the cholesterol that can clog arteries).",
     sources: [
       {
         label: "ACC/AHA cholesterol guideline, 2026",
@@ -123,10 +123,11 @@ const briefs: Record<string, ChallengeBrief> = {
   "oats-every-morning": {
     instruction:
       "Eat oatmeal, oat bran, or barley every day. A common breakfast is about ½ cup dry rolled oats (about 40 g) cooked with water or a nut-based milk — that usually supplies about 1.5–2 g of oat beta-glucan. Guidance often aims for about 3 g across the day, so have a second oat serving later or use oat bran (about ⅓ cup dry is denser in beta-glucan).",
-    scienceBefore: "Three servings of oatmeal a day are associated with ",
+    scienceBefore:
+      "The soluble fiber in oats (beta-glucan) helps your body clear some cholesterol from the blood. About three oat servings a day are linked with ",
     scienceLink: "under 5 mg/dL",
     scienceHref: "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001423",
-    scienceAfter: " lower LDL.",
+    scienceAfter: " lower LDL (the cholesterol that can clog arteries).",
     sources: [
       {
         label: "ACC/AHA cholesterol guideline, 2026",
@@ -138,8 +139,8 @@ const briefs: Record<string, ChallengeBrief> = {
       },
     ],
     advice: [
-      "Cook a bowl of rolled oats or barley for breakfast, or stir oat bran into yogurt or soup. A common dry serving is about ½ cup.",
-      "Weigh a dry serving once, then mark the fill line on a scoop.",
+      "Cook about ½ cup dry rolled oats for breakfast, or stir oat bran into yogurt or soup. Barley works the same way at lunch or dinner.",
+      "Weigh a dry serving once, then mark the fill line on a scoop so the next bowls match without measuring again.",
     ],
   },
   "olive-oil-for-butter": {
@@ -167,10 +168,12 @@ const briefs: Record<string, ChallengeBrief> = {
   "plant-sterols-2g-a-day": {
     instruction:
       "Aim for about 2 g of plant sterols or stanols a day with meals. Ordinary fruits, vegetables, and nuts only supply tiny amounts, so use fortified foods labeled with plant sterols or stanols — spreads, yogurts, yogurt drinks, or juices. One gram is 1,000 mg. Typical labeled servings: about 0.5–1 g per tablespoon of fortified spread (often about 2–4 tablespoons across the day), about 2 g in one fortified yogurt drink bottle, or about 1 g per cup of fortified juice (two cups). Add the labeled amounts until you reach about 2 g.",
-    scienceBefore: "About 2 grams a day of plant sterols is associated with ",
+    scienceBefore:
+      "Plant sterols block some cholesterol from food from getting into your blood. About 2 grams a day is linked with ",
     scienceLink: "5% to 15%",
     scienceHref: "https://doi.org/10.1038/nrendo.2016.210",
-    scienceAfter: " lower LDL, and the drop can add to a statin.",
+    scienceAfter:
+      " lower LDL (the cholesterol that can clog arteries). That drop can add to what a cholesterol medicine already does — keep taking prescribed medicine.",
     sources: [
       {
         label: "Functional foods review, 2017",
@@ -182,17 +185,18 @@ const briefs: Record<string, ChallengeBrief> = {
       },
     ],
     advice: [
-      "Take them with a meal. Check the label for added plant sterols per serving. One gram is 1,000 mg. If a serving lists 1 g, two servings supply 2 g.",
-      "This adds to a statin. Keep taking prescribed medicine. A product that lists 400 mg per serving supplies less than half a gram.",
+      "Shop the margarine/spread aisle and the dairy case for packs that say “plant sterols” or “plant stanols” on the front, then check the Nutrition Facts for grams (or mg) per serving. One gram is 1,000 mg. If one serving lists 1 g, two servings make about 2 g; a 400 mg serving is under half a gram.",
+      "Eat or drink the fortified food with a meal, not alone. A single yogurt-drink bottle that lists about 2 g covers the day; otherwise split spread or juice across breakfast and dinner until the label math adds up to about 2 g.",
     ],
   },
   "psyllium-10g-a-day": {
     instruction:
       "Take psyllium fiber every day with a full glass of water (at least 8 ounces). A common daily amount is about 5 to 10 grams of psyllium husk; a common starting amount is about 3.4 grams (often one rounded teaspoon of plain husk powder, or one labeled scoop of a flavored mix) at breakfast.",
-    scienceBefore: "About 5 to 10 grams a day of viscous fiber is associated with ",
+    scienceBefore:
+      "Psyllium is a gel-forming fiber that helps pull some cholesterol out of the body. About 5 to 10 grams a day is linked with ",
     scienceLink: "4% to 8%",
     scienceHref: "https://pubmed.ncbi.nlm.nih.gov/36599607/",
-    scienceAfter: " lower LDL.",
+    scienceAfter: " lower LDL (the cholesterol that can clog arteries).",
     sources: [
       {
         label: "JACC commentary on supplements and LDL, 2023",
@@ -302,10 +306,10 @@ const briefs: Record<string, ChallengeBrief> = {
   "add-a-scoop-of-beans": {
     instruction:
       "Eat beans, lentils, or chickpeas on most days. A common serving is about ½ to ⅔ cup cooked beans (roughly 130 grams), used in place of part of a usual grain or meat portion.",
-    scienceBefore: "These foods are associated with ",
+    scienceBefore: "Beans, lentils, and chickpeas are linked with about ",
     scienceLink: "3 to 7 mg/dL",
     scienceHref: "https://pubmed.ncbi.nlm.nih.gov/42132198/",
-    scienceAfter: " lower LDL.",
+    scienceAfter: " lower LDL (the cholesterol that can clog arteries).",
     sources: [
       {
         label: "ACC/AHA cholesterol guideline, 2026",
