@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 
+import { MealGuideButton } from "@/components/meal-guide";
 import { textRuns, type DailyInstructions, type TextRun } from "@/lib/missions/daily-instructions";
+import type { MealGuide } from "@/lib/missions/meal-guides";
 
-export function DailyInstructionsView({ daily }: { daily: DailyInstructions }) {
+export function DailyInstructionsView({ daily, guide = null }: { daily: DailyInstructions; guide?: MealGuide | null }) {
   return (
     <section className="daily-instructions" aria-labelledby="daily-instructions" data-instruction-layout="daily">
       <section className="instruction-panel">
@@ -24,6 +26,7 @@ export function DailyInstructionsView({ daily }: { daily: DailyInstructions }) {
             </p>
           ),
         )}
+        {guide ? <MealGuideButton guide={guide} /> : null}
       </section>
     </section>
   );

@@ -1,11 +1,14 @@
 import type { ChallengeBrief } from "@/lib/missions/briefs";
+import type { MealGuide } from "@/lib/missions/meal-guides";
+import { MealGuideButton } from "@/components/meal-guide";
 
-export function ChallengeBriefView({ brief }: { brief: ChallengeBrief }) {
+export function ChallengeBriefView({ brief, guide = null }: { brief: ChallengeBrief; guide?: MealGuide | null }) {
   return (
     <section className="daily-instructions" aria-labelledby="daily-instructions" data-instruction-layout="daily">
       <section className="instruction-panel">
         <h2 id="daily-instructions">Instructions</h2>
         <p>{brief.instruction}</p>
+        {guide ? <MealGuideButton guide={guide} /> : null}
       </section>
       <section className="instruction-panel">
         <h3>Science</h3>

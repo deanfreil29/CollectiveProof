@@ -3,19 +3,25 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 
+import { skipStatusCopy, skipsLeft } from "@/lib/missions/marks";
 import { localToday } from "@/lib/missions/progress";
 
 export function FinishMission({
   enrollmentId,
   checkedIn = false,
+  skippedToday = false,
+  skipsUsed = 0,
   reminder,
 }: {
   enrollmentId: string;
   checkedIn?: boolean;
+  skippedToday?: boolean;
+  skipsUsed?: number;
   reminder?: ReactNode;
 }) {
   const router = useRouter();
   const checkingRef = useRef(false);
+  const skippingRef = useRef(false);
   const [outcome, setOutcome] = useState<"ended_early" | null>(null);
   const [stars, setStars] = useState(0);
   const [review, setReview] = useState("");
@@ -27,9 +33,17 @@ export function FinishMission({
   const [pending, setPending] = useState(false);
   const [checking, setChecking] = useState(false);
   const [marked, setMarked] = useState(false);
+  const [markedSkip, setMarkedSkip] = useState(false);
+  const [pendingUsed, setPendingUsed] = useState(0);
+  const [skipping, setSkipping] = useState(false);
   const [message, setMessage] = useState("");
   const [checkMessage, setCheckMessage] = useState("");
+  const [skipError, setSkipError] = useState("");
   const checked = checkedIn || marked;
+  const skippedNow = skippedToday || markedSkip;
+  const used = Math.max(skipsUsed, pendingUsed);
+  const left = skipsLeft(used);
+  const skipNote = skipStatusCopy(used, skippedNow);
 
   async function checkIn() {
     if (checked || checkingRef.current) {
@@ -65,6 +79,41 @@ export function FinishMission({
     } finally {
       checkingRef.current = false;
       setChecking(false);
+    }
+  }
+
+  async function skipDay() {
+    if (skippedNow || checked || left <= 0 || skippingRef.current) {
+      return;
+    }
+
+    skippingRef.current = true;
+    setSkipping(true);
+    setSkipError("");
+
+    try {
+      const response = await fetch("/api/missions/skip", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enrollmentId, today: localToday() }),
+      });
+      const body = (await response.json()) as { ok?: boolean; message?: string; skipsUsed?: number; skipsLeft?: number };
+
+      if (!response.ok || !body.ok) {
+        setSkipError(body.message || "Something went wrong. Try again.");
+        return;
+      }
+
+      setMarkedSkip(true);
+      if (typeof body.skipsUsed === "number") {
+        setPendingUsed(body.skipsUsed);
+      } else {
+        setPendingUsed(used + 1);
+      }
+      router.refresh();
+    } finally {
+      skippingRef.current = false;
+      setSkipping(false);
     }
   }
 
@@ -124,15 +173,25 @@ export function FinishMission({
     <div className="protocol-finish">
       <div className="protocol-actions">
         {reminder}
-        <button type="button" className="btn-primary protocol-submit" onClick={() => void checkIn()} disabled={checking || checked}>
+        <button type="button" className="btn-primary protocol-submit" onClick={() => void checkIn()} disabled={checking || checked || skippedNow}>
           <CheckIcon />
           <span>{checked ? "Done today" : checking ? "Saving…" : "Done today"}</span>
+        </button>
+        <button
+          type="button"
+          className="protocol-skip"
+          onClick={() => void skipDay()}
+          disabled={skipping || skippedNow || checked || left <= 0}
+        >
+          <span>{skippedNow ? "Skipped" : skipping ? "Saving…" : left <= 0 ? "No skips left" : "Skip today"}</span>
         </button>
         <button type="button" className="protocol-leave" onClick={() => setOutcome("ended_early")}>
           <span>Leave Challenge</span>
         </button>
       </div>
       {checkMessage ? <p className={checked ? "stat-note belonging-note" : "form-error"}>{checkMessage}</p> : null}
+      {skipNote ? <p className="stat-note">{skipNote}</p> : null}
+      {skipError ? <p className="form-error">{skipError}</p> : null}
       {outcome ? (
     <form className="card stack protocol-form" onSubmit={submit}>
       <h2>What stopped you?</h2>

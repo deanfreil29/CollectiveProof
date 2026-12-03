@@ -1,12 +1,15 @@
 import type { ReactNode } from "react";
 
+import { MAX_SKIPS } from "@/lib/missions/marks";
 import { challengeDays } from "@/lib/missions/progress";
 
 export function DayGrid({
   startedAt,
   duration,
   logDates = [],
+  skipDates = [],
   alsoDone = [],
+  retestDay = null,
   title,
   startFormId,
   actions,
@@ -14,13 +17,15 @@ export function DayGrid({
   startedAt?: string;
   duration: number;
   logDates?: string[];
+  skipDates?: string[];
   alsoDone?: string[];
+  retestDay?: number | null;
   title: string;
   startFormId?: string;
   actions?: ReactNode;
 }) {
   const days = startedAt
-    ? challengeDays(startedAt, duration, logDates, new Date(), alsoDone).map((day) => ({ ...day, start: false }))
+    ? challengeDays(startedAt, duration, logDates, new Date(), alsoDone, skipDates).map((day) => ({ ...day, start: false }))
     : previewDays(duration, Boolean(startFormId));
   const done = days.filter((day) => day.logged).length;
   const current = days.find((day) => day.today)?.day ?? days.filter((day) => !day.future && !day.start).length;
@@ -45,6 +50,11 @@ export function DayGrid({
               <StreakIcon /> {streak}-day streak
             </span>
           ) : null}
+          {startedAt ? (
+            <span className="skip-pill">
+              {skipDates.length} of {MAX_SKIPS} skips
+            </span>
+          ) : null}
         </div>
       </div>
       <p className="sr-only">
@@ -52,12 +62,22 @@ export function DayGrid({
       </p>
       <ol className="day-grid">
         {days.map((day) => {
-          const missed = !day.logged && !day.future && !day.today && !day.start;
+          const retest = retestDay === day.day;
+          const missed = !day.logged && !day.skipped && !day.future && !day.today && !day.start && !retest;
 
           return (
             <li
               key={day.key}
-              className={["day-pill", day.logged && !day.today ? "on" : "", day.future ? "future" : "", day.today ? "today" : "", day.start ? "start" : "", missed ? "missed" : ""]
+              className={[
+                "day-pill",
+                day.logged && !day.today ? "on" : "",
+                day.future ? "future" : "",
+                day.today && !day.skipped ? "today" : "",
+                day.start ? "start" : "",
+                day.skipped ? "skipped" : "",
+                missed ? "missed" : "",
+                retest ? "retest" : "",
+              ]
                 .filter(Boolean)
                 .join(" ")}
             >
@@ -71,10 +91,16 @@ export function DayGrid({
                 <>
                   <span className="sr-only">
                     Day {day.day}
-                    {day.logged ? ", done" : day.future ? ", later" : day.today ? ", today" : ", missed"}
+                    {retest ? ", retest LDL" : ""}
+                    {day.logged ? ", done" : day.skipped ? ", skipped" : day.future ? ", later" : day.today ? ", today" : ", missed"}
                   </span>
                   <span aria-hidden="true" className="day-pill-face">
-                    {missed ? (
+                    {day.skipped ? (
+                      <>
+                        <span>Skipped</span>
+                        {retest ? <small className="day-retest-label">Retest LDL</small> : null}
+                      </>
+                    ) : missed ? (
                       <span>Missed</span>
                     ) : (
                       <>
@@ -82,7 +108,7 @@ export function DayGrid({
                           {day.logged ? <CheckMark /> : null}
                           {String(day.day).padStart(2, "0")}
                         </span>
-                        {day.today ? <small>Today</small> : null}
+                        {retest ? <small className="day-retest-label">Retest LDL</small> : day.today ? <small>Today</small> : null}
                       </>
                     )}
                   </span>
@@ -104,13 +130,14 @@ function previewDays(duration: number, canStart: boolean) {
     day: index + 1,
     key: `preview-${index + 1}`,
     logged: false,
+    skipped: false,
     future: index > 0 || !canStart,
     today: false,
     start: index === 0 && canStart,
   }));
 }
 
-function streakCount(days: { logged: boolean; today: boolean; future: boolean }[]) {
+function streakCount(days: { logged: boolean; skipped?: boolean; today: boolean; future: boolean }[]) {
   let index = days.findIndex((day) => day.today);
 
   if (index < 0) {
