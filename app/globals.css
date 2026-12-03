@@ -2771,15 +2771,6 @@ button:disabled {
   line-height: 1.25;
 }
 
-.learn-card-action {
-  padding: 0 1rem 1rem;
-}
-
-.learn-card .btn-primary,
-.learn-card .btn-secondary {
-  width: 100%;
-}
-
 .learn-article {
   width: min(40rem, 100%);
 }
