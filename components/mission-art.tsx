@@ -24,6 +24,14 @@ const challengePhotos: Record<string, string> = {
   "avoid-sugar-sweetened-drinks": "A pitcher of water with lemon and mint",
   "quit-smoking": "An open window with a houseplant and clean dish",
   "quit-vaping": "An open window with a water bottle and mint",
+  "attend-a-fitness-class-once-a-week": "People in a fitness class on mats",
+  "obtain-150-minutes-exercise-per-week": "A person training with straps in a gym",
+  "complete-a-5k": "A runner’s blue shoes mid-stride on pavement",
+  "complete-a-10k": "Runners silhouetted on a track at dusk",
+  "complete-a-half-marathon": "A runner on a long open country road",
+  "complete-a-marathon": "Runners with race bibs in a crowded road race",
+  "sign-up-and-finish-a-race": "A runner crouched at a track starting line",
+  "finish-a-charity-walk-5-10-miles": "Walkers in matching shirts with race bibs on a track",
 };
 
 export function challengePhoto(slug: string) {
