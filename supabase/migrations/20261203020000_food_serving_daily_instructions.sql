@@ -71,55 +71,55 @@ from (
   values
     (
       'oats-every-morning',
-      $oats$Daily instructions. Eat oatmeal, oat bran, or barley every day. A common serving is about ½ cup dry oats (or an equivalent amount of oat bran or barley) mixed with water or a nut-based milk — that is a commonly recommended cereal serving, not medical advice. Guidance often aims for about 3 grams of oat beta-glucan across the day; use the package amount when it is listed.$oats$
+      $oats$Daily instructions. Eat oatmeal, oat bran, or barley every day. A common serving is about ½ cup dry oats (or an equivalent amount of oat bran or barley) mixed with water or a nut-based milk. Guidance often aims for about 3 grams of oat beta-glucan across the day.$oats$
     ),
     (
       'add-a-scoop-of-beans',
-      $beans$Daily instructions. Eat beans, lentils, or chickpeas on most days. A commonly cited serving is about ½ to ⅔ cup cooked beans (roughly 130 grams), used in place of part of a usual grain or meat portion. If you rarely eat beans, start with about ¼ cup and work up as comfortable.$beans$
+      $beans$Daily instructions. Eat beans, lentils, or chickpeas on most days. A common serving is about ½ to ⅔ cup cooked beans (roughly 130 grams), used in place of part of a usual grain or meat portion.$beans$
     ),
     (
       'one-serving-of-soy',
-      $soy$Daily instructions. Replace one serving of meat or dairy a day with soy, such as tofu, edamame, or soy milk. One serving is often cited as about ½ cup tofu, ½ cup shelled edamame, or about 1 cup soy milk.$soy$
+      $soy$Daily instructions. Replace one serving of meat or dairy a day with soy, such as tofu, edamame, or soy milk. One serving is about ½ cup tofu, ½ cup shelled edamame, or about 1 cup soy milk.$soy$
     ),
     (
       'handful-of-nuts-daily',
-      $nuts$Daily instructions. Eat a small handful of unsalted nuts most days, in place of a less healthy snack. A common serving is often cited as about 1 ounce (28 grams) — for example a small handful of almonds, walnuts, pecans, or cashews.$nuts$
+      $nuts$Daily instructions. Eat a small handful of unsalted nuts most days, in place of a less healthy snack. A common serving is about 1 ounce (28 grams) — for example a small handful of almonds, walnuts, pecans, or cashews.$nuts$
     ),
     (
       'plant-sterols-2g-a-day',
-      $sterols$Daily instructions. Take about 2 g of plant sterols a day with your largest meal. That daily amount is often cited in lipid guidance; check the label for added plant sterols per serving (1 g = 1,000 mg). If a serving lists 1 g, two servings supply about 2 g.$sterols$
+      $sterols$Daily instructions. Take about 2 g of plant sterols a day with your largest meal. One gram is 1,000 mg; if a serving lists 1 g, two servings supply about 2 g.$sterols$
     ),
     (
       'psyllium-10g-a-day',
-      $psyllium$Daily instructions. Take psyllium fiber every day with a full glass of water (at least 8 ounces). Guidance often cites about 5 to 10 grams of psyllium husk a day; a common starting amount is about 3.4 grams at breakfast, then add doses as comfortable. Check the label for grams of husk — not only scoop weight.$psyllium$
+      $psyllium$Daily instructions. Take psyllium fiber every day with a full glass of water (at least 8 ounces). A common daily amount is about 5 to 10 grams of psyllium husk; a common starting amount is about 3.4 grams at breakfast.$psyllium$
     ),
     (
       'fish-poultry-or-beans',
-      $fish$Daily instructions. Choose fish, skinless poultry, or beans instead of red and processed meat. A common cooked fish or poultry serving is often cited as about 3 to 4 ounces; for beans, about ½ cup cooked is a usual serving. Make one swap a day.$fish$
+      $fish$Daily instructions. Choose fish, skinless poultry, or beans instead of red and processed meat. A common cooked fish or poultry serving is about 3 to 4 ounces; for beans, about ½ cup cooked is a usual serving. Make one swap a day.$fish$
     ),
     (
       'build-a-dash-plate',
-      $dash$Daily instructions. Fill half the plate with vegetables and fruit at every meal, and use low-fat dairy. For someone eating about 2,000 calories a day, DASH-style guidance often cites about 4–5 vegetable servings, 4–5 fruit servings, and 2–3 low-fat dairy servings. A common serving is ½ cup cooked vegetables, 1 cup raw leafy greens, one medium fruit, or 1 cup milk or yogurt.$dash$
+      $dash$Daily instructions. Fill half the plate with vegetables and fruit at every meal, and use low-fat dairy. For someone eating about 2,000 calories a day, aim for about 4–5 vegetable servings, 4–5 fruit servings, and 2–3 low-fat dairy servings. A common serving is ½ cup cooked vegetables, 1 cup raw leafy greens, one medium fruit, or 1 cup milk or yogurt.$dash$
     ),
     (
       'low-fat-dairy',
-      $dairy$Daily instructions. Switch from whole milk, cream, and full-fat cheese to fat-free or low-fat dairy. A common dairy serving is often cited as about 1 cup of milk or yogurt, or about 1½ ounces of cheese. Use the amount you already drink or eat — swap the type, not add extra.$dairy$
+      $dairy$Daily instructions. Switch from whole milk, cream, and full-fat cheese to fat-free or low-fat dairy. A common dairy serving is about 1 cup of milk or yogurt, or about 1½ ounces of cheese.$dairy$
     ),
     (
       'olive-oil-for-butter',
-      $oil$Daily instructions. Cook with olive oil or canola oil instead of butter, lard, coconut oil, or palm oil. For a swap, a common amount is about 1 tablespoon of oil in place of a similar spoonful of butter — swap what you already use rather than adding oil on top.$oil$
+      $oil$Daily instructions. Cook with olive oil or canola oil instead of butter, lard, coconut oil, or palm oil. For a swap, a common amount is about 1 tablespoon of oil in place of a similar spoonful of butter.$oil$
     ),
     (
       'mediterranean-diet',
-      $med$Daily instructions. Build meals around vegetables, fruit, beans, whole grains, fish, and olive oil, and cut back on processed food. Common servings often cited include about ½ cup cooked vegetables or beans, 1 cup raw leafy greens, one medium fruit, about 1 tablespoon olive oil when you cook or dress food, a small handful of unsalted nuts (~1 ounce), and about 3 to 4 ounces cooked fish when you have seafood.$med$
+      $med$Daily instructions. Build meals around vegetables, fruit, beans, whole grains, fish, and olive oil, and cut back on processed food. Common servings include about ½ cup cooked vegetables or beans, 1 cup raw leafy greens, one medium fruit, about 1 tablespoon olive oil when you cook or dress food, a small handful of unsalted nuts (~1 ounce), and about 3 to 4 ounces cooked fish when you have seafood.$med$
     ),
     (
       'try-the-portfolio-diet',
-      $portfolio$Daily instructions. Each day, aim for amounts often cited in the Portfolio pattern: about 45 g of nuts (a generous handful or two small handfuls), about 45 g of plant protein such as soy or beans (for example roughly ½ cup tofu plus beans across meals), about 20 g of gel-forming fiber from oats, barley, beans, or psyllium, and about 2 g of plant sterols from a fortified food. These are commonly recommended pattern amounts, not medical advice.$portfolio$
+      $portfolio$Daily instructions. Each day, aim for about 45 g of nuts (a generous handful or two small handfuls), about 45 g of plant protein such as soy or beans (for example roughly ½ cup tofu plus beans across meals), about 20 g of gel-forming fiber from oats, barley, beans, or psyllium, and about 2 g of plant sterols from a fortified food.$portfolio$
     ),
     (
       'potassium-rich-foods',
-      $potassium$Daily instructions. Eat potassium-rich foods every day, such as beans, leafy greens, potatoes, bananas, or yogurt. Common servings often include one medium banana, about 1 cup cooked beans or yogurt, one medium potato, or about 1 cup cooked leafy greens.$potassium$
+      $potassium$Daily instructions. Eat potassium-rich foods every day, such as beans, leafy greens, potatoes, bananas, or yogurt. Common servings include one medium banana, about 1 cup cooked beans or yogurt, one medium potato, or about 1 cup cooked leafy greens.$potassium$
     )
 ) as fill(slug, daily)
 where mission.slug = fill.slug;
@@ -134,9 +134,8 @@ select
   (instructions like '%Daily instructions.%') as has_daily_instructions,
   (
     instructions ilike '%common serving%'
-    or instructions ilike '%often cited%'
-    or instructions ilike '%commonly cited%'
-    or instructions ilike '%commonly recommended%'
+    or instructions ilike '%common daily amount%'
+    or instructions ilike '%Common servings%'
   ) as has_serving_wording
 from public.missions
 where slug in (

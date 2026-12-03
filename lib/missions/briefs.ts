@@ -75,7 +75,7 @@ const briefs: Record<string, ChallengeBrief> = {
   },
   "handful-of-nuts-daily": {
     instruction:
-      "Eat a small handful of unsalted nuts most days, in place of a less healthy snack. A common serving is often cited as about 1 ounce (28 grams) — for example a small handful of almonds, walnuts, pecans, or cashews.",
+      "Eat a small handful of unsalted nuts most days, in place of a less healthy snack. A common serving is about 1 ounce (28 grams) — for example a small handful of almonds, walnuts, pecans, or cashews.",
     scienceBefore: "A daily serving of tree nuts is associated with ",
     scienceLink: "4.8 mg/dL",
     scienceHref: "https://pubmed.ncbi.nlm.nih.gov/26561616/",
@@ -101,7 +101,7 @@ const briefs: Record<string, ChallengeBrief> = {
   },
   "mediterranean-diet": {
     instruction:
-      "Build meals around vegetables, fruit, beans, whole grains, fish, and olive oil, and cut back on processed food. Common servings often cited include about ½ cup cooked vegetables or beans, 1 cup raw leafy greens, one medium fruit, about 1 tablespoon olive oil when you cook or dress food, a small handful of unsalted nuts (~1 ounce), and about 3 to 4 ounces cooked fish when you have seafood.",
+      "Build meals around vegetables, fruit, beans, whole grains, fish, and olive oil, and cut back on processed food. Common servings include about ½ cup cooked vegetables or beans, 1 cup raw leafy greens, one medium fruit, about 1 tablespoon olive oil when you cook or dress food, a small handful of unsalted nuts (~1 ounce), and about 3 to 4 ounces cooked fish when you have seafood.",
     scienceBefore: "The Mediterranean diet is associated with ",
     scienceLink: "0.7 to 2 mmHg",
     scienceHref: "https://pubmed.ncbi.nlm.nih.gov/33143083/",
@@ -122,7 +122,7 @@ const briefs: Record<string, ChallengeBrief> = {
   },
   "oats-every-morning": {
     instruction:
-      "Eat oatmeal, oat bran, or barley every day. A common serving is about ½ cup dry oats (or an equivalent amount of oat bran or barley) mixed with water or a nut-based milk — that is a commonly recommended cereal serving, not medical advice. Guidance often aims for about 3 grams of oat beta-glucan across the day; use the package amount when it is listed.",
+      "Eat oatmeal, oat bran, or barley every day. A common serving is about ½ cup dry oats (or an equivalent amount of oat bran or barley) mixed with water or a nut-based milk. Guidance often aims for about 3 grams of oat beta-glucan across the day.",
     scienceBefore: "Three servings of oatmeal a day are associated with ",
     scienceLink: "under 5 mg/dL",
     scienceHref: "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001423",
@@ -138,13 +138,13 @@ const briefs: Record<string, ChallengeBrief> = {
       },
     ],
     advice: [
-      "Cook a bowl of rolled oats or barley for breakfast, or stir oat bran into yogurt or soup. A common dry serving is about ½ cup; three servings across the day is the amount often tied to the LDL figure above.",
+      "Cook a bowl of rolled oats or barley for breakfast, or stir oat bran into yogurt or soup. A common dry serving is about ½ cup.",
       "Weigh a dry serving once, then mark the fill line on a scoop.",
     ],
   },
   "olive-oil-for-butter": {
     instruction:
-      "Cook with olive oil or canola oil instead of butter, lard, coconut oil, or palm oil. For a swap, a common amount is about 1 tablespoon of oil in place of a similar spoonful of butter — swap what you already use rather than adding oil on top.",
+      "Cook with olive oil or canola oil instead of butter, lard, coconut oil, or palm oil. For a swap, a common amount is about 1 tablespoon of oil in place of a similar spoonful of butter.",
     scienceBefore: "Replacing those saturated fats with olive or canola oil is associated with ",
     scienceLink: "lower LDL",
     scienceHref: "https://pubmed.ncbi.nlm.nih.gov/41824590/",
@@ -166,7 +166,7 @@ const briefs: Record<string, ChallengeBrief> = {
   },
   "plant-sterols-2g-a-day": {
     instruction:
-      "Take about 2 g of plant sterols a day with your largest meal. That daily amount is often cited in lipid guidance; check the label for added plant sterols per serving (1 g = 1,000 mg). If a serving lists 1 g, two servings supply about 2 g.",
+      "Take about 2 g of plant sterols a day with your largest meal. One gram is 1,000 mg; if a serving lists 1 g, two servings supply about 2 g.",
     scienceBefore: "About 2 grams a day of plant sterols is associated with ",
     scienceLink: "5% to 15%",
     scienceHref: "https://doi.org/10.1038/nrendo.2016.210",
@@ -188,7 +188,7 @@ const briefs: Record<string, ChallengeBrief> = {
   },
   "psyllium-10g-a-day": {
     instruction:
-      "Take psyllium fiber every day with a full glass of water (at least 8 ounces). Guidance often cites about 5 to 10 grams of psyllium husk a day; a common starting amount is about 3.4 grams at breakfast, then add doses as comfortable. Check the label for grams of husk — not only scoop weight.",
+      "Take psyllium fiber every day with a full glass of water (at least 8 ounces). A common daily amount is about 5 to 10 grams of psyllium husk; a common starting amount is about 3.4 grams at breakfast.",
     scienceBefore: "About 5 to 10 grams a day of viscous fiber is associated with ",
     scienceLink: "4% to 8%",
     scienceHref: "https://pubmed.ncbi.nlm.nih.gov/36599607/",
@@ -232,7 +232,7 @@ const briefs: Record<string, ChallengeBrief> = {
   },
   "build-a-dash-plate": {
     instruction:
-      "Fill half the plate with vegetables and fruit at every meal, and use low-fat dairy. For someone eating about 2,000 calories a day, DASH-style guidance often cites about 4–5 vegetable servings, 4–5 fruit servings, and 2–3 low-fat dairy servings. A common serving is ½ cup cooked vegetables, 1 cup raw leafy greens, one medium fruit, or 1 cup milk or yogurt.",
+      "Fill half the plate with vegetables and fruit at every meal, and use low-fat dairy. For someone eating about 2,000 calories a day, aim for about 4–5 vegetable servings, 4–5 fruit servings, and 2–3 low-fat dairy servings. A common serving is ½ cup cooked vegetables, 1 cup raw leafy greens, one medium fruit, or 1 cup milk or yogurt.",
     scienceBefore: "The DASH pattern is associated with ",
     scienceLink: "5.5/3.0 mmHg",
     scienceHref: "https://linkinghub.elsevier.com/retrieve/pii/S0735-1097(25)06480-0",
@@ -301,7 +301,7 @@ const briefs: Record<string, ChallengeBrief> = {
   },
   "add-a-scoop-of-beans": {
     instruction:
-      "Eat beans, lentils, or chickpeas on most days. A commonly cited serving is about ½ to ⅔ cup cooked beans (roughly 130 grams), used in place of part of a usual grain or meat portion. If you rarely eat beans, start with about ¼ cup and work up as comfortable.",
+      "Eat beans, lentils, or chickpeas on most days. A common serving is about ½ to ⅔ cup cooked beans (roughly 130 grams), used in place of part of a usual grain or meat portion.",
     scienceBefore: "These foods are associated with ",
     scienceLink: "3 to 7 mg/dL",
     scienceHref: "https://pubmed.ncbi.nlm.nih.gov/42132198/",
@@ -389,7 +389,7 @@ const briefs: Record<string, ChallengeBrief> = {
   },
   "try-the-portfolio-diet": {
     instruction:
-      "Each day, aim for amounts often cited in the Portfolio pattern: about 45 g of nuts (a generous handful or two small handfuls), about 45 g of plant protein such as soy or beans (for example roughly ½ cup tofu plus beans across meals), about 20 g of gel-forming fiber from oats, barley, beans, or psyllium, and about 2 g of plant sterols from a fortified food. These are commonly recommended pattern amounts, not medical advice.",
+      "Each day, aim for about 45 g of nuts (a generous handful or two small handfuls), about 45 g of plant protein such as soy or beans (for example roughly ½ cup tofu plus beans across meals), about 20 g of gel-forming fiber from oats, barley, beans, or psyllium, and about 2 g of plant sterols from a fortified food.",
     scienceBefore: "The Portfolio diet is associated with ",
     scienceLink: "22 to 34 mg/dL",
     scienceHref: "https://pubmed.ncbi.nlm.nih.gov/29807048/",
@@ -434,7 +434,7 @@ const briefs: Record<string, ChallengeBrief> = {
   },
   "fish-poultry-or-beans": {
     instruction:
-      "Choose fish, skinless poultry, or beans instead of red and processed meat. A common cooked fish or poultry serving is often cited as about 3 to 4 ounces; for beans, about ½ cup cooked is a usual serving. Make one swap a day.",
+      "Choose fish, skinless poultry, or beans instead of red and processed meat. A common cooked fish or poultry serving is about 3 to 4 ounces; for beans, about ½ cup cooked is a usual serving. Make one swap a day.",
     scienceBefore: "Plant protein instead of meat is associated with ",
     scienceLink: "7.7 mg/dL",
     scienceHref: "https://pubmed.ncbi.nlm.nih.gov/41824590/",
@@ -452,7 +452,7 @@ const briefs: Record<string, ChallengeBrief> = {
   },
   "low-fat-dairy": {
     instruction:
-      "Switch from whole milk, cream, and full-fat cheese to fat-free or low-fat dairy. A common dairy serving is often cited as about 1 cup of milk or yogurt, or about 1½ ounces of cheese. Use the amount you already drink or eat — swap the type, not add extra.",
+      "Switch from whole milk, cream, and full-fat cheese to fat-free or low-fat dairy. A common dairy serving is about 1 cup of milk or yogurt, or about 1½ ounces of cheese.",
     scienceBefore: "The swap cuts saturated fat and is part of the DASH pattern, which is associated with ",
     scienceLink: "lower LDL and blood pressure",
     scienceHref: "https://pubmed.ncbi.nlm.nih.gov/41824590/",
@@ -495,7 +495,7 @@ const briefs: Record<string, ChallengeBrief> = {
   },
   "one-serving-of-soy": {
     instruction:
-      "Replace one serving of meat or dairy a day with soy, such as tofu, edamame, or soy milk. One serving is often cited as about ½ cup tofu, ½ cup shelled edamame, or about 1 cup soy milk.",
+      "Replace one serving of meat or dairy a day with soy, such as tofu, edamame, or soy milk. One serving is about ½ cup tofu, ½ cup shelled edamame, or about 1 cup soy milk.",
     scienceBefore: "Soy is one part of the Portfolio pattern. The combined pattern is associated with ",
     scienceLink: "about 26 mg/dL",
     scienceHref: "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001423",
@@ -513,7 +513,7 @@ const briefs: Record<string, ChallengeBrief> = {
   },
   "potassium-rich-foods": {
     instruction:
-      "Eat potassium-rich foods every day, such as beans, leafy greens, potatoes, bananas, or yogurt. Common servings often include one medium banana, about 1 cup cooked beans or yogurt, one medium potato, or about 1 cup cooked leafy greens.",
+      "Eat potassium-rich foods every day, such as beans, leafy greens, potatoes, bananas, or yogurt. Common servings include one medium banana, about 1 cup cooked beans or yogurt, one medium potato, or about 1 cup cooked leafy greens.",
     scienceBefore: "More potassium from food is associated with about ",
     scienceLink: "2.4 mmHg",
     scienceHref: "https://linkinghub.elsevier.com/retrieve/pii/S0735-1097(25)06480-0",
