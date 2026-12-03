@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { challengePhoto } from "@/components/mission-art";
 import { withYouCopy } from "@/lib/engagement/present";
 import { missionDay, nextCheckInWeek, weekMarks } from "@/lib/missions/progress";
 import type { MemberMission } from "@/lib/missions/types";
@@ -89,10 +90,12 @@ function ActiveCard({ mission }: { mission: MemberMission }) {
   const progress = Math.round((day / mission.durationDays) * 100);
   const withYou = withYouCopy(mission.withYou);
 
+  const photo = challengePhoto(mission.slug);
+
   return (
     <article className="home-mission">
-      <span className="mission-tile" aria-hidden="true">
-        <ChallengeGlyph slug={mission.slug} target={mission.target} />
+      <span className={photo ? "mission-tile mission-tile-photo" : "mission-tile"} aria-hidden="true">
+        {photo ? <img className="mission-photo" src={photo.src} alt="" /> : <ChallengeGlyph slug={mission.slug} target={mission.target} />}
       </span>
       <div className="home-copy">
         <h2>

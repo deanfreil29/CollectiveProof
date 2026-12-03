@@ -1376,9 +1376,22 @@ button:disabled {
 }
 
 .home-mission .mission-tile {
-  width: 2.35rem;
-  height: 2.35rem;
-  border-radius: 10px;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.home-mission .mission-tile-photo {
+  background: #e8ebe3;
+  padding: 0;
+}
+
+.home-mission .mission-tile-photo .mission-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
 
 .home-mission .day-line {
