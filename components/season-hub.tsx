@@ -54,6 +54,11 @@ export function SeasonHub({
   return (
     <div className="stack">
       <h1 className="page-title">Seasons</h1>
+      <p className="catalog-lead">
+        Seasons are 12-week stretches toward a cholesterol or blood pressure goal. Enter your starting number, set
+        your target, and track your progress with others in your cohort. Winners are announced at the end of the
+        season and ranked by reaching a personal goal, percent improvement, and merit badges.
+      </p>
       {nextSeason ? <p className="season-countdown">{nextSeason.label}</p> : null}
       {seasons.length === 0 ? (
         <section className="card stack">
