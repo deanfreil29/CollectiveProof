@@ -4905,6 +4905,9 @@ textarea.field {
 
 .catalog-chip {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   border: 0;
   border-radius: 999px;
   background: white;
@@ -4914,6 +4917,10 @@ textarea.field {
   font-weight: 700;
 }
 
+.catalog-chip svg {
+  flex: none;
+}
+
 .catalog-chip[aria-pressed="true"] {
   background: #7f8c78;
   box-shadow: 0 7px 16px rgba(95, 107, 88, 0.32);
@@ -4921,9 +4928,7 @@ textarea.field {
 }
 
 .catalog-chip.is-coming-soon {
-  display: inline-flex;
   min-height: 36px;
-  align-items: center;
 }
 
 .catalog-section {

@@ -2,12 +2,18 @@
 
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
 
+import { BloodPressureCuffIcon, BloodTestTubeIcon, SugarPileIcon } from "@/components/condition-icons";
+
 type Condition = "blood_pressure" | "cholesterol";
 
 const conditions: { id: Condition; label: string }[] = [
   { id: "blood_pressure", label: "Blood pressure" },
   { id: "cholesterol", label: "Cholesterol" },
 ];
+
+function conditionIcon(id: Condition) {
+  return id === "blood_pressure" ? <BloodPressureCuffIcon /> : <BloodTestTubeIcon />;
+}
 
 export function ConditionToggle({
   condition,
@@ -62,13 +68,13 @@ export function ConditionToggle({
               tabIndex={selected ? 0 : -1}
               onClick={() => onChange(item.id)}
             >
-              {item.id === "blood_pressure" ? <PulseIcon /> : <DropIcon />}
+              {conditionIcon(item.id)}
               <span>{item.label}</span>
             </button>
           );
         })}
       </div>
-      <ComingSoonConditionPill className="condition-tab" icon={<SugarCubeIcon />} />
+      <ComingSoonConditionPill className="condition-tab" icon={<SugarPileIcon />} />
     </div>
   );
 }
@@ -131,13 +137,13 @@ export function ConditionFolder({
                 tabIndex={selected ? 0 : -1}
                 onClick={() => onChange(item.id)}
               >
-                {item.id === "blood_pressure" ? <PulseIcon /> : <DropIcon />}
+                {conditionIcon(item.id)}
                 <span>{item.label}</span>
               </button>
             );
           })}
         </div>
-        <ComingSoonConditionPill className="folder-tab is-coming-soon" icon={<SugarCubeIcon />} />
+        <ComingSoonConditionPill className="folder-tab is-coming-soon" icon={<SugarPileIcon />} />
       </div>
       <div
         id="condition-folder-panel"
@@ -166,49 +172,5 @@ function ComingSoonConditionPill({
       {icon}
       <span>Diabetes</span>
     </span>
-  );
-}
-
-function PulseIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="M3 12h4.2l1.8-4.2 3.2 8.4 2-4.2H21"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function DropIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="M12 3.2s5.2 5.5 5.2 9.1a5.2 5.2 0 0 1-10.4 0C6.8 8.7 12 3.2 12 3.2Z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function SugarCubeIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="M7 9.2 12 6.4 17 9.2v5.6L12 17.6 7 14.8V9.2Z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      <path d="M7 9.2 12 12l5-2.8M12 12v5.6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-    </svg>
   );
 }
