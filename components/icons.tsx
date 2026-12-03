@@ -11,26 +11,34 @@ export function DashboardIcon({ className }: IconProps) {
   );
 }
 
-export function TargetIcon({ className }: IconProps) {
-  return (
-    <svg className={className} width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2" />
-      <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2" />
-      <circle cx="12" cy="12" r="1.4" fill="currentColor" />
-    </svg>
-  );
-}
-
-export function StarIcon({ className }: IconProps) {
+export function ChallengeIcon({ className }: IconProps) {
   return (
     <svg className={className} width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
       <path
-        d="M12 3.6 14.4 9l5.8.5-4.4 3.8 1.4 5.6L12 16.2 6.8 18.9 8.2 13.3 3.8 9.5 9.6 9 12 3.6Z"
+        d="M7 20V4.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M7 5h9.5l-2.2 3.4L16.5 12H7"
         fill="none"
         stroke="currentColor"
         strokeWidth="2"
         strokeLinejoin="round"
+        strokeLinecap="round"
       />
+    </svg>
+  );
+}
+
+export function ProofBoardIcon({ className }: IconProps) {
+  return (
+    <svg className={className} width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="4.5" y="12" width="4.5" height="7" rx="1" fill="none" stroke="currentColor" strokeWidth="2" />
+      <rect x="9.75" y="5" width="4.5" height="14" rx="1" fill="none" stroke="currentColor" strokeWidth="2" />
+      <rect x="15" y="9" width="4.5" height="10" rx="1" fill="none" stroke="currentColor" strokeWidth="2" />
     </svg>
   );
 }
