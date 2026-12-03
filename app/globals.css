@@ -5357,6 +5357,8 @@ textarea.field {
 .impact-box strong {
   color: #3f4a38;
   font-size: 1.05rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .view-protocol,

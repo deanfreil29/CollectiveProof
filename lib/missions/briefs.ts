@@ -912,3 +912,7 @@ const briefs: Record<string, ChallengeBrief> = {
 export function challengeBrief(slug: string) {
   return briefs[slug] ?? null;
 }
+
+export function challengeSlugs() {
+  return Object.keys(briefs);
+}
