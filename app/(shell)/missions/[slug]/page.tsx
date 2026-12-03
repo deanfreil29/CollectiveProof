@@ -26,6 +26,8 @@ import { mealGuide } from "@/lib/missions/meal-guides";
 import { ldlRetestDay } from "@/lib/missions/marks";
 import { challengePhoto } from "@/components/mission-art";
 import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
+import { memberOrScienceGauges } from "@/components/member-or-science-change";
+import { SCIENCE_BACKED_NOTE, hasMemberReportedChange, scienceBackedChange } from "@/lib/missions/science-change";
 import { emptyScore, gaugesFor, outcomeNote } from "@/lib/reviews/present";
 import { loadReviewCatalog } from "@/lib/reviews/load";
 
@@ -97,6 +99,9 @@ export default async function MissionPage({
     target: mission.target,
     score: mission.copyApproved && mission.scienceGrade ? { ...emptyScore(mission.target !== "hdl"), science: mission.scienceGrade } : emptyScore(mission.target !== "hdl"),
   };
+  const memberReady = Boolean(listed && hasMemberReportedChange(listed.score));
+  const scienceChange = memberReady ? null : scienceBackedChange(mission.slug);
+  const gauges = memberOrScienceGauges(gaugesFor(scored), scienceChange);
   let challengeRows: ReadingRow[] = [];
   const discussion = await loadChallengePosts(mission.id);
 
@@ -133,10 +138,11 @@ export default async function MissionPage({
             <h1 className="page-title">{mission.name}</h1>
           </div>
           <div className="protocol-scores">
-            <ScoreGauges gauges={gaugesFor(scored)} layout="cards" />
+            <ScoreGauges gauges={gauges} layout="cards" />
           </div>
         </div>
-        {listed?.score.clean.ready ? <p className="challenge-outcome-note">{outcomeNote(listed)}</p> : null}
+        {memberReady && listed ? <p className="challenge-outcome-note">{outcomeNote(listed)}</p> : null}
+        {scienceChange ? <p className="challenge-outcome-note">{SCIENCE_BACKED_NOTE}</p> : null}
         {note ? <p className="protocol-summary">{note}</p> : null}
       </div>
       {mission.proposer ? <p>Proposed by {mission.proposer}</p> : null}

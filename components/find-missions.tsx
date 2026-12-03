@@ -5,10 +5,10 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { BloodPressureCuffIcon, BloodTestTubeIcon, SugarPileIcon } from "@/components/condition-icons";
 import { LogReadingButton } from "@/components/log-reading-button";
+import { MemberOrScienceChange } from "@/components/member-or-science-change";
 import { MissionArt } from "@/components/mission-art";
 import { withYouCopy } from "@/lib/engagement/present";
 import type { CatalogMission, MemberMission } from "@/lib/missions/types";
-import { emptyScore, gaugesFor } from "@/lib/reviews/present";
 import type { ReviewListItem, Scorecard } from "@/lib/reviews/types";
 
 type Filter = "all" | "mine" | "blood_pressure" | "cholesterol";
@@ -165,11 +165,6 @@ function ChallengeCard({
   unitPreference: "mg_dl" | "mmol_l";
   challenges: { id: string; name: string; target: string }[];
 }) {
-  const ready = Boolean(score?.clean.ready && score.clean.medianAbsolute !== undefined);
-  const outcome = gaugesFor(
-    { target: mission.target, score: score ?? emptyScore(mission.target !== "hdl") },
-    true,
-  ).find((gauge) => gauge.label === "Community outcome");
   const evidence = evidenceLabel(score?.science);
   const withYou = withYouCopy(mission.withYou || enrollment?.withYou);
 
@@ -191,11 +186,7 @@ function ChallengeCard({
           ) : null}
           <strong>{mission.name}</strong>
           {withYou ? <span className="belonging-note">{withYou}</span> : null}
-          <span className="impact-box">
-            <span>Member-reported change</span>
-            <strong>{ready ? outcome?.value : "Not enough results yet"}</strong>
-            <span>{ready && score ? `${score.clean.count} member results` : "Shows after 10 finished results."}</span>
-          </span>
+          <MemberOrScienceChange slug={mission.slug} target={mission.target} score={score} />
         </span>
       </Link>
       <div className="protocol-action">
