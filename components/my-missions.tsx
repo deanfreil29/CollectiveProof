@@ -115,7 +115,7 @@ function ActiveCard({ mission }: { mission: MemberMission }) {
       </div>
       <div className="home-action">
         <Link className="btn-quiet" href={`/missions/${mission.slug}`}>
-          Done today
+          Check-in
         </Link>
       </div>
     </article>
