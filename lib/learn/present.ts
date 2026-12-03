@@ -1,6 +1,7 @@
 import { isRetiredChallenge } from "@/lib/missions/names";
-import { withSharedSafetyCopy } from "@/lib/readings/safety";
 import { learnSections, type LearnArticle, type LearnSection } from "@/lib/learn/types";
+
+export { articleBlocks, articleParagraphs, type ArticleBlock } from "@/lib/learn/reading";
 
 const missionNames: Record<string, string> = {
   "30-minute-daily-walk": "30-Minute Daily Walk",
@@ -111,31 +112,6 @@ export function reviewedOn(value: string | null) {
     year: "numeric",
     timeZone: "UTC",
   }).format(new Date(`${value}T00:00:00Z`));
-}
-
-export function articleParagraphs(body: string) {
-  return body
-    .split(/\n+/)
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean);
-}
-
-const learnFigure = /^!\[([\s\S]+)\]\((\/learn\/[a-z0-9-]+\.svg)\)$/;
-
-export type ArticleBlock =
-  | { type: "paragraph"; text: string }
-  | { type: "figure"; src: string; alt: string };
-
-export function articleBlocks(body: string): ArticleBlock[] {
-  return articleParagraphs(withSharedSafetyCopy(body)).map((paragraph) => {
-    const figure = learnFigure.exec(paragraph);
-
-    if (!figure || figure[2].includes("..")) {
-      return { type: "paragraph", text: paragraph };
-    }
-
-    return { type: "figure", src: figure[2], alt: figure[1] };
-  });
 }
 
 export function loginHref(href: string) {

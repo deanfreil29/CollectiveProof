@@ -1,7 +1,8 @@
 import Link from "next/link";
 
 import { LearnFigure } from "@/components/learn-figure";
-import { articleBlocks, loginHref, readTime, reviewedOn, sectionLabel } from "@/lib/learn/present";
+import { learnCover } from "@/lib/learn/covers";
+import { articleBlocks, loginHref, readTime, reviewedOn, sectionLabel, type ArticleBlock } from "@/lib/learn/present";
 import type { LearnArticle } from "@/lib/learn/types";
 
 export function LearnAction({
@@ -30,7 +31,8 @@ export function LearnAction({
 export function LearnArticleView({ article, signedIn }: { article: LearnArticle; signedIn: boolean }) {
   const minutes = readTime(article.minutes);
   const reviewed = reviewedOn(article.lastReviewed);
-  const blocks = articleBlocks(article.body);
+  const cover = learnCover(article.slug);
+  const blocks = visibleBlocks(articleBlocks(article.body), article.keyNumber);
 
   return (
     <article className="learn-article stack">
@@ -39,6 +41,13 @@ export function LearnArticleView({ article, signedIn }: { article: LearnArticle;
       </Link>
       {article.draft ? (
         <p className="card">This draft is not public. It stays off Learn until a reviewer publishes it.</p>
+      ) : null}
+      {cover ? (
+        <figure className="learn-cover">
+          {/* Stored in public/learn/covers, same pattern as challenge photos. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={cover.src} alt={cover.alt} />
+        </figure>
       ) : null}
       {article.keyNumber ? <p className="key-number">{article.keyNumber}</p> : null}
       <h1 className="page-title">{article.title}</h1>
@@ -49,13 +58,35 @@ export function LearnArticleView({ article, signedIn }: { article: LearnArticle;
         {article.reviewer ? ` · Reviewed by ${article.reviewer}` : ""}
       </p>
       <div className="article-body">
-        {blocks.map((block, index) =>
-          block.type === "figure" ? (
-            <LearnFigure key={`${index}-${block.src}`} src={block.src} alt={block.alt} />
-          ) : (
-            <p key={`${index}-${block.text.slice(0, 24)}`}>{block.text}</p>
-          ),
-        )}
+        {blocks.map((block, index) => {
+          if (block.type === "figure") {
+            return <LearnFigure key={`${index}-${block.src}`} src={block.src} alt={block.alt} />;
+          }
+
+          if (block.type === "heading") {
+            return <h2 key={`${index}-${block.text}`}>{block.text}</h2>;
+          }
+
+          if (block.type === "points") {
+            return (
+              <ul className="article-points" key={`${index}-points`}>
+                {block.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            );
+          }
+
+          if (block.type === "note") {
+            return (
+              <p className="article-note" key={`${index}-${block.text.slice(0, 24)}`}>
+                {block.text}
+              </p>
+            );
+          }
+
+          return <p key={`${index}-${block.text.slice(0, 24)}`}>{block.text}</p>;
+        })}
       </div>
       {article.bottomLine ? (
         <div className="bottom-line">
@@ -80,4 +111,34 @@ export function LearnArticleView({ article, signedIn }: { article: LearnArticle;
       ) : null}
     </article>
   );
+}
+
+function visibleBlocks(blocks: ArticleBlock[], keyNumber: string | null): ArticleBlock[] {
+  const key = keyNumber?.trim();
+
+  if (!key) {
+    return blocks;
+  }
+
+  return blocks.flatMap((block): ArticleBlock[] => {
+    if (block.type === "points") {
+      const items = block.items.filter((item) => item !== key);
+
+      if (items.length >= 2) {
+        return [{ type: "points" as const, items }];
+      }
+
+      if (items.length === 1) {
+        return [{ type: "paragraph" as const, text: items[0] }];
+      }
+
+      return [];
+    }
+
+    if ((block.type === "paragraph" || block.type === "note") && block.text === key) {
+      return [];
+    }
+
+    return [block];
+  });
 }
