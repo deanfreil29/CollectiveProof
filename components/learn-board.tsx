@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import { ConditionToggle } from "@/components/condition-toggle";
-import { LearnAction } from "@/components/learn-article";
 import { learnCover } from "@/lib/learn/covers";
 import { matchesCondition, readTime } from "@/lib/learn/present";
 import { learnSections, type LearnArticle, type LearnSection } from "@/lib/learn/types";
@@ -12,11 +11,9 @@ import { learnSections, type LearnArticle, type LearnSection } from "@/lib/learn
 export function LearnBoard({
   articles,
   focus,
-  signedIn,
 }: {
   articles: LearnArticle[];
   focus: "blood_pressure" | "cholesterol" | "both" | null;
-  signedIn: boolean;
 }) {
   const [condition, setCondition] = useState<"blood_pressure" | "cholesterol">(
     focus === "cholesterol" ? "cholesterol" : "blood_pressure",
@@ -73,7 +70,7 @@ export function LearnBoard({
           ) : (
             <div className="learn-list">
               {results.map((article) => (
-                <GuideCard key={article.slug} article={article} signedIn={signedIn} />
+                <GuideCard key={article.slug} article={article} />
               ))}
             </div>
           )}
@@ -109,7 +106,7 @@ export function LearnBoard({
               ) : (
                 <div className="learn-list">
                   {sectionArticles.map((article) => (
-                    <GuideCard key={article.slug} article={article} signedIn={signedIn} />
+                    <GuideCard key={article.slug} article={article} />
                   ))}
                 </div>
               )}
@@ -121,7 +118,7 @@ export function LearnBoard({
   );
 }
 
-function GuideCard({ article, signedIn }: { article: LearnArticle; signedIn: boolean }) {
+function GuideCard({ article }: { article: LearnArticle }) {
   const minutes = readTime(article.minutes);
   const cover = learnCover(article.slug);
 
@@ -139,11 +136,6 @@ function GuideCard({ article, signedIn }: { article: LearnArticle; signedIn: boo
           {minutes ? <p className="stat-note">{minutes}</p> : null}
         </span>
       </Link>
-      {article.actionType === "see_reviews" ? (
-        <div className="learn-card-action">
-          <LearnAction article={article} signedIn={signedIn} block />
-        </div>
-      ) : null}
     </article>
   );
 }

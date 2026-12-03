@@ -22,11 +22,7 @@ export default async function LearnPage() {
       {loaded.failed ? (
         <p className="card">Guides could not be loaded. Refresh and try again.</p>
       ) : (
-        <LearnBoard
-          articles={loaded.articles}
-          focus={focus}
-          signedIn={session.status === "ready"}
-        />
+        <LearnBoard articles={loaded.articles} focus={focus} />
       )}
       <MedicalDisclaimer />
     </div>

@@ -95,11 +95,15 @@ function asArticle(row: ArticleRow): LearnArticle | null {
 function cleanCredit(value: string | null) {
   const credit = value?.trim() ?? "";
 
-  if (!credit || hasDraftWording(credit)) {
+  if (!credit || isPlaceholderCredit(credit)) {
     return null;
   }
 
   return credit;
+}
+
+function isPlaceholderCredit(value: string) {
+  return /draft|sample|testing|placeholder|needs review/i.test(value);
 }
 
 function sourcesFrom(value: unknown): LearnSource[] {
