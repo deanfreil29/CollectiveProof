@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 
 import { AccountMenu } from "@/components/account-menu";
 import { AppFrame } from "@/components/app-frame";
@@ -12,7 +13,10 @@ import { getSessionState, redirectFor } from "@/lib/auth/session";
 
 export default async function ShellLayout({ children }: { children: ReactNode }) {
   const session = await getSessionState();
-  redirectFor(session, "app");
+
+  if (session.status !== "anonymous") {
+    redirectFor(session, "app");
+  }
 
   if (session.status === "unconfigured") {
     return <SetupScreen missing={session.missing} />;
@@ -24,6 +28,21 @@ export default async function ShellLayout({ children }: { children: ReactNode })
 
   if (session.status === "missing-profile") {
     return <MissingProfile />;
+  }
+
+  if (session.status === "anonymous") {
+    return (
+      <AppFrame
+        href="/missions?view=find"
+        trailing={
+          <Link className="btn-secondary" href="/login">
+            Log in
+          </Link>
+        }
+      >
+        {children}
+      </AppFrame>
+    );
   }
 
   if (session.status !== "ready" || session.profile.suspended_at) {

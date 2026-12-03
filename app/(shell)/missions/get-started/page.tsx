@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { AccountGate } from "@/components/account-gate";
 import { GetStarted } from "@/components/get-started";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
@@ -14,6 +15,10 @@ export const metadata: Metadata = { title: "Get started" };
 
 export default async function GetStartedPage() {
   const session = await getSessionState();
+
+  if (session.status === "anonymous") {
+    return <AccountGate next="/missions/get-started" />;
+  }
 
   if (session.status !== "ready") {
     return null;

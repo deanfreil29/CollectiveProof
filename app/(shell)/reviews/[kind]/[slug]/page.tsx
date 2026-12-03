@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { AccountGate } from "@/components/account-gate";
 import { DirectReviewForm } from "@/components/direct-review";
 import { StartMission } from "@/components/mission-controls";
 import { ReviewThread } from "@/components/review-thread";
@@ -32,6 +33,17 @@ export default async function ReviewItemPage({
   searchParams: Promise<{ held?: string }>;
 }) {
   const session = await getSessionState();
+
+  if (session.status === "anonymous") {
+    const { kind, slug } = await params;
+    return (
+      <AccountGate
+        title="Log in to rate this"
+        detail="Ratings need an account."
+        next={`/reviews/${kind}/${slug}`}
+      />
+    );
+  }
 
   if (session.status !== "ready") {
     return null;

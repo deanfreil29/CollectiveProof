@@ -36,6 +36,7 @@ function PublicAuthFrame({
   note,
   notice,
   trailing,
+  lead,
   panel,
 }: {
   brandAs?: "h1" | "p";
@@ -43,6 +44,7 @@ function PublicAuthFrame({
   note?: string;
   notice?: string;
   trailing?: ReactNode;
+  lead?: ReactNode;
   panel: ReactNode;
 }) {
   return (
@@ -63,6 +65,7 @@ function PublicAuthFrame({
             {note ? <p className="landing-note">{note}</p> : null}
             {notice ? <p className="landing-notice">{notice}</p> : null}
           </div>
+          {lead}
           <section className="landing-panel">{panel}</section>
         </div>
       </main>
@@ -76,6 +79,15 @@ export function Landing({ notice }: { notice?: string }) {
       brandAs="h1"
       note="For adults working on blood pressure and cholesterol."
       notice={notice}
+      lead={
+        <section className="landing-panel landing-preview" aria-label="Preview">
+          <div className="landing-panel-inner">
+            <Link className="btn-primary btn-block landing-cta" href="/missions?view=find">
+              Preview Only - No Login Needed
+            </Link>
+          </div>
+        </section>
+      }
       panel={
         <div className="landing-panel-inner">
           <div className="landing-actions">
