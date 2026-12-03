@@ -122,7 +122,7 @@ const briefs: Record<string, ChallengeBrief> = {
   },
   "oats-every-morning": {
     instruction:
-      "Eat oatmeal, oat bran, or barley every day. A common serving is about ½ cup dry oats (or an equivalent amount of oat bran or barley) mixed with water or a nut-based milk. Guidance often aims for about 3 grams of oat beta-glucan across the day.",
+      "Eat oatmeal, oat bran, or barley every day. A common breakfast is about ½ cup dry rolled oats (about 40 g) cooked with water or a nut-based milk — that usually supplies about 1.5–2 g of oat beta-glucan. Guidance often aims for about 3 g across the day, so have a second oat serving later or use oat bran (about ⅓ cup dry is denser in beta-glucan).",
     scienceBefore: "Three servings of oatmeal a day are associated with ",
     scienceLink: "under 5 mg/dL",
     scienceHref: "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001423",
@@ -166,7 +166,7 @@ const briefs: Record<string, ChallengeBrief> = {
   },
   "plant-sterols-2g-a-day": {
     instruction:
-      "Take about 2 g of plant sterols a day with your largest meal. One gram is 1,000 mg; if a serving lists 1 g, two servings supply about 2 g.",
+      "Aim for about 2 g of plant sterols or stanols a day with meals. Ordinary fruits, vegetables, and nuts only supply tiny amounts, so use fortified foods labeled with plant sterols or stanols — spreads, yogurts, yogurt drinks, or juices. One gram is 1,000 mg. Typical labeled servings: about 0.5–1 g per tablespoon of fortified spread (often about 2–4 tablespoons across the day), about 2 g in one fortified yogurt drink bottle, or about 1 g per cup of fortified juice (two cups). Add the labeled amounts until you reach about 2 g.",
     scienceBefore: "About 2 grams a day of plant sterols is associated with ",
     scienceLink: "5% to 15%",
     scienceHref: "https://doi.org/10.1038/nrendo.2016.210",
@@ -188,7 +188,7 @@ const briefs: Record<string, ChallengeBrief> = {
   },
   "psyllium-10g-a-day": {
     instruction:
-      "Take psyllium fiber every day with a full glass of water (at least 8 ounces). A common daily amount is about 5 to 10 grams of psyllium husk; a common starting amount is about 3.4 grams at breakfast.",
+      "Take psyllium fiber every day with a full glass of water (at least 8 ounces). A common daily amount is about 5 to 10 grams of psyllium husk; a common starting amount is about 3.4 grams (often one rounded teaspoon of plain husk powder, or one labeled scoop of a flavored mix) at breakfast.",
     scienceBefore: "About 5 to 10 grams a day of viscous fiber is associated with ",
     scienceLink: "4% to 8%",
     scienceHref: "https://pubmed.ncbi.nlm.nih.gov/36599607/",
@@ -389,7 +389,7 @@ const briefs: Record<string, ChallengeBrief> = {
   },
   "try-the-portfolio-diet": {
     instruction:
-      "Each day, aim for about 45 g of nuts (a generous handful or two small handfuls), about 45 g of plant protein such as soy or beans (for example roughly ½ cup tofu plus beans across meals), about 20 g of gel-forming fiber from oats, barley, beans, or psyllium, and about 2 g of plant sterols from a fortified food.",
+      "Each day, aim for about 45 g of nuts (a generous handful or two small handfuls), about 45 g of plant protein such as soy or beans (for example roughly ½ cup tofu plus beans across meals), about 20 g of gel-forming fiber from oats, barley, beans, or psyllium, and about 2 g of plant sterols from fortified spreads, yogurts, yogurt drinks, or juices labeled with plant sterols or stanols (add labeled amounts until you reach about 2 g).",
     scienceBefore: "The Portfolio diet is associated with ",
     scienceLink: "22 to 34 mg/dL",
     scienceHref: "https://pubmed.ncbi.nlm.nih.gov/29807048/",
