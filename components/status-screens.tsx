@@ -4,7 +4,40 @@ import { LogoutButton } from "@/components/logout-button";
 import { SiteBar } from "@/components/site-bar";
 
 export function MedicalDisclaimer() {
-  return <p className="disclaimer">Not medical advice. Keep taking prescribed meds.</p>;
+  return (
+    <footer className="disclaimer">
+      <p>
+        Content or community-posed information should not be used as personal medical advice. Always
+        consult your doctor prior to making any lifestyle changes or medical decisions.
+      </p>
+      <div className="disclaimer-identity">
+        <span className="disclaimer-mark" aria-hidden="true">
+          <svg width="28" height="16" viewBox="0 0 42 24">
+            <ellipse
+              cx="15"
+              cy="12"
+              rx="9"
+              ry="8.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+            />
+            <ellipse
+              cx="27"
+              cy="12"
+              rx="9"
+              ry="8.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+            />
+          </svg>
+        </span>
+        <p className="disclaimer-org">Collective Proof, LLC</p>
+        <p className="disclaimer-place">San Diego, CA</p>
+      </div>
+    </footer>
+  );
 }
 
 function Frame({ children }: { children: ReactNode }) {
