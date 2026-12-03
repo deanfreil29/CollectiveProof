@@ -13,6 +13,12 @@ const namesBySlug: Record<string, string> = {
   "potassium-rich-foods": "Eat Potassium-Rich Foods",
   "psyllium-10g-a-day": "Psyllium Husk 5-10 Grams",
   "skip-trans-fat": "Avoid Trans Fats",
+  "attend-a-fitness-class-once-a-week": "Attend a Fitness Class Once a Week",
+  "obtain-150-minutes-exercise-per-week": "Obtain 150 Minutes Exercise Per Week",
+  "complete-a-5k": "Complete a 5K",
+  "complete-a-10k": "Complete a 10K",
+  "complete-a-half-marathon": "Complete a Half Marathon",
+  "complete-a-marathon": "Complete a Marathon",
 };
 
 const namesByOldName: Record<string, string> = {

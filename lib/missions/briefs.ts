@@ -706,6 +706,142 @@ const briefs: Record<string, ChallengeBrief> = {
       "DRAFT, needs review. Call 1-800-QUIT-NOW (1-800-784-8669) in the U.S. for free quitline help. Ask a clinician before quitting abruptly if you use nicotine heavily.",
     ],
   },
+  "attend-a-fitness-class-once-a-week": {
+    instruction:
+      "Attend one instructor-led fitness class this week (studio, gym, community center, or virtual). Confirm the booking, go, or make up another class before the week ends, and log the class and minutes.",
+    scienceBefore: "Regular moderate-to-vigorous activity is recommended in ",
+    scienceLink: "heart and blood pressure guidance",
+    scienceHref: "https://www.ahajournals.org/doi/10.1161/HYP.0000000000000196",
+    scienceAfter: ". A weekly class is one structured way to keep that habit.",
+    sources: [
+      {
+        label: "AHA physical activity statement, 2021",
+        href: "https://www.ahajournals.org/doi/10.1161/HYP.0000000000000196",
+      },
+      {
+        label: "AHA/ACC blood pressure guideline, 2025",
+        href: "https://linkinghub.elsevier.com/retrieve/pii/S0735-1097(25)06480-0",
+      },
+    ],
+    advice: [
+      "Beginner, senior, or low-impact classes count. Put the class on your calendar and set a reminder the day before.",
+      "Use the dashboard Near you tile when you want local class listings.",
+    ],
+  },
+  "obtain-150-minutes-exercise-per-week": {
+    instruction:
+      "Accumulate about 150 minutes of moderate aerobic activity this week (or about 75 minutes vigorous) with any mix of walk, bike, swim, elliptical, dance, or similar — not walk-only. Log today’s minutes and your week-to-date total.",
+    scienceBefore: "Meeting the weekly aerobic volume is a core lifestyle lever in ",
+    scienceLink: "physical activity and blood pressure guidance",
+    scienceHref: "https://www.ahajournals.org/doi/10.1161/HYP.0000000000000196",
+    scienceAfter: ", and it supports better lipid and cardiovascular risk profiles over time.",
+    sources: [
+      {
+        label: "AHA physical activity statement, 2021",
+        href: "https://www.ahajournals.org/doi/10.1161/HYP.0000000000000196",
+      },
+      {
+        label: "ACC/AHA cholesterol guideline, 2026",
+        href: "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001423",
+      },
+      {
+        label: "AHA/ACC blood pressure guideline, 2025",
+        href: "https://linkinghub.elsevier.com/retrieve/pii/S0735-1097(25)06480-0",
+      },
+    ],
+    advice: [
+      "Break the week into chunks you can keep, such as five 30-minute sessions or shorter pieces across more days.",
+      "Vigorous minutes can count about double toward the moderate total. Indoor options count when weather is bad.",
+    ],
+  },
+  "complete-a-5k": {
+    instruction:
+      "Follow today’s plan type (easy run/walk, rest, or optional quality or longer day), check in with distance or time, and complete a 5K on race day or an equivalent timed 5K.",
+    scienceBefore: "Building sustained aerobic habit through training supports ",
+    scienceLink: "heart-healthy activity patterns",
+    scienceHref: "https://www.ahajournals.org/doi/10.1161/HYP.0000000000000196",
+    scienceAfter: " linked with blood pressure and cholesterol benefit over time.",
+    sources: [
+      {
+        label: "AHA physical activity statement, 2021",
+        href: "https://www.ahajournals.org/doi/10.1161/HYP.0000000000000196",
+      },
+      {
+        label: "AHA/ACC blood pressure guideline, 2025",
+        href: "https://linkinghub.elsevier.com/retrieve/pii/S0735-1097(25)06480-0",
+      },
+    ],
+    advice: [
+      "A first 5K can be run/walk. Pick a race date about 6 to 8 weeks out, or time 5 kilometers on a known route.",
+      "Use the dashboard Near you tile for local race listings when helpful.",
+    ],
+  },
+  "complete-a-10k": {
+    instruction:
+      "Follow today’s plan type (easy day, rest, or one longer effort), check in with distance or time, and complete a 10K on race day or an equivalent timed 10K.",
+    scienceBefore: "A longer weekly aerobic base supports fitness patterns linked with ",
+    scienceLink: "blood pressure and LDL/CVD risk improvement",
+    scienceHref: "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001423",
+    scienceAfter: " over time when progressed sensibly.",
+    sources: [
+      {
+        label: "AHA physical activity statement, 2021",
+        href: "https://www.ahajournals.org/doi/10.1161/HYP.0000000000000196",
+      },
+      {
+        label: "ACC/AHA cholesterol guideline, 2026",
+        href: "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001423",
+      },
+    ],
+    advice: [
+      "Build from a comfortable 5K base when you can. Keep most miles easy. Plan about 8 to 12 weeks to race day if you are stepping up.",
+      "Use Near you for local events when helpful.",
+    ],
+  },
+  "complete-a-half-marathon": {
+    instruction:
+      "Check in on today’s key day type (long day, easy day, rest, or optional quality), log planned versus done, and finish a half marathon in race week after a taper.",
+    scienceBefore: "Endurance training often raises weekly minutes well above guideline minimums and can support ",
+    scienceLink: "blood pressure and lipid risk",
+    scienceHref: "https://www.ahajournals.org/doi/10.1161/HYP.0000000000000196",
+    scienceAfter: " when progressed sensibly.",
+    sources: [
+      {
+        label: "AHA physical activity statement, 2021",
+        href: "https://www.ahajournals.org/doi/10.1161/HYP.0000000000000196",
+      },
+      {
+        label: "AHA/ACC blood pressure guideline, 2025",
+        href: "https://linkinghub.elsevier.com/retrieve/pii/S0735-1097(25)06480-0",
+      },
+    ],
+    advice: [
+      "Plan about 12 to 16 weeks to race day. Keep most days easy and protect sleep on long-week weeks.",
+      "Use Near you for local halves when helpful.",
+    ],
+  },
+  "complete-a-marathon": {
+    instruction:
+      "Check in on today’s plan type (long, easy, rest, or optional quality), favor consistency over hard prescriptions, and complete a marathon in race week after a taper.",
+    scienceBefore: "High aerobic volume can support ",
+    scienceLink: "blood pressure and cardiovascular risk markers",
+    scienceHref: "https://www.ahajournals.org/doi/10.1161/HYP.0000000000000196",
+    scienceAfter: " when progressed carefully. This challenge is habit and milestone check-in only.",
+    sources: [
+      {
+        label: "AHA physical activity statement, 2021",
+        href: "https://www.ahajournals.org/doi/10.1161/HYP.0000000000000196",
+      },
+      {
+        label: "ACC/AHA cholesterol guideline, 2026",
+        href: "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001423",
+      },
+    ],
+    advice: [
+      "Plan about 16 to 20 or more weeks to race day. Build from a solid half-marathon base when you can.",
+      "Use Near you for local marathons when helpful.",
+    ],
+  },
 };
 
 export function challengeBrief(slug: string) {
