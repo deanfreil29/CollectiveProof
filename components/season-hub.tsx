@@ -188,11 +188,15 @@ function SeasonCard({
           )}
         </>
       ) : null}
-      {!cholesterol && phase === "registration" && openWindow ? (
+      {phase === "registration" ? (
         <Link className="btn-primary btn-block" href={`/seasons/${season.slug}/register`}>
-          Join
+          Sign-Up Now
         </Link>
-      ) : null}
+      ) : (
+        <button type="button" className="btn-primary btn-block season-signup" disabled>
+          Sign-Up Now
+        </button>
+      )}
       {!cholesterol && phase === "registration" && !openWindow ? (
         <p>
           {fullWindow
