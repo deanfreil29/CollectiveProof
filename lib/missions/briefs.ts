@@ -842,6 +842,54 @@ const briefs: Record<string, ChallengeBrief> = {
       "Use Near you for local marathons when helpful.",
     ],
   },
+  "sign-up-and-finish-a-race": {
+    instruction:
+      "Confirm your race signup and date, follow today’s plan type (easy day, rest, or optional longer or quality day), check in with distance or time, and finish the race in race week after a taper.",
+    scienceBefore: "Committing to a race date builds sustained aerobic training that supports ",
+    scienceLink: "heart-healthy activity patterns",
+    scienceHref: "https://www.ahajournals.org/doi/10.1161/HYP.0000000000000196",
+    scienceAfter: " linked with blood pressure and cholesterol benefit over time.",
+    sources: [
+      {
+        label: "AHA physical activity statement, 2021",
+        href: "https://www.ahajournals.org/doi/10.1161/HYP.0000000000000196",
+      },
+      {
+        label: "AHA/ACC blood pressure guideline, 2025",
+        href: "https://linkinghub.elsevier.com/retrieve/pii/S0735-1097(25)06480-0",
+      },
+    ],
+    advice: [
+      "Pick a distance that fits your current base — a fun run, 5K, or longer. Put the race date on your calendar.",
+      "Use the dashboard Near you tile for local race listings when helpful.",
+    ],
+  },
+  "finish-a-charity-walk-5-10-miles": {
+    instruction:
+      "Follow today’s plan type (easy walk, rest, or a longer practice day), check in with miles or minutes, and finish a charity walk of about 5 to 10 miles in event week after a taper.",
+    scienceBefore: "A longer continuous walk builds aerobic minutes that support ",
+    scienceLink: "blood pressure control and cardiovascular fitness",
+    scienceHref: "https://www.ahajournals.org/doi/10.1161/HYP.0000000000000196",
+    scienceAfter: " linked with better lipid risk over time.",
+    sources: [
+      {
+        label: "AHA physical activity statement, 2021",
+        href: "https://www.ahajournals.org/doi/10.1161/HYP.0000000000000196",
+      },
+      {
+        label: "ACC/AHA cholesterol guideline, 2026",
+        href: "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001423",
+      },
+      {
+        label: "AHA/ACC blood pressure guideline, 2025",
+        href: "https://linkinghub.elsevier.com/retrieve/pii/S0735-1097(25)06480-0",
+      },
+    ],
+    advice: [
+      "Pick a cause and date you care about. Build distance gradually with one longer walk each week.",
+      "Use the dashboard Near you tile for local walk listings when helpful.",
+    ],
+  },
 };
 
 export function challengeBrief(slug: string) {

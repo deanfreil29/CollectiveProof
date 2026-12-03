@@ -33,6 +33,8 @@ const missionNames: Record<string, string> = {
   "complete-a-10k": "Complete a 10K",
   "complete-a-half-marathon": "Complete a Half Marathon",
   "complete-a-marathon": "Complete a Marathon",
+  "sign-up-and-finish-a-race": "Sign Up and Finish a Race",
+  "finish-a-charity-walk-5-10-miles": "Finish a Charity Walk (5-10 Miles)",
 };
 
 const reviewNames: Record<string, string> = {

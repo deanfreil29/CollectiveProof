@@ -39,6 +39,8 @@ const MARKS: { phrase: string; strong?: boolean; em?: boolean; precededBy?: stri
   { phrase: "150 minutes of moderate aerobic activity", strong: true },
   { phrase: "75 minutes vigorous", strong: true },
   { phrase: "one instructor-led fitness class", strong: true },
+  { phrase: "Confirm your race signup and date", strong: true },
+  { phrase: "finish the charity walk (about 5 to 10 miles)", strong: true },
   { phrase: "2,300 mg or less", strong: true },
   { phrase: "3 grams of oat beta-glucan each day", strong: true },
   { phrase: "two days with at least one rest day between them", strong: true },
