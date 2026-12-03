@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 
 import { ConditionToggle } from "@/components/condition-toggle";
 import { LearnAction } from "@/components/learn-article";
+import { learnCover } from "@/lib/learn/covers";
 import { matchesCondition, readTime } from "@/lib/learn/present";
 import { learnSections, type LearnArticle, type LearnSection } from "@/lib/learn/types";
 
@@ -122,14 +123,27 @@ export function LearnBoard({
 
 function GuideCard({ article, signedIn }: { article: LearnArticle; signedIn: boolean }) {
   const minutes = readTime(article.minutes);
+  const cover = learnCover(article.slug);
 
   return (
     <article className="learn-card">
-      <h2>
-        <Link href={`/learn/${article.slug}`}>{article.title}</Link>
-      </h2>
-      {minutes ? <p className="stat-note">{minutes}</p> : null}
-      <LearnAction article={article} signedIn={signedIn} block />
+      <Link className="learn-card-link" href={`/learn/${article.slug}`}>
+        {cover ? (
+          <span className="learn-card-visual">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={cover.src} alt="" />
+          </span>
+        ) : null}
+        <span className="learn-card-copy">
+          <h2>{article.title}</h2>
+          {minutes ? <p className="stat-note">{minutes}</p> : null}
+        </span>
+      </Link>
+      {article.actionType === "see_reviews" ? (
+        <div className="learn-card-action">
+          <LearnAction article={article} signedIn={signedIn} block />
+        </div>
+      ) : null}
     </article>
   );
 }
