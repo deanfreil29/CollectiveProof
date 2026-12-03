@@ -1,6 +1,7 @@
 import { missingPhase4Sql } from "@/lib/experiments/call";
 import { PHASE4_SQL_MESSAGE } from "@/lib/experiments/types";
 import { LEARN_SQL_MESSAGE } from "@/lib/learn/types";
+import { adminSetupNotice } from "@/lib/setup/notice";
 import { jsonNoStore } from "@/lib/http/respond";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -31,9 +32,7 @@ export async function POST(request: Request) {
   if (error) {
     const missing = missingPhase4Sql(error);
     const message = missing
-      ? call.name === "staff_save_learn_article"
-        ? LEARN_SQL_MESSAGE
-        : PHASE4_SQL_MESSAGE
+      ? adminSetupNotice(call.name === "staff_save_learn_article" ? LEARN_SQL_MESSAGE : PHASE4_SQL_MESSAGE)
       : "Something went wrong. Try again.";
     return jsonNoStore({ ok: false, message }, missing ? 503 : 500, cacheHeaders);
   }
@@ -152,7 +151,7 @@ async function deleteMember(
   if (error || !result.ok || !result.memberId) {
     const missing = missingPhase4Sql(error);
     return jsonNoStore(
-      { ok: false, message: missing ? PHASE4_SQL_MESSAGE : result.message || "That member was not found." },
+      { ok: false, message: missing ? adminSetupNotice(PHASE4_SQL_MESSAGE) : result.message || "That member was not found." },
       missing ? 503 : 400,
       cacheHeaders,
     );

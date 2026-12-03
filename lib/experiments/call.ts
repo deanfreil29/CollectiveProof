@@ -1,7 +1,7 @@
 import "server-only";
 
-import { PHASE4_SQL_MESSAGE } from "@/lib/experiments/types";
 import { jsonNoStore } from "@/lib/http/respond";
+import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 import { createClient } from "@/lib/supabase/server";
 
 type RpcError = { code?: string; message?: string };
@@ -29,7 +29,7 @@ export async function memberRpc(name: string, args: Record<string, unknown>) {
   if (error) {
     const missing = missingPhase4Sql(error);
     return jsonNoStore(
-      { ok: false, message: missing ? PHASE4_SQL_MESSAGE : "Something went wrong. Try again." },
+      { ok: false, message: missing ? MEMBER_UNAVAILABLE : "Something went wrong. Try again." },
       missing ? 503 : 500,
       cacheHeaders,
     );

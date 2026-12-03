@@ -1,16 +1,40 @@
-import type { LearnArticle, LearnSection } from "@/lib/learn/types";
+import { isRetiredChallenge } from "@/lib/missions/names";
+import { withSharedSafetyCopy } from "@/lib/readings/safety";
+import { learnSections, type LearnArticle, type LearnSection } from "@/lib/learn/types";
 
 const missionNames: Record<string, string> = {
   "30-minute-daily-walk": "30-Minute Daily Walk",
-  "7-day-bp-baseline": "7-Day BP Baseline",
-  "cut-sodium": "Cut Sodium",
+  "cut-sodium": "Reduce Sodium",
   "mediterranean-diet": "Mediterranean Diet",
-  "psyllium-10g-a-day": "Psyllium 10 g a day",
-  "plant-sterols-2g-a-day": "Plant Sterols 2 g a day",
-  "switch-to-filtered-coffee": "Switch to Filtered Coffee",
+  "psyllium-10g-a-day": "Psyllium Husk 5-10 Grams",
+  "plant-sterols-2g-a-day": "Eat More Plant Sterols",
+  "switch-to-filtered-coffee": "Filtered or Instant Coffee",
   "handful-of-nuts-daily": "Handful of Nuts Daily",
-  "olive-oil-for-butter": "Olive Oil for Butter",
-  "oats-every-morning": "Oats Every Morning",
+  "olive-oil-for-butter": "Use Olive or Canola Oil",
+  "oats-every-morning": "Eat More Oats or Barley",
+  "build-a-dash-plate": "Build a DASH Plate",
+  "lift-twice-a-week": "Strength Training",
+  "add-a-scoop-of-beans": "Add a Scoop of Beans",
+  "take-an-alcohol-break": "Take an Alcohol Break",
+  "switch-your-cooking-salt": "Switch Your Cooking Salt",
+  "try-the-portfolio-diet": "Try the Portfolio Diet",
+  "lose-5-to-10-percent": "Lose 5-10% Weight",
+  "low-fat-dairy": "Switch to Low-Fat Dairy",
+  "one-serving-of-soy": "Eat More Soy",
+  "potassium-rich-foods": "Eat Potassium-Rich Foods",
+  "skip-trans-fat": "Avoid Trans Fats",
+  "sleep-7-9-hours": "Sleep 7-9 Hours",
+  "avoid-sugar-sweetened-drinks": "Avoid Sugar-Sweetened Drinks",
+  "quit-smoking": "Quit Smoking",
+  "quit-vaping": "Quit Vaping",
+  "attend-a-fitness-class-once-a-week": "Attend a Fitness Class Once a Week",
+  "obtain-150-minutes-exercise-per-week": "Obtain 150 Minutes Exercise Per Week",
+  "complete-a-5k": "Complete a 5K",
+  "complete-a-10k": "Complete a 10K",
+  "complete-a-half-marathon": "Complete a Half Marathon",
+  "complete-a-marathon": "Complete a Marathon",
+  "sign-up-and-finish-a-race": "Sign Up and Finish a Race",
+  "finish-a-charity-walk-5-10-miles": "Finish a Charity Walk (5-10 Miles)",
 };
 
 const reviewNames: Record<string, string> = {
@@ -24,21 +48,16 @@ const reviewNames: Record<string, string> = {
   "renal-denervation": "Renal denervation",
 };
 
-const featuredSlugs: Record<"blood_pressure" | "cholesterol", string> = {
-  blood_pressure: "measuring-bp-at-home",
-  cholesterol: "your-lipid-panel-decoded",
-};
-
 export function actionHref(type: string | null, target: string | null) {
   if (!type || !target) {
     return null;
   }
 
-  if (type === "start_mission" && /^[a-z0-9-]+$/.test(target)) {
+  if (type === "start_mission" && /^[a-z0-9-]+$/.test(target) && !isRetiredChallenge(target)) {
     return `/missions/${target}`;
   }
 
-  if (type === "see_reviews" && /^(mission|item)\/[a-z0-9-]+$/.test(target)) {
+  if (type === "see_reviews" && /^(mission|item)\/[a-z0-9-]+$/.test(target) && !isRetiredChallenge(target.split("/")[1])) {
     return `/reviews/${target}`;
   }
 
@@ -73,31 +92,8 @@ export function matchesCondition(
   return article.condition === null || article.condition === condition;
 }
 
-export function featuredArticle(
-  articles: LearnArticle[],
-  condition: "blood_pressure" | "cholesterol",
-) {
-  const guides = articles.filter(
-    (article) => article.section === "start_here" && matchesCondition(article, condition),
-  );
-
-  return guides.find((article) => article.slug === featuredSlugs[condition]) ?? guides[0] ?? null;
-}
-
 export function sectionLabel(section: LearnSection) {
-  if (section === "start_here") {
-    return "Start here";
-  }
-
-  if (section === "mission_guide") {
-    return "Challenge guides";
-  }
-
-  if (section === "meds_procedures") {
-    return "Meds and procedures explained";
-  }
-
-  return "Myth vs. fact";
+  return learnSections.find((item) => item.id === section)?.label ?? "Learn";
 }
 
 export function readTime(minutes: number | null) {
@@ -122,6 +118,24 @@ export function articleParagraphs(body: string) {
     .split(/\n+/)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean);
+}
+
+const learnFigure = /^!\[([\s\S]+)\]\((\/learn\/[a-z0-9-]+\.svg)\)$/;
+
+export type ArticleBlock =
+  | { type: "paragraph"; text: string }
+  | { type: "figure"; src: string; alt: string };
+
+export function articleBlocks(body: string): ArticleBlock[] {
+  return articleParagraphs(withSharedSafetyCopy(body)).map((paragraph) => {
+    const figure = learnFigure.exec(paragraph);
+
+    if (!figure || figure[2].includes("..")) {
+      return { type: "paragraph", text: paragraph };
+    }
+
+    return { type: "figure", src: figure[2], alt: figure[1] };
+  });
 }
 
 export function loginHref(href: string) {

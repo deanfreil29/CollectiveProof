@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 
 import { proposalOutcome } from "@/lib/experiments/present";
 import type { Proposal, ProposalNote } from "@/lib/experiments/types";
-import { PHASE4_SQL_MESSAGE } from "@/lib/experiments/types";
+import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 
 export function ProposalList({
   proposals,
@@ -53,7 +53,7 @@ export function ProposalList({
                 Propose new challenge
               </Link>
             </div>
-            {needsSql ? <p className="card">{PHASE4_SQL_MESSAGE}</p> : null}
+            {needsSql ? <p className="card">{MEMBER_UNAVAILABLE}</p> : null}
             {notes.map((note) => (
               <p key={note.id} className="card">
                 {note.body}{" "}

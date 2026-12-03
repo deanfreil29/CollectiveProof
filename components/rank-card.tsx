@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { MY_STANDING_SQL_MESSAGE, type ProofStanding } from "@/lib/reviews/types";
+import { type ProofStanding } from "@/lib/reviews/types";
+import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 
 export function RankCard({
   standing,
@@ -16,7 +17,7 @@ export function RankCard({
   return (
     <section className="standing-card" aria-labelledby="your-ranking">
       <h2 id="your-ranking">Your ranking</h2>
-      {needsSql ? <p className="standing-status">{MY_STANDING_SQL_MESSAGE}</p> : null}
+      {needsSql ? <p className="standing-status">{MEMBER_UNAVAILABLE}</p> : null}
       {!needsSql && failed ? <p className="standing-status">Your rank could not be loaded.</p> : null}
       {ready ? <StandingBody standing={ready} /> : null}
     </section>

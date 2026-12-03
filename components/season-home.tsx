@@ -8,12 +8,20 @@ export function SeasonHome({
   joinLabel,
   showJoin,
   failed,
+  nextLabel,
+  enrollmentOpen,
+  registrationOpensLabel,
+  pendingSql,
 }: {
   joined: DashboardSeason[];
   joinHref: string;
   joinLabel: string;
   showJoin: boolean;
   failed: boolean;
+  nextLabel: string | null;
+  enrollmentOpen: boolean;
+  registrationOpensLabel: string | null;
+  pendingSql: boolean;
 }) {
   return (
     <section className="season-home" aria-label="Seasons">
@@ -26,22 +34,46 @@ export function SeasonHome({
           </svg>
         </Link>
       </div>
+      {nextLabel ? <p className="season-countdown">{nextLabel}</p> : null}
       {failed ? <p>Seasons could not be loaded. Refresh and try again.</p> : null}
       {joined.map((season) => (
         <Link key={season.id} className="season-home-entry" href={season.href}>
           <strong>{season.flair}</strong>
           <span>{season.detail}</span>
+          {season.enrolled && season.enrolled > 1 ? (
+            <span className="belonging-note">{season.enrolled} people in this cohort</span>
+          ) : null}
+          {season.daysLeft !== null ? (
+            <span className="stat-note">
+              {season.daysLeft === 0 ? "Last day of this phase" : `${season.daysLeft} days left`}
+            </span>
+          ) : null}
+          {season.nextReadingLabel ? <span className="stat-note">{season.nextReadingLabel}</span> : null}
         </Link>
       ))}
-      {!failed && joined.length === 0 ? (
+      {!failed && joined.length === 0 && pendingSql ? (
+        <p className="season-home-empty">
+          Seasons are not on the list yet. <Link href="/seasons">Open seasons</Link>
+        </p>
+      ) : null}
+      {!failed && joined.length === 0 && !pendingSql ? (
         <p className="season-home-empty">
           You are not enrolled in a season.{" "}
-          <Link href={joinHref}>
-            Join the {joinLabel} Season now
-            <svg className="link-arrow" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </Link>
+          {enrollmentOpen ? (
+            <Link href={joinHref}>
+              Join the {joinLabel} Season now
+              <svg className="link-arrow" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </Link>
+          ) : registrationOpensLabel ? (
+            <Link href={joinHref}>
+              {joinLabel} Season registration opens {registrationOpensLabel}
+              <svg className="link-arrow" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </Link>
+          ) : null}
         </p>
       ) : null}
       {!failed && showJoin && joined.length > 0 ? (

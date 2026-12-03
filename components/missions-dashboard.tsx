@@ -10,12 +10,11 @@ import { LocalEvents } from "@/components/local-events";
 import { MyMissions } from "@/components/my-missions";
 import { formatEventWhen } from "@/lib/events/present";
 import type { LocalBoard } from "@/lib/events/types";
-import { ProposalList } from "@/components/proposal-list";
 import { NumbersCard, type ReadingRow } from "@/components/numbers-card";
 import { RankCard } from "@/components/rank-card";
 import { SeasonHome } from "@/components/season-home";
-import type { Proposal, ProposalNote } from "@/lib/experiments/types";
 import { type CatalogMission, type MemberMission } from "@/lib/missions/types";
+import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 import type { DashboardSeason } from "@/lib/seasons/rules";
 import type { ProofStanding, ReviewListItem } from "@/lib/reviews/types";
 
@@ -29,10 +28,7 @@ export function MissionsDashboard({
   missions,
   enrollments,
   scores = [],
-  proposals = [],
-  notes = [],
   needsSql,
-  needsPhase4 = false,
   initialView = "mine",
   asOf,
   unitPreference,
@@ -51,14 +47,15 @@ export function MissionsDashboard({
     joinLabel: string;
     showJoin: boolean;
     failed: boolean;
+    nextLabel: string | null;
+    enrollmentOpen: boolean;
+    registrationOpensLabel: string | null;
+    pendingSql: boolean;
   };
   missions: CatalogMission[];
   enrollments: MemberMission[];
   scores?: ReviewListItem[];
-  proposals?: Proposal[];
-  notes?: ProposalNote[];
   needsSql: boolean;
-  needsPhase4?: boolean;
   initialView?: MissionView;
   asOf: string;
   unitPreference: "mg_dl" | "mmol_l";
@@ -74,21 +71,7 @@ export function MissionsDashboard({
 
   const board = (
     <>
-      {needsSql ? (
-        <section className="card stack">
-          <h2>The 10 challenges are not loaded yet</h2>
-          <p>
-            This site is still talking to the testing project whose id starts with mwxc and ends
-            with kiyv. That database does not have this update yet. Open that project, choose SQL
-            Editor, paste the entire file, click Run with nothing highlighted, then refresh and
-            open Find Challenges.
-          </p>
-          <p>
-            <strong>cp-app/supabase/migrations/20261124180000_phase2_missions.sql</strong>
-          </p>
-          <p>If the editor shows a red error, the whole file is cancelled. Blood pressure shows 4 challenges. Cholesterol shows the rest.</p>
-        </section>
-      ) : null}
+      {needsSql ? <p className="card">{MEMBER_UNAVAILABLE}</p> : null}
 
       <div className={current === "mine" ? "home-dashboard" : "dash-grid dash-grid-wide"}>
         {current === "mine" ? (
@@ -109,6 +92,10 @@ export function MissionsDashboard({
               joinLabel={seasonHome.joinLabel}
               showJoin={seasonHome.showJoin}
               failed={seasonHome.failed}
+              nextLabel={seasonHome.nextLabel}
+              enrollmentOpen={seasonHome.enrollmentOpen}
+              registrationOpensLabel={seasonHome.registrationOpensLabel}
+              pendingSql={seasonHome.pendingSql}
             />
             <Link className="local-tile" href="/missions?view=local">
               <span className="local-tile-copy">
@@ -131,13 +118,12 @@ export function MissionsDashboard({
         <section className={current === "mine" ? "home-main" : "mission-board stack"} aria-labelledby="mission-view-title">
           {current === "mine" ? <p className="home-kicker">My progress</p> : null}
           <h2 id="mission-view-title" className={current === "mine" ? "home-title" : "sr-only"}>
-            {current === "find" ? "Find Challenges" : current === "local" ? "Local Challenges" : "My Challenges"}
+            {current === "find" ? "Find Challenges" : current === "local" ? "Local events" : "My Challenges"}
           </h2>
           {current === "mine" ? (
             <>
               <MyMissions enrollments={enrollments} condition="all" />
               <AttendedEvents events={localEvents.events} />
-              <ProposalList proposals={proposals} notes={notes} needsSql={needsPhase4} condition={condition} />
             </>
           ) : null}
         </section>
@@ -148,25 +134,12 @@ export function MissionsDashboard({
   if (current === "find") {
     return (
       <div className="challenge-catalog">
-        {needsSql ? (
-          <section className="card stack">
-            <h2>The 10 challenges are not loaded yet</h2>
-            <p>
-              This site is still talking to the testing project whose id starts with mwxc and ends with kiyv. That
-              database does not have this update yet. Open that project, choose SQL Editor, paste the entire file,
-              click Run with nothing highlighted, then refresh.
-            </p>
-            <p>
-              <strong>cp-app/supabase/migrations/20261124180000_phase2_missions.sql</strong>
-            </p>
-          </section>
-        ) : null}
+        {needsSql ? <p className="card">{MEMBER_UNAVAILABLE}</p> : null}
         <FindMissions
           missions={missions}
           enrollments={enrollments}
           scores={scores}
           unitPreference={unitPreference}
-          localEvents={localEvents}
         />
       </div>
     );

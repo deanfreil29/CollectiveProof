@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
-import { LocalEvents } from "@/components/local-events";
 import { LogReadingButton } from "@/components/log-reading-button";
 import { MissionArt } from "@/components/mission-art";
-import type { LocalBoard } from "@/lib/events/types";
+import { withYouCopy } from "@/lib/engagement/present";
 import type { CatalogMission, MemberMission } from "@/lib/missions/types";
 import { emptyScore, gaugesFor } from "@/lib/reviews/present";
 import type { ReviewListItem, Scorecard } from "@/lib/reviews/types";
@@ -31,13 +30,11 @@ export function FindMissions({
   enrollments,
   scores = [],
   unitPreference,
-  localEvents,
 }: {
   missions: CatalogMission[];
   enrollments: MemberMission[];
   scores?: ReviewListItem[];
   unitPreference: "mg_dl" | "mmol_l";
-  localEvents: LocalBoard;
 }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
@@ -66,18 +63,15 @@ export function FindMissions({
     <div className="catalog-page">
       <header className="catalog-hero">
         <div>
-          <p className="catalog-kicker">Blood pressure and cholesterol</p>
           <h1 className="page-title">Challenges</h1>
           <p className="catalog-lead">
-            Science-backed challenges for blood pressure and cholesterol. Start one and track your own numbers.
+            Science and community-backed challenges to improve your health today
           </p>
         </div>
         <Link className="btn-primary catalog-propose" href="/missions/propose">
           <PlusIcon /> Propose challenge
         </Link>
       </header>
-
-      <LocalEvents variant="preview" board={localEvents} />
 
       <div className="catalog-tools">
         <label className="search find-search catalog-search">
@@ -120,13 +114,7 @@ export function FindMissions({
         <SortMenu sort={sort} onSort={setSort} />
       </div>
 
-      <section className="catalog-section" aria-labelledby="all-challenges">
-        <div className="catalog-section-head">
-          <div>
-            <h2 id="all-challenges">All challenges</h2>
-            <p>Challenges you can start. Member-reported changes show after enough people finish.</p>
-          </div>
-        </div>
+      <section className="catalog-section" aria-label="Challenges">
         {curated.length === 0 ? (
           <p className="catalog-empty">
             {term ? (
@@ -176,6 +164,7 @@ function ChallengeCard({
     true,
   ).find((gauge) => gauge.label === "Community outcome");
   const evidence = evidenceLabel(score?.science);
+  const withYou = withYouCopy(mission.withYou || enrollment?.withYou);
 
   const sameKind = challenges.filter((item) =>
     mission.target === "blood_pressure" ? item.target === "blood_pressure" : item.target !== "blood_pressure",
@@ -194,6 +183,7 @@ function ChallengeCard({
             </span>
           ) : null}
           <strong>{mission.name}</strong>
+          {withYou ? <span className="belonging-note">{withYou}</span> : null}
           <span className="impact-box">
             <span>Member-reported change</span>
             <strong>{ready ? outcome?.value : "Not enough results yet"}</strong>
@@ -210,7 +200,7 @@ function ChallengeCard({
             label="Check in"
             title="Log reading"
             detail={mission.name}
-            buttonClass="view-protocol"
+            buttonClass="check-in-protocol"
           />
         ) : (
           <Link className="view-protocol" href={`/missions/${mission.slug}`}>

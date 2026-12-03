@@ -5,7 +5,7 @@ import { ProposeForm } from "@/components/propose-form";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
 import { loadProposals } from "@/lib/experiments/load";
-import { PHASE4_SQL_MESSAGE } from "@/lib/experiments/types";
+import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 
 export const metadata: Metadata = { title: "Propose an experiment" };
 
@@ -32,7 +32,7 @@ export default async function ProposePage({
         ← Challenges
       </Link>
       <h1 className="page-title">Propose an experiment</h1>
-      {loaded.needsSql ? <p className="card">{PHASE4_SQL_MESSAGE}</p> : null}
+      {loaded.needsSql ? <p className="card">{MEMBER_UNAVAILABLE}</p> : null}
       <ProposeForm
         id={existing?.id}
         name={existing?.name ?? params.name ?? ""}

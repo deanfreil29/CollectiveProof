@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { articleParagraphs, loginHref, readTime, reviewedOn, sectionLabel } from "@/lib/learn/present";
+import { LearnFigure } from "@/components/learn-figure";
+import { articleBlocks, loginHref, readTime, reviewedOn, sectionLabel } from "@/lib/learn/present";
 import type { LearnArticle } from "@/lib/learn/types";
 
 export function LearnAction({
@@ -29,7 +30,7 @@ export function LearnAction({
 export function LearnArticleView({ article, signedIn }: { article: LearnArticle; signedIn: boolean }) {
   const minutes = readTime(article.minutes);
   const reviewed = reviewedOn(article.lastReviewed);
-  const paragraphs = articleParagraphs(article.body);
+  const blocks = articleBlocks(article.body);
 
   return (
     <article className="learn-article stack">
@@ -48,9 +49,13 @@ export function LearnArticleView({ article, signedIn }: { article: LearnArticle;
         {article.reviewer ? ` · Reviewed by ${article.reviewer}` : ""}
       </p>
       <div className="article-body">
-        {paragraphs.map((paragraph, index) => (
-          <p key={`${index}-${paragraph.slice(0, 24)}`}>{paragraph}</p>
-        ))}
+        {blocks.map((block, index) =>
+          block.type === "figure" ? (
+            <LearnFigure key={`${index}-${block.src}`} src={block.src} alt={block.alt} />
+          ) : (
+            <p key={`${index}-${block.text.slice(0, 24)}`}>{block.text}</p>
+          ),
+        )}
       </div>
       {article.bottomLine ? (
         <div className="bottom-line">

@@ -96,8 +96,15 @@ export function challengeDays(
   logDates: string[],
   today = new Date(),
   alsoDone: string[] = [],
+  skipDates: string[] = [],
 ) {
+  const skipped = new Set(skipDates.map((date) => calendarDay(date)));
   const logged = new Set([...logDates, ...alsoDone].map((date) => calendarDay(date)));
+
+  for (const key of skipped) {
+    logged.delete(key);
+  }
+
   const startKey = calendarDay(startedAt);
   const todayKey = calendarDay(today);
   const count = Math.max(1, duration);
@@ -109,6 +116,7 @@ export function challengeDays(
       day: index + 1,
       key,
       logged: logged.has(key),
+      skipped: skipped.has(key),
       future: key > todayKey,
       today: key === todayKey,
     };

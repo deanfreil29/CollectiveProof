@@ -10,7 +10,8 @@ import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
 import { loadMissionDirectReviews, loadReviewPage } from "@/lib/reviews/load";
 import { conditionNames, gaugesFor, outcomeNote } from "@/lib/reviews/present";
-import { categoryLabel, DIRECT_MISSION_REVIEW_SQL_MESSAGE, REVIEW_SQL_MESSAGE } from "@/lib/reviews/types";
+import { categoryLabel } from "@/lib/reviews/types";
+import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 
 export async function generateMetadata({
   params,
@@ -41,7 +42,7 @@ export default async function ReviewItemPage({
   const loaded = await loadReviewPage(kind, slug);
 
   if (loaded.needsSql) {
-    return <p className="card">{REVIEW_SQL_MESSAGE}</p>;
+    return <p className="card">{MEMBER_UNAVAILABLE}</p>;
   }
 
   if (loaded.failed) {
@@ -100,7 +101,7 @@ export default async function ReviewItemPage({
         </section>
       ) : null}
       <ScoreGauges gauges={gaugesFor(item)} />
-      <p>{outcomeNote(item)}</p>
+      {item.score.clean.ready ? <p>{outcomeNote(item)}</p> : null}
       <section className="card stack">
         <h2>Side effects reported</h2>
         {loaded.page.effectsReady && loaded.page.effects.length > 0 ? (
@@ -143,7 +144,7 @@ export default async function ReviewItemPage({
       ) : null}
       {item.kind === "mission" && !mine && !direct.ready ? (
         <p id="write-review" className="card">
-          {DIRECT_MISSION_REVIEW_SQL_MESSAGE}
+          {MEMBER_UNAVAILABLE}
         </p>
       ) : null}
       <MedicalDisclaimer />

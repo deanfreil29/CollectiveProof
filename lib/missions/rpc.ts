@@ -1,6 +1,6 @@
 import "server-only";
 
-import { SQL_MESSAGE } from "@/lib/missions/types";
+import { adminSetupNotice, MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 import { jsonNoStore } from "@/lib/http/respond";
 import { createClient } from "@/lib/supabase/server";
 
@@ -17,6 +17,9 @@ type RpcBody = {
   reminder?: string | null;
   helpful?: number;
   voted?: boolean;
+  checkedInToday?: number;
+  skipsUsed?: number;
+  skipsLeft?: number;
 };
 
 export function missingMissionSql(error: RpcError | null) {
@@ -32,7 +35,7 @@ export function missingMissionSql(error: RpcError | null) {
   );
 }
 
-export async function postRpc(name: string, args: Record<string, unknown>) {
+export async function postRpc(name: string, args: Record<string, unknown>, missingMessage?: string) {
   const { supabase, cacheHeaders } = await createClient();
   const {
     data: { user },
@@ -47,7 +50,10 @@ export async function postRpc(name: string, args: Record<string, unknown>) {
   if (error) {
     const missing = missingMissionSql(error);
     return jsonNoStore(
-      { ok: false, message: missing ? SQL_MESSAGE : "Something went wrong. Try again." },
+      {
+        ok: false,
+        message: missing ? (missingMessage ? adminSetupNotice(missingMessage) : MEMBER_UNAVAILABLE) : "Something went wrong. Try again.",
+      },
       missing ? 503 : 500,
       cacheHeaders,
     );
@@ -82,6 +88,9 @@ export async function postRpc(name: string, args: Record<string, unknown>) {
       reminder: result.reminder,
       ...(typeof result.helpful === "number" ? { helpful: result.helpful } : {}),
       ...(typeof result.voted === "boolean" ? { voted: result.voted } : {}),
+      ...(typeof result.checkedInToday === "number" ? { checkedInToday: result.checkedInToday } : {}),
+      ...(typeof result.skipsUsed === "number" ? { skipsUsed: result.skipsUsed } : {}),
+      ...(typeof result.skipsLeft === "number" ? { skipsLeft: result.skipsLeft } : {}),
     },
     200,
     cacheHeaders,

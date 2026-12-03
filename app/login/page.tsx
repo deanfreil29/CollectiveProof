@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { AuthShell } from "@/components/auth-shell";
 import { LoginForm } from "@/components/login-form";
@@ -32,16 +31,10 @@ export default async function LoginPage({
   return (
     <AuthShell
       title="Log in"
-      tagline="Lower your numbers, one challenge at a time."
       notice={
         session.status === "unconfigured"
           ? `Add ${session.missing.join(", ")} to cp-app/.env.local, then restart the app.`
           : undefined
-      }
-      trailing={
-        <Link className="btn-secondary" href="/signup">
-          Create account
-        </Link>
       }
     >
       <LoginForm nextPath={nextPath} initialMessage={initialMessage} />

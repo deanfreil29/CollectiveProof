@@ -63,8 +63,8 @@ export function SeasonAdminForm() {
 
   return (
     <form className="card stack" onSubmit={(event) => void submit(event)}>
-      <h2>New season</h2>
-      <p>Type every field. This form does not fill in a name or a set of dates.</p>
+      <h2>Add a season by hand</h2>
+      <p>Quarters are created automatically. Use this only for a season that is not already on the list. It does not change a season that is already saved.</p>
       <label>
         Slug
         <input className="field font-normal" value={values.slug} autoComplete="off" onChange={(event) => setField("slug", event.target.value)} />

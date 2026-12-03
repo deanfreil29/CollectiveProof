@@ -10,6 +10,7 @@ export type CatalogMission = {
   difficulty: string | null;
   conditions: string[];
   copyApproved: boolean;
+  withYou: number;
 };
 
 export type MemberMission = {
@@ -27,7 +28,10 @@ export type MemberMission = {
   share: boolean;
   resultTag: "clean" | "combo" | null;
   logDates: string[];
+  skipDates: string[];
   checkInWeeks: number[];
+  withYou: number;
+  checkedInToday: number;
 };
 
 export type MissionReading = {
@@ -60,6 +64,7 @@ export type MissionDetail = {
   ideaSource: string | null;
   memberCount: number;
   flaggedByMe: boolean;
+  instructions: string | null;
 };
 
 export const SQL_FILE = "cp-app/supabase/migrations/20261124180000_phase2_missions.sql";
@@ -69,6 +74,9 @@ export const SHARED_READINGS_SQL_FILE =
 
 export const SHARED_READINGS_SQL_MESSAGE =
   "Sharing a number with a challenge needs one more SQL file. Paste the whole file cp-app/supabase/migrations/20261126050000_shared_readings.sql into the testing project (id starts with mwxc and ends with kiyv), click Run with nothing highlighted, then save this number again.";
+
+export const SKIP_SQL_MESSAGE =
+  "Skipping a day needs one more SQL file. Paste the whole file cp-app/supabase/migrations/20261203040000_challenge_day_skips.sql into the testing project (id starts with mwxc and ends with kiyv), click Run with nothing highlighted, then try the skip again.";
 
 export const SQL_MESSAGE =
   "The 10 challenges are still hidden on the testing project (id starts with mwxc and ends with kiyv). Paste the whole file cp-app/supabase/migrations/20261124180000_phase2_missions.sql into that project's SQL editor, click Run with nothing highlighted, then refresh.";

@@ -251,7 +251,7 @@ export function ReminderForm({ initial }: { initial: string | null }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ time: next }),
       });
-      const body = (await response.json()) as { ok?: boolean; message?: string };
+      const body = (await response.json()) as { ok?: boolean; message?: string; emailReady?: boolean };
 
       if (!response.ok || !body.ok) {
         setMessage(body.message || "Something went wrong. Try again.");
@@ -259,7 +259,26 @@ export function ReminderForm({ initial }: { initial: string | null }) {
       }
 
       setTime(next);
-      setMessage(next ? "Time saved. Email and home-screen alerts start after the reminder service is connected." : "Reminder turned off.");
+
+      if (!next) {
+        setMessage("Reminder turned off.");
+        return;
+      }
+
+      const notify = await requestHomeAlert(next);
+      if (body.emailReady) {
+        setMessage(
+          notify
+            ? "Time saved. Email reminders will send at this hour, and this device can show a home-screen alert when the app is open."
+            : "Time saved. Email reminders will send at this hour. Allow notifications to also see an on-device alert.",
+        );
+      } else {
+        setMessage(
+          notify
+            ? "Time saved on this device. Email still needs RESEND_API_KEY and REMINDER_FROM_EMAIL before messages leave the Mac."
+            : "Time saved. Email needs RESEND_API_KEY + REMINDER_FROM_EMAIL. You can still allow browser notifications for an on-device alert.",
+        );
+      }
     } finally {
       setPending(false);
     }
@@ -316,6 +335,42 @@ export function ReminderForm({ initial }: { initial: string | null }) {
       </dialog>
     </>
   );
+}
+
+async function requestHomeAlert(time: string) {
+  if (typeof window === "undefined" || typeof Notification === "undefined") {
+    return false;
+  }
+
+  try {
+    const permission =
+      Notification.permission === "granted"
+        ? "granted"
+        : Notification.permission === "denied"
+          ? "denied"
+          : await Notification.requestPermission();
+
+    if (permission !== "granted") {
+      return false;
+    }
+
+    const registration = await navigator.serviceWorker?.getRegistration();
+    const body = `Done today? Reminder set for ${formatReminder(time)}.`;
+
+    if (registration?.showNotification) {
+      await registration.showNotification("Collective Proof", {
+        body,
+        tag: "cp-reminder",
+        icon: "/icons/icon-192.png",
+      });
+    } else {
+      new Notification("Collective Proof", { body, tag: "cp-reminder" });
+    }
+
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function BellIcon() {

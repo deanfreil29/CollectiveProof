@@ -1,5 +1,6 @@
 import "server-only";
 
+import { challengeName, isRetiredChallenge } from "@/lib/missions/names";
 import { missingMissionSql } from "@/lib/missions/rpc";
 import type { CatalogMission, MemberMission, MissionDetail, MissionReading } from "@/lib/missions/types";
 import { createClient } from "@/lib/supabase/server";
@@ -22,7 +23,7 @@ function asMission(value: unknown): CatalogMission | null {
   return {
     id: row.id,
     slug: row.slug,
-    name: row.name,
+    name: challengeName(row.name, row.slug),
     type: typeof row.type === "string" ? row.type : "science_backed",
     category: typeof row.category === "string" ? row.category : "lifestyle",
     rows: asArray<string>(row.rows).filter((item) => typeof item === "string"),
@@ -31,6 +32,7 @@ function asMission(value: unknown): CatalogMission | null {
     difficulty: typeof row.difficulty === "string" ? row.difficulty : null,
     conditions: asArray<string>(row.conditions).filter((item) => typeof item === "string"),
     copyApproved: row.copyApproved === true,
+    withYou: Number(row.withYou) || 0,
   };
 }
 
@@ -52,7 +54,7 @@ function asMember(value: unknown): MemberMission | null {
     id: row.id,
     missionId: typeof row.missionId === "string" ? row.missionId : "",
     slug: row.slug,
-    name: row.name,
+    name: challengeName(row.name, row.slug),
     target: typeof row.target === "string" ? row.target : "other",
     conditions: asArray<string>(row.conditions).filter((item) => typeof item === "string"),
     durationDays: Number(row.durationDays) || 1,
@@ -63,9 +65,12 @@ function asMember(value: unknown): MemberMission | null {
     share: row.share === true,
     resultTag: tag,
     logDates: asArray<string>(row.logDates).filter((item) => typeof item === "string"),
+    skipDates: asArray<string>(row.skipDates).filter((item) => typeof item === "string"),
     checkInWeeks: asArray<number>(row.checkInWeeks)
       .map((item) => Number(item))
       .filter((item) => Number.isFinite(item)),
+    withYou: Number(row.withYou) || 0,
+    checkedInToday: Number(row.checkedInToday) || 0,
   };
 }
 
@@ -79,12 +84,20 @@ export async function loadMissionHome() {
 
   return {
     needsSql,
-    missions: asArray(catalog.data).map(asMission).filter((item): item is CatalogMission => item !== null),
-    enrollments: asArray(mine.data).map(asMember).filter((item): item is MemberMission => item !== null),
+    missions: asArray(catalog.data)
+      .map(asMission)
+      .filter((item): item is CatalogMission => item !== null && !isRetiredChallenge(item.slug)),
+    enrollments: asArray(mine.data)
+      .map(asMember)
+      .filter((item): item is MemberMission => item !== null && !isRetiredChallenge(item.slug)),
   };
 }
 
 export async function loadMission(slug: string) {
+  if (isRetiredChallenge(slug)) {
+    return { needsSql: false as const, missing: true as const, detail: null };
+  }
+
   const { supabase } = await createClient();
   const { data, error } = await supabase.rpc("mission_detail", { p_slug: slug });
 
@@ -117,6 +130,7 @@ export async function loadMission(slug: string) {
 
   const detail: MissionDetail = {
     ...parsed,
+    instructions: typeof mission.instructions === "string" ? mission.instructions : null,
     steps: asArray<string>(mission.steps).filter((item) => typeof item === "string"),
     doctorWarning: typeof mission.doctorWarning === "string" ? mission.doctorWarning : null,
     scienceGrade: typeof mission.scienceGrade === "string" ? mission.scienceGrade : null,

@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 
+import { challengePhoto } from "@/components/mission-art";
+import { withYouCopy } from "@/lib/engagement/present";
 import { missionDay, nextCheckInWeek, weekMarks } from "@/lib/missions/progress";
 import type { MemberMission } from "@/lib/missions/types";
 
@@ -22,21 +24,6 @@ export function MyMissions({
 
   return (
     <div className="my-missions stack">
-      {active.length === 0 ? (
-        <section className="card mission-empty dashboard-empty">
-          <div>
-            <h3>Choose your first challenge</h3>
-            <p>Pick one practical action to begin tracking.</p>
-          </div>
-          <Link className="btn-primary" href="/missions?view=find">
-            Explore challenges
-          </Link>
-        </section>
-      ) : (
-        active.map((mission) => (
-          <ActiveCard key={mission.id} mission={mission} />
-        ))
-      )}
       <div className="home-bottom">
         <section className="week-strip" aria-label="This week">
           <p className="home-kicker">Your streak</p>
@@ -66,6 +53,21 @@ export function MyMissions({
           <ArrowIcon />
         </Link>
       </div>
+      {active.length === 0 ? (
+        <section className="card mission-empty dashboard-empty">
+          <div>
+            <h3>Choose your first challenge</h3>
+            <p>Pick one practical action, set a reminder, then mark Done today.</p>
+          </div>
+          <Link className="btn-primary" href="/missions/get-started">
+            Get into the loop
+          </Link>
+        </section>
+      ) : (
+        active.map((mission) => (
+          <ActiveCard key={mission.id} mission={mission} />
+        ))
+      )}
       {finished.length > 0 ? (
         <section className="stack">
           <h2>Finished</h2>
@@ -86,11 +88,14 @@ function ActiveCard({ mission }: { mission: MemberMission }) {
   const day = missionDay(mission.startedAt, mission.durationDays);
   const checkIn = nextCheckInWeek(mission.startedAt, mission.checkInWeeks);
   const progress = Math.round((day / mission.durationDays) * 100);
+  const withYou = withYouCopy(mission.withYou);
+
+  const photo = challengePhoto(mission.slug);
 
   return (
     <article className="home-mission">
-      <span className="mission-tile" aria-hidden="true">
-        <ChallengeGlyph slug={mission.slug} target={mission.target} />
+      <span className={photo ? "mission-tile mission-tile-photo" : "mission-tile"} aria-hidden="true">
+        {photo ? <img className="mission-photo" src={photo.src} alt="" /> : <ChallengeGlyph slug={mission.slug} target={mission.target} />}
       </span>
       <div className="home-copy">
         <h2>
@@ -105,11 +110,12 @@ function ActiveCard({ mission }: { mission: MemberMission }) {
           </div>
           <span>{progress}%</span>
         </div>
+        {withYou ? <p className="stat-note home-note belonging-note">{withYou}</p> : null}
         {checkIn ? <p className="stat-note home-note">Week {checkIn} check-in is ready.</p> : null}
       </div>
       <div className="home-action">
         <Link className="btn-quiet" href={`/missions/${mission.slug}`}>
-          Check in
+          Check-in
         </Link>
       </div>
     </article>

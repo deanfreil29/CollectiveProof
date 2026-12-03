@@ -1,5 +1,6 @@
 import { jsonNoStore } from "@/lib/http/respond";
 import { triageProposal } from "@/lib/moderation/check";
+import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -68,7 +69,7 @@ export async function POST(request: Request) {
         {
           ok: false,
           message: missing
-            ? "The testing database does not have the community update yet. Paste cp-app/supabase/migrations/20261125010000_phase4_community.sql into the project whose id starts with mwxc and ends with kiyv, then click Run with nothing highlighted."
+            ? MEMBER_UNAVAILABLE
             : result.message || "Something went wrong. Try again.",
         },
         missing ? 503 : 400,

@@ -1,6 +1,6 @@
 import { jsonNoStore } from "@/lib/http/respond";
 import { missingMissionSql } from "@/lib/missions/rpc";
-import { SHARED_READINGS_SQL_MESSAGE, SQL_MESSAGE } from "@/lib/missions/types";
+import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
 
   if (shared.error && missingSharedReadings(shared.error)) {
     if (enrollmentIds.length > 0) {
-      return jsonNoStore({ ok: false, message: SHARED_READINGS_SQL_MESSAGE }, 503, cacheHeaders);
+      return jsonNoStore({ ok: false, message: MEMBER_UNAVAILABLE }, 503, cacheHeaders);
     }
 
     const saved = await supabase.rpc("save_readings", {
@@ -64,7 +64,7 @@ export async function POST(request: Request) {
     if (saved.error) {
       const missing = missingMissionSql(saved.error);
       return jsonNoStore(
-        { ok: false, message: missing ? SQL_MESSAGE : "Something went wrong. Try again." },
+        { ok: false, message: missing ? MEMBER_UNAVAILABLE : "Something went wrong. Try again." },
         missing ? 503 : 500,
         cacheHeaders,
       );
@@ -138,8 +138,7 @@ export async function DELETE(request: Request) {
     return jsonNoStore(
       {
         ok: false,
-        message:
-          "Deleting an entry needs one more SQL file. Paste the whole file cp-app/supabase/migrations/20261126060000_delete_readings.sql into the testing project (id starts with mwxc and ends with kiyv), click Run with nothing highlighted, then try again.",
+        message: MEMBER_UNAVAILABLE,
       },
       503,
       cacheHeaders,
