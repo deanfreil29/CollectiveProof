@@ -1376,10 +1376,11 @@ button:disabled {
 }
 
 .home-mission .mission-tile {
-  width: 3.5rem;
-  height: 3.5rem;
-  border-radius: 12px;
+  width: 7rem;
+  height: 7rem;
+  border-radius: 16px;
   overflow: hidden;
+  align-self: start;
 }
 
 .home-mission .mission-tile-photo {
