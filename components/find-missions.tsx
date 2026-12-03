@@ -110,6 +110,12 @@ export function FindMissions({
           <FilterChip pressed={filter === "cholesterol"} onClick={() => setFilter("cholesterol")}>
             Cholesterol ({missions.filter((mission) => isCholesterol(mission)).length})
           </FilterChip>
+          <span className="catalog-chip is-coming-soon" aria-disabled="true" aria-label="Diabetes, coming soon">
+            <span className="coming-soon-badge" aria-hidden="true">
+              Coming soon
+            </span>
+            Diabetes
+          </span>
         </div>
         <SortMenu sort={sort} onSort={setSort} />
       </div>

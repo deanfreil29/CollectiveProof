@@ -42,30 +42,33 @@ export function ConditionToggle({
   }
 
   return (
-    <div className="condition-tabs" role="tablist" aria-label="Condition" onKeyDown={onKeyDown}>
-      {conditions.map((item) => {
-        const selected = condition === item.id;
+    <div className="condition-tabs">
+      <div className="condition-tabs-list" role="tablist" aria-label="Condition" onKeyDown={onKeyDown}>
+        {conditions.map((item) => {
+          const selected = condition === item.id;
 
-        return (
-          <button
-            key={item.id}
-            ref={(node) => {
-              if (node) {
-                tabs.current[item.id] = node;
-              }
-            }}
-            type="button"
-            className="condition-tab"
-            role="tab"
-            aria-selected={selected}
-            tabIndex={selected ? 0 : -1}
-            onClick={() => onChange(item.id)}
-          >
-            {item.id === "blood_pressure" ? <PulseIcon /> : <DropIcon />}
-            <span>{item.label}</span>
-          </button>
-        );
-      })}
+          return (
+            <button
+              key={item.id}
+              ref={(node) => {
+                if (node) {
+                  tabs.current[item.id] = node;
+                }
+              }}
+              type="button"
+              className="condition-tab"
+              role="tab"
+              aria-selected={selected}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => onChange(item.id)}
+            >
+              {item.id === "blood_pressure" ? <PulseIcon /> : <DropIcon />}
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </div>
+      <ComingSoonConditionPill className="condition-tab" icon={<GlucoseIcon />} />
     </div>
   );
 }
@@ -106,32 +109,35 @@ export function ConditionFolder({
 
   return (
     <div className={`condition-folder is-${condition}`}>
-      <div className="folder-tabs" role="tablist" aria-label="Condition" onKeyDown={onKeyDown}>
-        {conditions.map((item) => {
-          const selected = condition === item.id;
+      <div className="folder-tabs">
+        <div className="folder-tabs-list" role="tablist" aria-label="Condition" onKeyDown={onKeyDown}>
+          {conditions.map((item) => {
+            const selected = condition === item.id;
 
-          return (
-            <button
-              key={item.id}
-              ref={(node) => {
-                if (node) {
-                  tabs.current[item.id] = node;
-                }
-              }}
-              id={`condition-tab-${item.id}`}
-              className="folder-tab"
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              aria-controls="condition-folder-panel"
-              tabIndex={selected ? 0 : -1}
-              onClick={() => onChange(item.id)}
-            >
-              {item.id === "blood_pressure" ? <PulseIcon /> : <DropIcon />}
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
+            return (
+              <button
+                key={item.id}
+                ref={(node) => {
+                  if (node) {
+                    tabs.current[item.id] = node;
+                  }
+                }}
+                id={`condition-tab-${item.id}`}
+                className="folder-tab"
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                aria-controls="condition-folder-panel"
+                tabIndex={selected ? 0 : -1}
+                onClick={() => onChange(item.id)}
+              >
+                {item.id === "blood_pressure" ? <PulseIcon /> : <DropIcon />}
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        <ComingSoonConditionPill className="folder-tab is-coming-soon" icon={<GlucoseIcon />} />
       </div>
       <div
         id="condition-folder-panel"
@@ -142,6 +148,24 @@ export function ConditionFolder({
         {children}
       </div>
     </div>
+  );
+}
+
+function ComingSoonConditionPill({
+  className,
+  icon,
+}: {
+  className: string;
+  icon: ReactNode;
+}) {
+  return (
+    <span className={`${className} is-coming-soon`} aria-disabled="true" aria-label="Diabetes, coming soon">
+      <span className="coming-soon-badge" aria-hidden="true">
+        Coming soon
+      </span>
+      {icon}
+      <span>Diabetes</span>
+    </span>
   );
 }
 
@@ -170,6 +194,21 @@ function DropIcon() {
         strokeWidth="2"
         strokeLinejoin="round"
       />
+    </svg>
+  );
+}
+
+function GlucoseIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M12 3.5 18.5 7v10L12 20.5 5.5 17V7L12 3.5Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <path d="M12 8.5v7M9 12h6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
