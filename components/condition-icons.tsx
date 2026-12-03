@@ -1,53 +1,59 @@
-/** Small line icons for BP / cholesterol / diabetes condition pills. */
+/** Small line icons for BP / cholesterol / diabetes condition pills. Sized for 16–20px. */
 
 export function BloodPressureCuffIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="2.5" y="8.5" width="12" height="9" rx="2.2" fill="none" stroke="currentColor" strokeWidth="2" />
-      <circle cx="8.5" cy="13" r="2.6" fill="none" stroke="currentColor" strokeWidth="1.8" />
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+      {/* Arm cuff band */}
+      <rect x="2" y="10.2" width="13.2" height="7.2" rx="2.3" fill="none" stroke="currentColor" strokeWidth="2.15" />
+      {/* Gauge dial on top of cuff */}
+      <circle cx="8.6" cy="6.2" r="3.4" fill="none" stroke="currentColor" strokeWidth="2.15" />
       <path
-        d="M8.5 11.6v1.7l1 .6"
+        d="M8.6 4.4v2.2l1.5.85"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.5"
+        strokeWidth="1.7"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path d="M14.5 14.5c2.4 0 4 1.4 4.8 2.8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="20.2" cy="19" r="2.2" fill="none" stroke="currentColor" strokeWidth="2" />
+      {/* Hose + bulb */}
+      <path d="M15.2 14.8c2.4 0 3.8 1.25 4.6 2.7" fill="none" stroke="currentColor" strokeWidth="2.15" strokeLinecap="round" />
+      <circle cx="20.5" cy="19.2" r="2.45" fill="none" stroke="currentColor" strokeWidth="2.15" />
     </svg>
   );
 }
 
 export function BloodTestTubeIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-      {/* Tilted blood sample tube with stopper and fill line */}
-      <path d="M8.6 3.8 11.4 2.6l1.1 2.5-2.8 1.2z" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+      {/* Outline stopper */}
+      <rect x="7.8" y="2.3" width="8.4" height="2.6" rx="0.85" fill="none" stroke="currentColor" strokeWidth="2.1" />
+      {/* Upright tube walls + rounded bottom */}
       <path
-        d="M9.4 6.2 14.8 17.8a2 2 0 0 0 2.6.8 2 2 0 0 0 .8-2.6L12.8 4.8"
+        d="M9.3 4.9v10.6a2.7 2.7 0 0 0 5.4 0V4.9"
         fill="none"
         stroke="currentColor"
-        strokeWidth="2"
+        strokeWidth="2.15"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path d="M11.2 11.4 15.1 13.1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      {/* Blood fill — lower half only, so empty tube above reads clearly */}
+      <path d="M9.85 12.4h4.3v3a2.15 2.15 0 0 1-4.3 0v-3Z" fill="currentColor" stroke="none" />
+      {/* Meniscus / fill line */}
+      <path d="M9.85 12.4h4.3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   );
 }
 
 export function SugarPileIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-      {/* Soft sugar granules stacked into a clear mound */}
-      <ellipse cx="12" cy="17.6" rx="7.2" ry="3.2" fill="none" stroke="currentColor" strokeWidth="1.9" />
-      <ellipse cx="8.2" cy="14.2" rx="2.4" ry="2.1" fill="none" stroke="currentColor" strokeWidth="1.8" />
-      <ellipse cx="12.2" cy="13.2" rx="2.6" ry="2.3" fill="none" stroke="currentColor" strokeWidth="1.8" />
-      <ellipse cx="15.8" cy="14.4" rx="2.3" ry="2" fill="none" stroke="currentColor" strokeWidth="1.8" />
-      <ellipse cx="10.2" cy="10.4" rx="2.1" ry="1.9" fill="none" stroke="currentColor" strokeWidth="1.8" />
-      <ellipse cx="13.8" cy="10.2" rx="2.2" ry="2" fill="none" stroke="currentColor" strokeWidth="1.8" />
-      <ellipse cx="12" cy="7.2" rx="1.9" ry="1.7" fill="none" stroke="currentColor" strokeWidth="1.8" />
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+      {/* Spaced sugar crystals — pile silhouette without merging into grapes */}
+      <rect x="3.6" y="14.6" width="4.8" height="4.8" rx="1" fill="none" stroke="currentColor" strokeWidth="1.95" />
+      <rect x="9.6" y="15" width="4.8" height="4.8" rx="1" fill="none" stroke="currentColor" strokeWidth="1.95" />
+      <rect x="15.6" y="14.6" width="4.8" height="4.8" rx="1" fill="none" stroke="currentColor" strokeWidth="1.95" />
+      <rect x="6.6" y="9.4" width="4.8" height="4.8" rx="1" fill="none" stroke="currentColor" strokeWidth="1.95" />
+      <rect x="12.6" y="9.4" width="4.8" height="4.8" rx="1" fill="none" stroke="currentColor" strokeWidth="1.95" />
+      <rect x="9.6" y="4.2" width="4.8" height="4.8" rx="1" fill="none" stroke="currentColor" strokeWidth="1.95" />
     </svg>
   );
 }
