@@ -5330,28 +5330,6 @@ textarea.field {
   font-size: 0.9rem;
 }
 
-.impact-box {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  border-radius: 12px;
-  background: #f7f4f1;
-  padding: 0.7rem 0.75rem;
-}
-
-.impact-box span {
-  color: #8a8681;
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-
-.impact-box strong {
-  color: #3f4a38;
-  font-size: 1.05rem;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-
 .view-protocol,
 .check-in-protocol {
   display: flex;
