@@ -10,14 +10,20 @@ import {
 
 const expected: Record<string, string> = {
   "30-minute-daily-walk": "About 4 to 5 mmHg lower blood pressure",
-  "cut-sodium": "5.4 to 8 mmHg lower blood pressure",
-  "handful-of-nuts-daily": "About 4.8 mg/dL lower LDL",
-  "oats-every-morning": "Under 5 mg/dL lower LDL",
-  "plant-sterols-2g-a-day": "5% to 15% lower LDL",
-  "psyllium-10g-a-day": "4% to 8% lower LDL",
-  "switch-to-filtered-coffee": "Unfiltered coffee: 17.8 mg/dL higher LDL than paper-filtered coffee",
-  "one-serving-of-soy": "About 26 mg/dL lower LDL for the combined Portfolio pattern",
-  "quit-smoking": "Lower cardiovascular risk",
+  "cut-sodium": "About 5 to 8 mmHg lower blood pressure",
+  "handful-of-nuts-daily": "About 5 mg/dL lower LDL",
+  "oats-every-morning": "About 5 mg/dL lower LDL",
+  "plant-sterols-2g-a-day": "About 10% lower LDL",
+  "psyllium-10g-a-day": "About 6% lower LDL",
+  "switch-to-filtered-coffee": "Unfiltered coffee: about 18 mg/dL higher LDL than paper-filtered coffee",
+  "one-serving-of-soy": "About 5 to 8 mg/dL lower LDL",
+  "olive-oil-for-butter": "About 5 to 10 mg/dL lower LDL when the swap is consistent",
+  "daily-meditation": "About 4 to 5 mmHg lower blood pressure for transcendental meditation in several trials",
+  "slow-breathing": "About 3 to 5 mmHg lower blood pressure with regular practice",
+  "yoga-or-tai-chi": "About 4 to 5 mmHg lower blood pressure",
+  "attend-a-fitness-class-once-a-week": "About 4 to 5 mmHg lower blood pressure",
+  "complete-a-5k": "About 4 to 5 mmHg lower blood pressure",
+  "quit-smoking": "A large drop in heart attack and stroke risk",
 };
 
 assert.equal(SCIENCE_BACKED_LABEL, "Science-backed change");
@@ -61,5 +67,35 @@ for (const [slug, phrase] of Object.entries(expected)) {
 }
 
 assert.doesNotMatch(scienceBackedChange("quit-smoking") ?? "", /mmHg|mg\/dL/);
+assert.doesNotMatch(scienceBackedChange("quit-vaping") ?? "", /mmHg|mg\/dL/);
+
+for (const slug of challengeSlugs()) {
+  const brief = challengeBrief(slug);
+  assert.ok(brief?.advice?.length, `${slug} needs Tips copy`);
+}
+
+const fitnessSlugs = [
+  "30-minute-daily-walk",
+  "lift-twice-a-week",
+  "wall-sits",
+  "yoga-or-tai-chi",
+  "attend-a-fitness-class-once-a-week",
+  "obtain-150-minutes-exercise-per-week",
+  "complete-a-5k",
+  "complete-a-10k",
+  "complete-a-half-marathon",
+  "complete-a-marathon",
+  "sign-up-and-finish-a-race",
+  "finish-a-charity-walk-5-10-miles",
+];
+
+for (const slug of fitnessSlugs) {
+  const tips = challengeBrief(slug)?.advice.join("\n") ?? "";
+  const links = tips.match(/https:\/\/[^\s)]+/g) ?? [];
+  assert.ok(links.length >= 10, `${slug} Tips should include about 10 fitness resource links (found ${links.length})`);
+  assert.match(tips, /classpass\.com/i, slug);
+  assert.match(tips, /barrys\.com/i, slug);
+  assert.match(tips, /f45training\.com/i, slug);
+}
 
 console.log(`science-backed change checks passed (${challengeSlugs().length} challenges)`);
