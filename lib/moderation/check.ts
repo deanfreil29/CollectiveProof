@@ -20,6 +20,9 @@ export async function triageProposal(input: {
   days: number;
   target: string;
   source: string;
+  reasoning?: string;
+  citations?: string;
+  condition?: string;
 }) {
   if (!process.env.ANTHROPIC_API_KEY?.trim()) {
     return { ok: false as const, code: "missing_key" as const };
@@ -36,7 +39,10 @@ What they do: ${clip(input.what, 1000)}
 How much or how often: ${clip(input.amount, 200)}
 How long: ${input.days} days
 Target: ${clip(input.target, 40)}
-Where the idea came from: ${clip(input.source, 40)}`);
+Condition focus: ${clip(input.condition ?? "blood_pressure", 40)}
+Where the idea came from: ${clip(input.source, 40)}
+Reasoning: ${clip(input.reasoning ?? "", 800)}
+Cited sources: ${clip(input.citations ?? "", 800)}`);
 
   const parsed = text ? parseLane(text) : null;
 

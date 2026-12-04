@@ -41,7 +41,12 @@ function asProposal(value: unknown): Proposal | null {
 
   const row = value as Record<string, unknown>;
   const status = row.status;
-  const condition = row.condition === "cholesterol" ? "cholesterol" : "blood_pressure";
+  const condition =
+    row.condition === "cholesterol"
+      ? "cholesterol"
+      : row.condition === "both"
+        ? "both"
+        : "blood_pressure";
 
   if (typeof row.id !== "string" || typeof row.slug !== "string" || typeof row.name !== "string") {
     return null;
@@ -73,6 +78,8 @@ function asProposal(value: unknown): Proposal | null {
     days: finite(row.days, 1, 3650) ?? 1,
     target: typeof row.target === "string" ? row.target : "other",
     source: typeof row.source === "string" ? row.source : "personal",
+    reasoning: typeof row.reasoning === "string" ? row.reasoning : "",
+    citations: typeof row.citations === "string" ? row.citations : "",
     condition,
     score: asScore(row.score),
   };

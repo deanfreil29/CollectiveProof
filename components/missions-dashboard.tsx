@@ -63,6 +63,8 @@ export function MissionsDashboard({
 }) {
   const params = useSearchParams();
   const view = params.get("view");
+  const left = params.get("left");
+  const held = params.get("held");
   const current = view === "find" || view === "local" ? view : initialView;
   const [condition, setCondition] = useState<"blood_pressure" | "cholesterol">(
     focus === "cholesterol" ? "cholesterol" : "blood_pressure",
@@ -72,6 +74,16 @@ export function MissionsDashboard({
   const board = (
     <>
       {needsSql ? <p className="card">{MEMBER_UNAVAILABLE}</p> : null}
+      {left === "1" ? (
+        <p className="card">
+          You left that challenge.
+          {held === "1"
+            ? " Your written note is held for a reviewer because it may tell people to change a prescription."
+            : held === "0"
+              ? " Your written note could not be held for a reviewer."
+              : null}
+        </p>
+      ) : null}
 
       <div className={current === "mine" ? "home-dashboard" : "dash-grid dash-grid-wide"}>
         {current === "mine" ? (

@@ -4191,6 +4191,31 @@ button.day-start {
   line-height: 1.1;
 }
 
+button.day-toggle {
+  display: grid;
+  width: 100%;
+  min-height: inherit;
+  place-items: center;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  padding: 0.2rem 0.35rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+button.day-toggle:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.day-pill.today.on {
+  border-color: #5f6b58;
+  background: #5f6b58;
+  color: white;
+}
+
 .day-pill-mark {
   display: inline-flex;
   align-items: center;
@@ -6023,6 +6048,8 @@ textarea.field {
 
 .season-card {
   position: relative;
+  display: flex;
+  min-height: 22rem;
   overflow: hidden;
   isolation: isolate;
   border: 1px solid rgba(255, 252, 251, 0.28);
@@ -6053,7 +6080,19 @@ textarea.field {
 .season-card-body {
   position: relative;
   z-index: 2;
-  padding: 1.1rem 1.15rem 1.2rem;
+  display: flex;
+  width: 100%;
+  min-height: 100%;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 1.25rem 1.2rem 1.3rem;
+  overflow: visible;
+}
+
+.season-card-body > * {
+  overflow-wrap: anywhere;
 }
 
 .season-card .home-kicker {
@@ -6064,10 +6103,20 @@ textarea.field {
 .season-card p,
 .season-card .season-flair {
   color: #fffcfb;
+  overflow: visible;
+  text-overflow: unset;
+  white-space: normal;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
 }
 
 .season-card .draft-note {
   color: var(--color-ink);
+}
+
+.season-card .btn-primary,
+.season-card .season-signup {
+  margin-top: auto;
 }
 
 .choice-list {
@@ -6317,4 +6366,131 @@ button.btn-primary.season-signup:disabled {
 .season-home-entry {
   display: grid;
   gap: 0.2rem;
+}
+
+.season-card-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.propose-shell {
+  display: grid;
+  gap: 1rem;
+}
+
+.propose-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid #e6ebe1;
+  border-radius: 22px;
+  background:
+    linear-gradient(135deg, rgba(127, 140, 120, 0.18), rgba(246, 243, 241, 0.92) 42%, #fffcfb),
+    radial-gradient(circle at top right, rgba(245, 158, 11, 0.12), transparent 42%);
+  padding: 1.35rem 1.25rem 1.4rem;
+  box-shadow: 0 12px 28px rgba(60, 50, 40, 0.06);
+}
+
+.propose-hero h2,
+.propose-hero p,
+.propose-kicker {
+  margin: 0;
+}
+
+.propose-kicker {
+  color: var(--color-teal-deep);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.propose-hero h2 {
+  margin-top: 0.45rem;
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.propose-hero p {
+  margin-top: 0.55rem;
+  max-width: 36rem;
+  color: var(--color-muted-strong);
+  line-height: 1.45;
+}
+
+.propose-panel {
+  border: 1px solid #efeae6;
+  border-radius: 22px;
+  background: #fffcfb;
+  padding: 1.15rem 1.15rem 1.25rem;
+  box-shadow: 0 8px 24px rgba(60, 50, 40, 0.04);
+}
+
+.propose-section {
+  padding-top: 0.35rem;
+}
+
+.propose-section + .propose-section {
+  margin-top: 0.35rem;
+  padding-top: 1rem;
+  border-top: 1px solid #efeae6;
+}
+
+.propose-section-head h3,
+.propose-section-head p {
+  margin: 0;
+}
+
+.propose-section-head h3 {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.propose-section-head p {
+  color: var(--color-muted-strong);
+  font-size: 0.92rem;
+}
+
+.propose-condition-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.propose-condition {
+  min-height: 44px;
+  border: 1px solid #e4ddd6;
+  border-radius: 999px;
+  background: white;
+  color: var(--color-muted-strong);
+  font-weight: 800;
+  padding: 0.45rem 0.7rem;
+}
+
+.propose-condition[aria-pressed="true"] {
+  border-color: var(--color-action);
+  background: var(--color-teal-pale);
+  color: var(--color-ink);
+  box-shadow: 0 0 0 1px rgba(127, 140, 120, 0.28);
+}
+
+.propose-reasoning,
+.propose-citations {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.propose-submit {
+  width: 100%;
+}
+
+@media (max-width: 420px) {
+  .propose-condition-row {
+    grid-template-columns: 1fr;
+  }
 }

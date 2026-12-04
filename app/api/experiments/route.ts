@@ -1,3 +1,4 @@
+import { PROPOSE_SQL_MESSAGE } from "@/lib/experiments/types";
 import { jsonNoStore } from "@/lib/http/respond";
 import { triageProposal } from "@/lib/moderation/check";
 import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
@@ -24,7 +25,17 @@ export async function POST(request: Request) {
     return jsonNoStore({ ok: false, message: "Sign in to continue." }, 401, cacheHeaders);
   }
 
-  const triage = await triageProposal(parsed.value);
+  const triage = await triageProposal({
+    name: parsed.value.name,
+    what: parsed.value.what,
+    amount: parsed.value.amount,
+    days: parsed.value.days,
+    target: parsed.value.target,
+    source: parsed.value.source,
+    reasoning: parsed.value.reasoning,
+    citations: parsed.value.citations,
+    condition: parsed.value.condition,
+  });
 
   if (!triage.ok) {
     return jsonNoStore(
@@ -52,6 +63,8 @@ export async function POST(request: Request) {
       p_condition: parsed.value.condition,
       p_lane: triage.lane,
       p_reason: triage.reason,
+      p_reasoning: parsed.value.reasoning,
+      p_citations: parsed.value.citations,
     });
     const result = (data ?? {}) as {
       ok?: boolean;
@@ -64,12 +77,12 @@ export async function POST(request: Request) {
     };
 
     if (error || !result.ok) {
-      const missing = error?.code === "PGRST202" || /Could not find the function/i.test(error?.message ?? "");
+      const missing = error?.code === "PGRST202" || /Could not find the function|apply_proposal/i.test(error?.message ?? "");
       return jsonNoStore(
         {
           ok: false,
           message: missing
-            ? MEMBER_UNAVAILABLE
+            ? PROPOSE_SQL_MESSAGE || MEMBER_UNAVAILABLE
             : result.message || "Something went wrong. Try again.",
         },
         missing ? 503 : 400,
@@ -101,7 +114,16 @@ function parseProposal(record: Record<string, unknown>) {
   const amount = text(record.amount);
   const target = text(record.target);
   const source = text(record.source);
-  const condition = record.condition === "cholesterol" ? "cholesterol" : record.condition === "blood_pressure" ? "blood_pressure" : "";
+  const reasoning = text(record.reasoning);
+  const citations = text(record.citations);
+  const condition =
+    record.condition === "cholesterol"
+      ? "cholesterol"
+      : record.condition === "blood_pressure"
+        ? "blood_pressure"
+        : record.condition === "both"
+          ? "both"
+          : "";
   const count = Number(record.length);
   const unit = record.unit === "weeks" ? 7 : 1;
   const days = Number.isInteger(count) ? count * unit : 0;
@@ -123,6 +145,14 @@ function parseProposal(record: Record<string, unknown>) {
     return { ok: false as const, message: "Say how much or how often." };
   }
 
+  if (reasoning.length < 20 || reasoning.length > 2000) {
+    return { ok: false as const, message: "Explain why this should help, in 20 to 2,000 characters." };
+  }
+
+  if (citations.length < 8 || citations.length > 4000) {
+    return { ok: false as const, message: "Cite at least one study or source (8 to 4,000 characters)." };
+  }
+
   if (days < 1 || days > 3650) {
     return { ok: false as const, message: "Choose a length between 1 day and 10 years." };
   }
@@ -133,7 +163,7 @@ function parseProposal(record: Record<string, unknown>) {
 
   return {
     ok: true as const,
-    value: { id, name, what, amount, days, target, source, condition },
+    value: { id, name, what, amount, days, target, source, condition, reasoning, citations },
   };
 }
 

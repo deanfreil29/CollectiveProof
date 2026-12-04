@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { skipStatusCopy, skipsLeft } from "@/lib/missions/marks";
 import { localToday } from "@/lib/missions/progress";
@@ -29,6 +29,7 @@ export function FinishMission({
   const router = useRouter();
   const checkingRef = useRef(false);
   const skippingRef = useRef(false);
+  const leaveFormRef = useRef<HTMLFormElement>(null);
   const [outcome, setOutcome] = useState<"ended_early" | null>(null);
   const [stars, setStars] = useState(0);
   const [review, setReview] = useState("");
@@ -39,21 +40,29 @@ export function FinishMission({
   const [otherStopped, setOtherStopped] = useState(false);
   const [pending, setPending] = useState(false);
   const [checking, setChecking] = useState(false);
-  const [marked, setMarked] = useState(false);
+  const [markedOverride, setMarkedOverride] = useState<boolean | null>(null);
   const [markedSkip, setMarkedSkip] = useState(false);
   const [pendingUsed, setPendingUsed] = useState(0);
   const [skipping, setSkipping] = useState(false);
   const [message, setMessage] = useState("");
   const [checkMessage, setCheckMessage] = useState("");
   const [skipError, setSkipError] = useState("");
-  const checked = checkedIn || marked;
+  const checked = markedOverride ?? checkedIn;
   const skippedNow = skippedToday || markedSkip;
   const used = Math.max(skipsUsed, pendingUsed);
   const left = skipsLeft(used);
   const skipNote = skipStatusCopy(used, skippedNow);
 
+  useEffect(() => {
+    if (!outcome) {
+      return;
+    }
+
+    leaveFormRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [outcome]);
+
   async function checkIn() {
-    if (checked || checkingRef.current) {
+    if (skippedNow || checkingRef.current) {
       return;
     }
 
@@ -67,15 +76,24 @@ export function FinishMission({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ enrollmentId, today: localToday() }),
       });
-      const body = (await response.json()) as { ok?: boolean; message?: string; checkedInToday?: number };
+      const body = (await response.json()) as {
+        ok?: boolean;
+        message?: string;
+        checkedInToday?: number;
+        done?: boolean;
+      };
 
       if (!response.ok || !body.ok) {
         setCheckMessage(body.message || "Something went wrong. Try again.");
         return;
       }
 
-      setMarked(true);
-      if (typeof body.checkedInToday === "number" && body.checkedInToday > 1) {
+      const nowDone = body.done !== false;
+      setMarkedOverride(nowDone);
+
+      if (!nowDone) {
+        setCheckMessage("Marked incomplete for today.");
+      } else if (typeof body.checkedInToday === "number" && body.checkedInToday > 1) {
         setCheckMessage(`You’re one of ${body.checkedInToday} who checked in today.`);
       } else if (typeof body.checkedInToday === "number" && body.checkedInToday === 1) {
         setCheckMessage("You’re the first to check in today.");
@@ -160,16 +178,18 @@ export function FinishMission({
       }
 
       if (body.held) {
-        router.push(`${window.location.pathname}?held=1`);
+        router.push("/missions?left=1&held=1");
+        router.refresh();
         return;
       }
 
       if (body.holdFailed) {
-        router.push(`${window.location.pathname}?held=0`);
+        router.push("/missions?left=1&held=0");
+        router.refresh();
         return;
       }
 
-      setOutcome(null);
+      router.push("/missions?left=1");
       router.refresh();
     } finally {
       setPending(false);
@@ -182,9 +202,21 @@ export function FinishMission({
         {reminder}
         {dailyActions ? (
           <>
-            <button type="button" className="btn-primary protocol-submit" onClick={() => void checkIn()} disabled={checking || checked || skippedNow}>
+            <button
+              type="button"
+              className="btn-primary protocol-submit"
+              onClick={() => void checkIn()}
+              disabled={checking || skippedNow}
+              aria-pressed={checked}
+            >
               <CheckIcon />
-              <span>{checked ? checkedInLabel : checking ? "Saving…" : checkInLabel}</span>
+              <span>
+                {checking
+                  ? "Saving…"
+                  : checked
+                    ? `Undo ${checkedInLabel}`
+                    : checkInLabel}
+              </span>
             </button>
             <button
               type="button"
@@ -200,71 +232,78 @@ export function FinishMission({
           <span>Leave Challenge</span>
         </button>
       </div>
-      {dailyActions && checkMessage ? <p className={checked ? "stat-note belonging-note" : "form-error"}>{checkMessage}</p> : null}
+      {dailyActions && checkMessage ? <p className={checked || checkMessage.startsWith("Marked") ? "stat-note belonging-note" : "form-error"}>{checkMessage}</p> : null}
       {dailyActions && skipNote ? <p className="stat-note">{skipNote}</p> : null}
       {dailyActions && skipError ? <p className="form-error">{skipError}</p> : null}
       {outcome ? (
-    <form className="card stack protocol-form" onSubmit={submit}>
-      <h2>What stopped you?</h2>
-      <label>
-        What stopped you?
-        <textarea className="field" value={stoppedReason} onChange={(event) => setStoppedReason(event.target.value)} required maxLength={500} />
-      </label>
-      <div>
-        <p className="stat-label">Stars</p>
-        <div className="pill-row" role="group" aria-label="Star rating">
-          {[1, 2, 3, 4, 5].map((value) => (
-            <button key={value} type="button" className="pill" aria-pressed={stars === value} onClick={() => setStars(value)}>
-              {value}
+        <form ref={leaveFormRef} className="card stack protocol-form" onSubmit={submit}>
+          <h2>Leave this challenge</h2>
+          <p className="stat-note">This ends your enrollment. You can join again later from Find Challenges.</p>
+          <label>
+            What stopped you?
+            <textarea
+              className="field"
+              value={stoppedReason}
+              onChange={(event) => setStoppedReason(event.target.value)}
+              required
+              maxLength={500}
+            />
+          </label>
+          <div>
+            <p className="stat-label">Stars</p>
+            <div className="pill-row" role="group" aria-label="Star rating">
+              {[1, 2, 3, 4, 5].map((value) => (
+                <button key={value} type="button" className="pill" aria-pressed={stars === value} onClick={() => setStars(value)}>
+                  {value}
+                </button>
+              ))}
+            </div>
+          </div>
+          <label>
+            Review, optional
+            <textarea className="field" value={review} onChange={(event) => setReview(event.target.value)} maxLength={2000} />
+          </label>
+          <fieldset className="stack">
+            <legend>Side effects</legend>
+            <button type="button" className="choice" aria-pressed={none} onClick={() => setNone(true)}>
+              None
             </button>
-          ))}
-        </div>
-      </div>
-      <label>
-        Review, optional
-        <textarea className="field" value={review} onChange={(event) => setReview(event.target.value)} maxLength={2000} />
-      </label>
-      <fieldset className="stack">
-        <legend>Side effects</legend>
-        <button type="button" className="choice" aria-pressed={none} onClick={() => setNone(true)}>
-          None
-        </button>
-        <label>
-          Other
-          <input
-            className="field"
-            value={other}
-            onChange={(event) => {
-              setOther(event.target.value);
-              setNone(event.target.value.trim().length === 0);
-            }}
-          />
-        </label>
-        {other.trim() ? (
-          <button type="button" className="choice" aria-pressed={otherStopped} onClick={() => setOtherStopped((value) => !value)}>
-            Did this make you stop?
+            <label>
+              Other
+              <input
+                className="field"
+                value={other}
+                onChange={(event) => {
+                  setOther(event.target.value);
+                  setNone(event.target.value.trim().length === 0);
+                }}
+              />
+            </label>
+            {other.trim() ? (
+              <button type="button" className="choice" aria-pressed={otherStopped} onClick={() => setOtherStopped((value) => !value)}>
+                Did this make you stop?
+              </button>
+            ) : null}
+          </fieldset>
+          <div>
+            <p className="stat-label">Did you start or change any blood pressure or cholesterol medication?</p>
+            <div className="pill-row" role="group" aria-label="Medication change">
+              <button type="button" className="pill" aria-pressed={medicationChanged === false} onClick={() => setMedicationChanged(false)}>
+                No
+              </button>
+              <button type="button" className="pill" aria-pressed={medicationChanged === true} onClick={() => setMedicationChanged(true)}>
+                Yes
+              </button>
+            </div>
+          </div>
+          {message ? <p className="form-error">{message}</p> : null}
+          <button className="btn-primary" type="submit" disabled={pending || stars < 1 || medicationChanged === null}>
+            {pending ? "Leaving…" : "Leave challenge"}
           </button>
-        ) : null}
-      </fieldset>
-      <div>
-        <p className="stat-label">Did you start or change any blood pressure or cholesterol medication?</p>
-        <div className="pill-row" role="group" aria-label="Medication change">
-          <button type="button" className="pill" aria-pressed={medicationChanged === false} onClick={() => setMedicationChanged(false)}>
-            No
+          <button type="button" className="btn-secondary" onClick={() => setOutcome(null)}>
+            Back
           </button>
-          <button type="button" className="pill" aria-pressed={medicationChanged === true} onClick={() => setMedicationChanged(true)}>
-            Yes
-          </button>
-        </div>
-      </div>
-      {message ? <p className="form-error">{message}</p> : null}
-      <button className="btn-primary" type="submit" disabled={pending || stars < 1 || medicationChanged === null}>
-        {pending ? "Saving…" : "Post rating"}
-      </button>
-      <button type="button" className="btn-secondary" onClick={() => setOutcome(null)}>
-        Back
-      </button>
-    </form>
+        </form>
       ) : null}
     </div>
   );

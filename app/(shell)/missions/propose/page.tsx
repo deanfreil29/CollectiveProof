@@ -8,7 +8,7 @@ import { getSessionState } from "@/lib/auth/session";
 import { loadProposals } from "@/lib/experiments/load";
 import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 
-export const metadata: Metadata = { title: "Propose an experiment" };
+export const metadata: Metadata = { title: "Propose a challenge" };
 
 export default async function ProposePage({
   searchParams,
@@ -32,7 +32,12 @@ export default async function ProposePage({
   }
 
   const params = await searchParams;
-  const condition = params.condition === "cholesterol" ? "cholesterol" : "blood_pressure";
+  const condition =
+    params.condition === "cholesterol"
+      ? "cholesterol"
+      : params.condition === "both"
+        ? "both"
+        : "blood_pressure";
   const loaded = await loadProposals();
   const existing = loaded.proposals.find((proposal) => proposal.id === params.id);
   const editable = !existing || existing.status === "draft" || existing.status === "unlisted";
@@ -42,7 +47,7 @@ export default async function ProposePage({
       <Link className="back-link" href="/missions">
         ← Challenges
       </Link>
-      <h1 className="page-title">Propose an experiment</h1>
+      <h1 className="page-title">Propose a challenge</h1>
       {loaded.needsSql ? <p className="card">{MEMBER_UNAVAILABLE}</p> : null}
       <ProposeForm
         id={existing?.id}
@@ -53,6 +58,8 @@ export default async function ProposePage({
         target={existing?.target ?? (condition === "cholesterol" ? "ldl" : "blood_pressure")}
         source={existing?.source ?? "personal"}
         condition={existing?.condition ?? condition}
+        reasoning={existing?.reasoning ?? ""}
+        citations={existing?.citations ?? ""}
         editable={editable}
       />
       <MedicalDisclaimer />

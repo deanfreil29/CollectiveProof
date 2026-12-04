@@ -1,7 +1,10 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useRef, useState, type ReactNode } from "react";
 
 import { MAX_SKIPS } from "@/lib/missions/marks";
-import { challengeDays } from "@/lib/missions/progress";
+import { challengeDays, localToday } from "@/lib/missions/progress";
 
 export function DayGrid({
   startedAt,
@@ -13,6 +16,8 @@ export function DayGrid({
   startFormId,
   plan,
   actions,
+  enrollmentId,
+  active = false,
 }: {
   startedAt?: string;
   duration: number;
@@ -23,14 +28,73 @@ export function DayGrid({
   startFormId?: string;
   plan?: ReactNode;
   actions?: ReactNode;
+  enrollmentId?: string;
+  active?: boolean;
 }) {
+  const router = useRouter();
+  const pendingRef = useRef(false);
+  const [pendingKey, setPendingKey] = useState<string | null>(null);
+  const [localDone, setLocalDone] = useState<string[]>([]);
+  const [localUndone, setLocalUndone] = useState<string[]>([]);
+  const [toggleError, setToggleError] = useState("");
+  const effectiveLogs = Array.from(
+    new Set([...logDates, ...alsoDone, ...localDone].filter((date) => !localUndone.includes(date))),
+  );
   const days = startedAt
-    ? challengeDays(startedAt, duration, logDates, new Date(), alsoDone, skipDates).map((day) => ({ ...day, start: false }))
+    ? challengeDays(startedAt, duration, effectiveLogs, new Date(), [], skipDates).map((day) => ({
+        ...day,
+        start: false,
+      }))
     : previewDays(duration, Boolean(startFormId));
   const done = days.filter((day) => day.logged).length;
   const current = days.find((day) => day.today)?.day ?? days.filter((day) => !day.future && !day.start).length;
   const percent = Math.round((Math.min(current, duration) / duration) * 100);
   const streak = startedAt ? streakCount(days) : 0;
+  const todayKey = localToday();
+
+  async function toggleDay(dayKey: string) {
+    if (!enrollmentId || !active || pendingRef.current) {
+      return;
+    }
+
+    if (dayKey !== todayKey) {
+      setToggleError("Only today’s mark can be changed.");
+      return;
+    }
+
+    pendingRef.current = true;
+    setPendingKey(dayKey);
+    setToggleError("");
+
+    try {
+      const response = await fetch("/api/missions/done", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enrollmentId, today: dayKey }),
+      });
+      const body = (await response.json()) as { ok?: boolean; message?: string; done?: boolean };
+
+      if (!response.ok || !body.ok) {
+        setToggleError(body.message || "Something went wrong. Try again.");
+        return;
+      }
+
+      const nowDone = body.done !== false;
+
+      if (nowDone) {
+        setLocalDone((currentDone) => Array.from(new Set([...currentDone, dayKey])));
+        setLocalUndone((currentUndone) => currentUndone.filter((date) => date !== dayKey));
+      } else {
+        setLocalUndone((currentUndone) => Array.from(new Set([...currentUndone, dayKey])));
+        setLocalDone((currentDone) => currentDone.filter((date) => date !== dayKey));
+      }
+
+      router.refresh();
+    } finally {
+      pendingRef.current = false;
+      setPendingKey(null);
+    }
+  }
 
   return (
     <section className="protocol-card day-board" aria-label="Days done">
@@ -63,6 +127,7 @@ export function DayGrid({
       <ol className="day-grid">
         {days.map((day) => {
           const missed = !day.logged && !day.skipped && !day.future && !day.today && !day.start;
+          const canToggle = Boolean(active && enrollmentId && day.today && !day.skipped && !day.start);
 
           return (
             <li key={day.key} className={["day-slot", day.start ? "is-start" : ""].filter(Boolean).join(" ")}>
@@ -75,6 +140,7 @@ export function DayGrid({
                   day.start ? "start" : "",
                   day.skipped ? "skipped" : "",
                   missed ? "missed" : "",
+                  day.logged && day.today ? "on today" : "",
                 ]
                   .filter(Boolean)
                   .join(" ")}
@@ -85,7 +151,34 @@ export function DayGrid({
                     <span className="day-start-label">Start Challenge</span>
                   </button>
                 ) : null}
-                {day.start && startFormId ? null : (
+                {day.start && startFormId ? null : canToggle ? (
+                  <button
+                    type="button"
+                    className="day-toggle"
+                    onClick={() => void toggleDay(day.key)}
+                    disabled={pendingKey !== null}
+                    aria-pressed={day.logged}
+                    aria-label={
+                      day.logged
+                        ? `Day ${day.day}, done. Tap to unmark.`
+                        : `Day ${day.day}, today. Tap to mark done.`
+                    }
+                  >
+                    <span aria-hidden="true" className="day-pill-face">
+                      {day.skipped ? (
+                        <span>Skipped</span>
+                      ) : (
+                        <>
+                          <span className="day-pill-mark">
+                            {day.logged ? <CheckMark /> : null}
+                            {String(day.day).padStart(2, "0")}
+                          </span>
+                          <small>{pendingKey === day.key ? "Saving" : day.logged ? "Undo" : "Today"}</small>
+                        </>
+                      )}
+                    </span>
+                  </button>
+                ) : (
                   <>
                     <span className="sr-only">
                       Day {day.day}
@@ -113,6 +206,7 @@ export function DayGrid({
           );
         })}
       </ol>
+      {toggleError ? <p className="form-error">{toggleError}</p> : null}
       {plan}
       {actions ? <div className="day-board-actions">{actions}</div> : null}
     </section>

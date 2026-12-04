@@ -211,6 +211,8 @@ export default async function MissionPage({
                   logDates={enrollment.logDates}
                   skipDates={enrollment.skipDates}
                   title={`${mission.days}-Day Challenge`}
+                  enrollmentId={enrollment.id}
+                  active={active}
                   plan={
                     <PrivatePlan
                       key={`${enrollment.id}:${enrollment.privatePlan ?? ""}`}
@@ -221,6 +223,7 @@ export default async function MissionPage({
                   actions={
                     active ? (
                       <FinishMission
+                        key={`${enrollment.id}:${checkedToday(enrollment.logDates)}:${checkedToday(enrollment.skipDates)}`}
                         enrollmentId={enrollment.id}
                         checkedIn={checkedToday(enrollment.logDates)}
                         skippedToday={checkedToday(enrollment.skipDates)}

@@ -179,27 +179,38 @@ function SeasonCard({
     <article className={`season-card season-card-${quarter.toLowerCase()}`}>
       <img className="season-card-photo" src={photo} alt="" aria-hidden="true" />
       <div className="season-card-shade" aria-hidden="true" />
-      <div className="season-card-body stack">
-        <p className="home-kicker">{current ? "Current season" : "Season"}</p>
-        <h2>{season.name}</h2>
-        <p>
-          <strong>{PHASE_LABEL[phase]}.</strong> {countdownCopy(season, today)}
-        </p>
-        <p>
-          {formatSeasonDate(season.startsOn)} to {formatSeasonDate(season.endsOn)}
-        </p>
-        {phase === "upcoming" ? <p>Registration opens {formatSeasonDate(season.registrationOpens)}.</p> : null}
-        {cholesterol ? (
-          <>
-            <p className="season-flair">{seasonFlair(season.name, cholesterol.bibNumber)}</p>
-            {cholesterol.rankable ? null : (
-              <>
-                {rankNote ? <p>{rankNote}</p> : null}
-                <DraftNote label={reviewLabel} />
-              </>
-            )}
-          </>
-        ) : null}
+      <div className="season-card-body">
+        <div className="season-card-copy stack">
+          <p className="home-kicker">{current ? "Current season" : "Season"}</p>
+          <h2>{season.name}</h2>
+          <p>
+            <strong>{PHASE_LABEL[phase]}.</strong> {countdownCopy(season, today)}
+          </p>
+          <p>
+            {formatSeasonDate(season.startsOn)} to {formatSeasonDate(season.endsOn)}
+          </p>
+          {phase === "upcoming" ? <p>Registration opens {formatSeasonDate(season.registrationOpens)}.</p> : null}
+          {cholesterol ? (
+            <>
+              <p className="season-flair">{seasonFlair(season.name, cholesterol.bibNumber)}</p>
+              {cholesterol.rankable ? null : (
+                <>
+                  {rankNote ? <p>{rankNote}</p> : null}
+                  <DraftNote label={reviewLabel} />
+                </>
+              )}
+            </>
+          ) : null}
+          {!cholesterol && phase === "registration" && !openWindow ? (
+            <p>
+              {fullWindow
+                ? `The baseline window has not started. It runs from ${formatSeasonDate(fullWindow.start)} through ${formatSeasonDate(fullWindow.end)}.`
+                : "The baseline window is not configured yet."}
+            </p>
+          ) : null}
+          {!cholesterol && phase === "registration" && !fullWindow ? <DraftNote label={reviewLabel} /> : null}
+          {!cholesterol && phase !== "registration" && phase !== "upcoming" ? <p>{closedText}</p> : null}
+        </div>
         {phase === "registration" ? (
           <Link className="btn-primary btn-block" href={`/seasons/${season.slug}/register`}>
             Sign-Up Now
@@ -209,15 +220,6 @@ function SeasonCard({
             Sign-Up Now
           </button>
         )}
-        {!cholesterol && phase === "registration" && !openWindow ? (
-          <p>
-            {fullWindow
-              ? `The baseline window has not started. It runs from ${formatSeasonDate(fullWindow.start)} through ${formatSeasonDate(fullWindow.end)}.`
-              : "The baseline window is not configured yet."}
-          </p>
-        ) : null}
-        {!cholesterol && phase === "registration" && !fullWindow ? <DraftNote label={reviewLabel} /> : null}
-        {!cholesterol && phase !== "registration" && phase !== "upcoming" ? <p>{closedText}</p> : null}
       </div>
     </article>
   );
