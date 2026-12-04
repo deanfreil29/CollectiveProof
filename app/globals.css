@@ -955,7 +955,8 @@ button:disabled {
 .condition-tab {
   position: relative;
   display: inline-flex;
-  min-height: 0;
+  /* Match Find Challenges catalog-chip: compact type, 44px tap height. */
+  min-height: 44px;
   align-items: center;
   gap: 0.28rem;
   border: 0;
@@ -2375,11 +2376,12 @@ button:disabled {
 .review-filter-button {
   display: inline-flex;
   height: auto;
-  min-height: 0;
+  /* Match Find Challenges filter pill height (catalog-chip / button min 44px). */
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: 0.28rem;
-  border: 1px solid #efeae6;
+  border: 0;
   border-radius: 999px;
   background: white;
   padding: 0.28rem 0.65rem;
@@ -2486,18 +2488,22 @@ button:disabled {
 }
 
 .chip {
-  min-height: 0;
+  /* Match Find Challenges catalog-chip box: 44px tall, no border, compact type. */
+  min-height: 44px;
+  border: 0;
   border-radius: 999px;
   background: #e8edf2;
   padding: 0.28rem 0.65rem;
   color: var(--color-ink);
   font-size: 0.82rem;
   line-height: 1.2;
+  box-shadow: 0 4px 10px rgba(70, 60, 50, 0.07);
 }
 
 .chip[aria-pressed="true"] {
   background: var(--color-teal);
   color: white;
+  box-shadow: 0 5px 12px rgba(95, 107, 88, 0.28);
 }
 
 .table-scroll {
