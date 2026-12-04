@@ -2,11 +2,9 @@ import type { Metadata } from "next";
 
 import { AccountGate } from "@/components/account-gate";
 import { ProofLeaderboard } from "@/components/proof-leaderboard";
-import { ProofWins } from "@/components/proof-wins";
 import { ReviewBoard } from "@/components/review-board";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
-import { loadRecentProofWins } from "@/lib/engagement/load";
 import { loadProofLeaders, loadReviewCatalog } from "@/lib/reviews/load";
 import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 
@@ -26,14 +24,13 @@ export default async function ReviewsPage() {
   }
 
   const focus = session.status === "ready" ? session.profile.focus : null;
-  const [catalog, leaders, wins] = await Promise.all([
+  const [catalog, leaders] = await Promise.all([
     loadReviewCatalog(),
     loadProofLeaders().catch(() => ({
       needsSql: false as const,
       failed: true as const,
       rows: [],
     })),
-    loadRecentProofWins(),
   ]);
 
   if (catalog.needsSql) {
@@ -48,7 +45,6 @@ export default async function ReviewsPage() {
     <div className="stack">
       <div className="proof-layout">
         <div className="stack">
-          <ProofWins wins={wins.wins} needsSql={wins.needsSql} failed={wins.failed} />
           <ProofLeaderboard rows={leaders.rows} needsSql={leaders.needsSql} failed={leaders.failed} />
         </div>
         <ReviewBoard focus={focus} items={catalog.items} />
