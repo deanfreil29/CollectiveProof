@@ -147,16 +147,8 @@ export function MissionsDashboard({
   if (current === "mine") {
     return (
       <div className="home-screen">
-        <div className="home-glow" aria-hidden="true">
-          <span className="home-glow-blob home-glow-a" />
-          <span className="home-glow-blob home-glow-b" />
-          <span className="home-glow-blob home-glow-c" />
-          <span className="home-glow-blob home-glow-d" />
-        </div>
-        <div className="home-screen-content">
-          <ConditionToggle condition={condition} onChange={setCondition} />
-          {board}
-        </div>
+        <ConditionToggle condition={condition} onChange={setCondition} />
+        {board}
       </div>
     );
   }

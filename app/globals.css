@@ -934,103 +934,9 @@ button:disabled {
 }
 
 .home-screen {
-  position: relative;
-  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  overflow: hidden;
-  border-radius: 24px;
-  background:
-    linear-gradient(180deg, rgba(255, 252, 248, 0.55), rgba(246, 244, 236, 0.35)),
-    #f4f2ea;
-  padding: 0.15rem 0.1rem 0.35rem;
-}
-
-.home-screen-content {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.home-glow {
-  position: absolute;
-  inset: -18% -12% -10%;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.home-glow-blob {
-  position: absolute;
-  display: block;
-  border-radius: 50%;
-  filter: blur(64px);
-  opacity: 0.9;
-  will-change: transform;
-  animation: home-glow-drift 22s ease-in-out infinite;
-}
-
-.home-glow-a {
-  top: -10%;
-  left: -8%;
-  width: 64%;
-  height: 46%;
-  background: radial-gradient(circle at 35% 40%, #fbf8ef 0%, #ece6d4 55%, transparent 78%);
-  animation-duration: 26s;
-}
-
-.home-glow-b {
-  top: 4%;
-  right: -14%;
-  width: 58%;
-  height: 52%;
-  background: radial-gradient(circle at 55% 45%, #dce6cf 0%, #b7c8a4 52%, transparent 76%);
-  opacity: 0.78;
-  animation-duration: 30s;
-  animation-direction: reverse;
-}
-
-.home-glow-c {
-  bottom: 2%;
-  left: 4%;
-  width: 70%;
-  height: 50%;
-  background: radial-gradient(circle at 40% 50%, #d0dcc2 0%, #a9bb96 50%, transparent 74%);
-  opacity: 0.62;
-  animation-duration: 34s;
-}
-
-.home-glow-d {
-  bottom: -10%;
-  right: 2%;
-  width: 52%;
-  height: 42%;
-  background: radial-gradient(circle at 50% 45%, #f3ecdf 0%, #d8d0bf 58%, transparent 78%);
-  opacity: 0.7;
-  animation-duration: 28s;
-  animation-direction: reverse;
-}
-
-@keyframes home-glow-drift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  33% {
-    transform: translate3d(3.5%, -2.5%, 0) scale(1.06);
-  }
-  66% {
-    transform: translate3d(-2.8%, 3%, 0) scale(0.96);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-glow-blob {
-    animation: none;
-  }
 }
 
 .condition-tabs {
@@ -1713,8 +1619,7 @@ button:disabled {
 
 .week-strip-photo .streak-head strong,
 .week-strip-photo .streak-head span,
-.find-quiet-photo strong,
-.find-quiet-photo p {
+.find-quiet-photo strong {
   color: #fffcfb;
 }
 
@@ -1878,6 +1783,12 @@ button:disabled {
   margin: 0;
   color: var(--color-muted-strong);
   font-weight: 600;
+}
+
+.find-quiet-photo p {
+  color: #ffffff;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(18, 22, 18, 0.45);
 }
 
 .find-quiet {
