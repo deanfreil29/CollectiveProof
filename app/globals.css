@@ -1144,6 +1144,16 @@ button:disabled {
   font-weight: 800;
 }
 
+.spark-delta {
+  margin: 0.15rem 0 0;
+  color: var(--color-ink);
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-align: center;
+  line-height: 1.25;
+}
+
 .spark-caption {
   color: var(--color-muted-strong);
   font-size: 0.82rem;
