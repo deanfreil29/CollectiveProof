@@ -83,31 +83,29 @@ export async function GuestChallenge({ slug }: { slug: string }) {
       {mission.type === "community" && mission.status === "unlisted" ? (
         <p>Unlisted until 10 members join.</p>
       ) : null}
-      <div className="challenge-columns">
-        <div className="challenge-main">
-          {brief ? (
-            <ChallengeBriefView brief={brief} guide={meals} />
-          ) : daily ? (
-            <DailyInstructionsView daily={daily} guide={meals} />
-          ) : (
-            <p>{pending}</p>
-          )}
-          {mission.amount ? <p>How much: {mission.amount}</p> : null}
-          {mission.ideaSource ? <p>Idea from {sourceLabel(mission.ideaSource)}.</p> : null}
-          {warning ? (
-            <section className="card stack">
-              <h2>Check with your doctor first if</h2>
-              <p>{warning}</p>
-            </section>
-          ) : null}
-          <DayGrid duration={mission.days} title={`${mission.days}-Day Challenge`} />
-          <AccountGate
-            heading="h2"
-            title="Log in to start"
-            detail="Starting a challenge, check-in, reading logs, and skips need an account."
-            next={`/missions/${mission.slug}`}
-          />
-        </div>
+      <div className="challenge-stack">
+        {brief ? (
+          <ChallengeBriefView brief={brief} guide={meals} />
+        ) : daily ? (
+          <DailyInstructionsView daily={daily} guide={meals} />
+        ) : (
+          <p>{pending}</p>
+        )}
+        {mission.amount ? <p>How much: {mission.amount}</p> : null}
+        {mission.ideaSource ? <p>Idea from {sourceLabel(mission.ideaSource)}.</p> : null}
+        {warning ? (
+          <section className="card stack">
+            <h2>Check with your doctor first if</h2>
+            <p>{warning}</p>
+          </section>
+        ) : null}
+        <DayGrid duration={mission.days} title={`${mission.days}-Day Challenge`} />
+        <AccountGate
+          heading="h2"
+          title="Log in to start"
+          detail="Starting a challenge, check-in, reading logs, and skips need an account."
+          next={`/missions/${mission.slug}`}
+        />
       </div>
       <MedicalDisclaimer />
     </div>

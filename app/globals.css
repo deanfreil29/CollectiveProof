@@ -3115,17 +3115,11 @@ button:disabled {
   gap: 1.15rem;
 }
 
-.challenge-columns {
-  display: grid;
-  align-items: start;
-  grid-template-columns: minmax(0, 1fr);
-  width: 100%;
-  min-width: 0;
-  gap: 1.15rem;
-}
-
+.challenge-columns,
+.challenge-stack,
 .challenge-main {
   display: flex;
+  width: 100%;
   min-width: 0;
   flex-direction: column;
   gap: 1.15rem;
@@ -3179,7 +3173,8 @@ button:disabled {
 
 .daily-instructions {
   display: flex;
-  max-width: 40rem;
+  width: 100%;
+  max-width: none;
   flex-direction: column;
   gap: 0.7rem;
   color: var(--color-ink);
@@ -3238,7 +3233,8 @@ button:disabled {
   --folder-deep: #5c6756;
   --folder-wash: #f4f6f1;
   --folder-line: #7d8a74;
-  max-width: 40rem;
+  width: 100%;
+  max-width: none;
   gap: 0;
 }
 
@@ -4961,10 +4957,6 @@ textarea.field {
     grid-template-columns: 14rem minmax(0, 1fr);
     align-items: start;
   }
-
-  .challenge-columns {
-    grid-template-columns: minmax(0, 1.35fr) minmax(18rem, 0.82fr);
-  }
 }
 
 .forum-card {
@@ -5175,13 +5167,6 @@ textarea.field {
   border-radius: 999px;
   background: #f3efe8;
   padding: 0.55rem 0.95rem;
-}
-
-@media (min-width: 64rem) {
-  .forum-card {
-    position: sticky;
-    top: 1rem;
-  }
 }
 
 .challenge-catalog,
