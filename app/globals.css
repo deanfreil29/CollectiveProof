@@ -3243,26 +3243,28 @@ button:disabled {
 }
 
 .challenge-folder .folder-tabs {
-  /* Sit flush on the folder body top edge (classic tabs, no hover float). */
-  margin: 0 0.55rem -3px;
+  /* Bottoms touch the outer top edge of the body border — no float, no overlap. */
+  margin: 0 0.55rem 0;
 }
 
 .challenge-folder .folder-tab {
   transform: none;
   border-bottom: 0;
+  box-shadow: none;
 }
 
 .challenge-folder .folder-tab:hover {
   border-bottom: 0;
+  box-shadow: none;
 }
 
 .challenge-folder .folder-tab[aria-selected="true"] {
-  /* Only the active tab overlaps/merges into the panel. */
+  /* Same baseline as inactive tabs: sit on the border, do not enter the content. */
   z-index: 3;
-  transform: translateY(3px);
+  transform: none;
   border-bottom: 0;
-  padding-bottom: 0.9rem;
-  box-shadow: 0 -10px 22px rgba(92, 103, 86, 0.14);
+  padding-bottom: 0.62rem;
+  box-shadow: none;
 }
 
 .challenge-folder-body {
@@ -3297,6 +3299,7 @@ button:disabled {
   position: relative;
   z-index: 1;
   box-shadow: 0 18px 44px rgba(92, 103, 86, 0.1);
+  /* Keep the top border fully drawn under the tab row (tabs only touch its outer edge). */
 }
 
 .instruction-bundle {
