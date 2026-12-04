@@ -26,25 +26,31 @@ export function MyMissions({
   return (
     <div className="my-missions stack">
       <div className="home-bottom">
-        <section className="week-strip" aria-label="This week">
-          <p className="home-kicker">Your streak</p>
-          <div className="streak-head">
-            <strong>This week</strong>
-            <span>
-              {loggedCount} of 7 days
-            </span>
-          </div>
-          <div className="week-days">
-            {week.map((day) => (
-              <span key={day.key} className="week-day">
-                {day.label}
-                <span className={day.logged ? "week-mark on" : "week-mark"}>{day.logged ? "✓" : ""}</span>
+        <section className="week-strip week-strip-photo" aria-label="This week">
+          <img className="home-tile-photo" src="/dashboard/streak-photo.jpg" alt="" aria-hidden="true" />
+          <div className="home-tile-shade" aria-hidden="true" />
+          <div className="home-tile-body">
+            <p className="home-kicker">Your Streak</p>
+            <div className="streak-head">
+              <strong>This week</strong>
+              <span>
+                {loggedCount} of 7 days
               </span>
-            ))}
+            </div>
+            <div className="week-days">
+              {week.map((day) => (
+                <span key={day.key} className="week-day">
+                  {day.label}
+                  <span className={day.logged ? "week-mark on" : "week-mark"}>{day.logged ? "✓" : ""}</span>
+                </span>
+              ))}
+            </div>
           </div>
         </section>
-        <Link className="find-quiet" href="/missions?view=find">
-          <span>
+        <Link className="find-quiet find-quiet-photo" href="/missions?view=find">
+          <img className="home-tile-photo" src="/dashboard/next-challenge-photo.jpg" alt="" aria-hidden="true" />
+          <div className="home-tile-shade" aria-hidden="true" />
+          <span className="home-tile-body find-quiet-copy">
             <strong>Find your next challenge</strong>
             <p>Build a healthier routine with a new science-backed challenge.</p>
           </span>
