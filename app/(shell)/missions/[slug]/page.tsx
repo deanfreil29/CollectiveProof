@@ -175,59 +175,63 @@ export default async function MissionPage({
         ) : (
           <p>{pending}</p>
         )}
-        <ChallengeForum
-          missionId={mission.id}
-          posts={discussion.posts}
-          needsSql={discussion.needsSql}
-          failed={discussion.failed}
-        />
-        {enrollment ? (
-          <DayGrid
-            startedAt={enrollment.startedAt}
-            duration={mission.days}
-            logDates={enrollment.logDates}
-            skipDates={enrollment.skipDates}
-            title={`${mission.days}-Day Challenge`}
-            plan={
-              <PrivatePlan
-                key={`${enrollment.id}:${enrollment.privatePlan ?? ""}`}
-                enrollmentId={enrollment.id}
-                initial={enrollment.privatePlan}
+        <div className="challenge-columns">
+          <div className="challenge-main">
+            {enrollment ? (
+              <DayGrid
+                startedAt={enrollment.startedAt}
+                duration={mission.days}
+                logDates={enrollment.logDates}
+                skipDates={enrollment.skipDates}
+                title={`${mission.days}-Day Challenge`}
+                plan={
+                  <PrivatePlan
+                    key={`${enrollment.id}:${enrollment.privatePlan ?? ""}`}
+                    enrollmentId={enrollment.id}
+                    initial={enrollment.privatePlan}
+                  />
+                }
+                actions={
+                  active ? (
+                    <FinishMission
+                      enrollmentId={enrollment.id}
+                      checkedIn={checkedToday(enrollment.logDates)}
+                      skippedToday={checkedToday(enrollment.skipDates)}
+                      skipsUsed={enrollment.skipDates.length}
+                      checkInLabel={dailyAction.label}
+                      checkedInLabel={dailyAction.doneLabel}
+                      reminder={<ReminderForm initial={loaded.reminder} />}
+                    />
+                  ) : null
+                }
               />
-            }
-            actions={
-              active ? (
-                <FinishMission
-                  enrollmentId={enrollment.id}
-                  checkedIn={checkedToday(enrollment.logDates)}
-                  skippedToday={checkedToday(enrollment.skipDates)}
-                  skipsUsed={enrollment.skipDates.length}
-                  checkInLabel={dailyAction.label}
-                  checkedInLabel={dailyAction.doneLabel}
-                  reminder={<ReminderForm initial={loaded.reminder} />}
-                />
-              ) : null
-            }
+            ) : (
+              <DayGrid
+                duration={mission.days}
+                title={`${mission.days}-Day Challenge`}
+                startFormId={canStart ? `start-${mission.id}` : undefined}
+                actions={showStart ? <StartMission missionId={mission.id} heroFormId={`start-${mission.id}`} /> : null}
+              />
+            )}
+            {active && enrollment ? (
+              <CheckInForm enrollmentId={enrollment.id} startedAt={enrollment.startedAt} weeks={enrollment.checkInWeeks} />
+            ) : null}
+            {guide}
+            {enrollment && !active ? (
+              <p className="card">
+                {enrollment.status === "completed" ? "You completed this challenge." : "You ended this challenge early."}{" "}
+                {enrollment.resultTag === "combo" ? "Result: Combo." : "Result: Clean."}
+              </p>
+            ) : null}
+            {showFlag ? <FlagButton targetType="mission" targetId={mission.id} flagged={mission.flaggedByMe} /> : null}
+          </div>
+          <ChallengeForum
+            missionId={mission.id}
+            posts={discussion.posts}
+            needsSql={discussion.needsSql}
+            failed={discussion.failed}
           />
-        ) : (
-          <DayGrid
-            duration={mission.days}
-            title={`${mission.days}-Day Challenge`}
-            startFormId={canStart ? `start-${mission.id}` : undefined}
-            actions={showStart ? <StartMission missionId={mission.id} hero formId={`start-${mission.id}`} /> : null}
-          />
-        )}
-        {active && enrollment ? (
-          <CheckInForm enrollmentId={enrollment.id} startedAt={enrollment.startedAt} weeks={enrollment.checkInWeeks} />
-        ) : null}
-        {guide}
-        {enrollment && !active ? (
-          <p className="card">
-            {enrollment.status === "completed" ? "You completed this challenge." : "You ended this challenge early."}{" "}
-            {enrollment.resultTag === "combo" ? "Result: Combo." : "Result: Clean."}
-          </p>
-        ) : null}
-        {showFlag ? <FlagButton targetType="mission" targetId={mission.id} flagged={mission.flaggedByMe} /> : null}
+        </div>
       </div>
       <MedicalDisclaimer />
     </div>

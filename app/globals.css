@@ -3115,11 +3115,25 @@ button:disabled {
   gap: 1.15rem;
 }
 
-.challenge-columns,
-.challenge-stack,
-.challenge-main {
+.challenge-stack {
   display: flex;
   width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.challenge-columns {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+  gap: 1.15rem;
+}
+
+.challenge-main {
+  display: flex;
   min-width: 0;
   flex-direction: column;
   gap: 1.15rem;
@@ -4956,6 +4970,15 @@ textarea.field {
   .admin-shell {
     grid-template-columns: 14rem minmax(0, 1fr);
     align-items: start;
+  }
+
+  .challenge-columns {
+    grid-template-columns: minmax(0, 1.35fr) minmax(18rem, 0.82fr);
+  }
+
+  .challenge-columns .forum-card {
+    position: sticky;
+    top: 1rem;
   }
 }
 
