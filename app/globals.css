@@ -3225,8 +3225,7 @@ button:disabled {
 }
 
 .instruction-panel h2,
-.instruction-panel h3,
-.instruction-fold > summary {
+.instruction-panel h3 {
   margin: 0;
   color: var(--color-ink);
   font-size: 1.2rem;
@@ -3234,37 +3233,50 @@ button:disabled {
   line-height: 1.3;
 }
 
-.instruction-fold > summary {
+.instruction-bundle {
+  gap: 0.9rem;
+}
+
+.instruction-main,
+.instruction-extras,
+.instruction-tabpanel {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  list-style: none;
-  cursor: pointer;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.instruction-extras {
+  gap: 0.7rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.instruction-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: #f3efe8;
+}
+
+.instruction-tab {
   min-height: 44px;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-muted-strong);
+  font: inherit;
+  font-size: 0.98rem;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-.instruction-fold > summary::-webkit-details-marker {
-  display: none;
-}
-
-.instruction-fold > summary::after {
-  content: "";
-  flex: none;
-  width: 0.55rem;
-  height: 0.55rem;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(45deg);
-  transition: transform 0.15s ease;
-}
-
-.instruction-fold[open] > summary::after {
-  transform: rotate(-135deg);
-}
-
-.instruction-fold[open] > summary {
-  margin-bottom: 0.15rem;
+.instruction-tab[aria-selected="true"] {
+  background: white;
+  color: var(--color-ink);
+  box-shadow: 0 1px 2px rgba(60, 50, 40, 0.08);
 }
 
 .instruction-panel p,
