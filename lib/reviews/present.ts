@@ -79,7 +79,7 @@ export function outcomeNote(item: Pick<ReviewListItem, "kind" | "target" | "scor
 
 function scienceOutcomeGauge(outcome: ScienceOutcome): GaugeView {
   return {
-    label: "Science Δ",
+    label: "Science outcome",
     value: outcome.ready && outcome.label ? outcome.label : "Not reported yet",
     place: null,
     worseZone: false,
@@ -122,7 +122,7 @@ function outcomeGauge(item: Pick<ReviewListItem, "target" | "score">): GaugeView
     const improvement = item.score.lowerIsBetter ? -clean.medianPercent : clean.medianPercent;
 
     return {
-      label: "Community Δ",
+      label: "Community outcome",
       value: outcomeShort(item.target, clean),
       place: outcomePlace(improvement),
       worseZone: true,
@@ -132,7 +132,7 @@ function outcomeGauge(item: Pick<ReviewListItem, "target" | "score">): GaugeView
   }
 
   return {
-    label: "Community Δ",
+    label: "Community outcome",
     value: "Not enough data yet",
     place: null,
     worseZone: true,

@@ -1,6 +1,6 @@
 import { challengeBrief, type ChallengeBrief } from "./briefs.ts";
 
-export const SCIENCE_BACKED_LABEL = "Science Δ";
+export const SCIENCE_BACKED_LABEL = "Science outcome";
 
 type MemberChangeScore = {
   clean: {

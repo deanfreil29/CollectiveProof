@@ -27,7 +27,7 @@ const expected: Record<string, string> = {
   "build-a-dash-plate": "−5.5/−3.0 mmHg",
 };
 
-assert.equal(SCIENCE_BACKED_LABEL, "Science Δ");
+assert.equal(SCIENCE_BACKED_LABEL, "Science outcome");
 assert.equal(scienceBackedChange("not-a-challenge"), null);
 assert.equal(hasMemberReportedChange(undefined), false);
 assert.equal(hasMemberReportedChange({ clean: { ready: false, count: 0 } }), false);
