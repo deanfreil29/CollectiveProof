@@ -5295,6 +5295,19 @@ textarea.field {
   font-weight: 700;
 }
 
+.catalog-toolbar .catalog-chip {
+  gap: 0.28rem;
+  padding: 0.28rem 0.65rem;
+  font-size: 0.82rem;
+  line-height: 1.2;
+  box-shadow: 0 4px 10px rgba(70, 60, 50, 0.07);
+}
+
+.catalog-toolbar .catalog-chip svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
 .catalog-chip svg {
   flex: none;
 }
@@ -5305,8 +5318,16 @@ textarea.field {
   color: white;
 }
 
+.catalog-toolbar .catalog-chip[aria-pressed="true"] {
+  box-shadow: 0 5px 12px rgba(95, 107, 88, 0.28);
+}
+
 .catalog-chip.is-coming-soon {
   min-height: 36px;
+}
+
+.catalog-toolbar .catalog-chip.is-coming-soon {
+  min-height: 0;
 }
 
 .catalog-section {
