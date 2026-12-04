@@ -210,7 +210,7 @@ export default async function MissionPage({
                 duration={mission.days}
                 title={`${mission.days}-Day Challenge`}
                 startFormId={canStart ? `start-${mission.id}` : undefined}
-                actions={showStart ? <StartMission missionId={mission.id} heroFormId={`start-${mission.id}`} /> : null}
+                actions={showStart ? <StartMission missionId={mission.id} formId={`start-${mission.id}`} /> : null}
               />
             )}
             {active && enrollment ? (
