@@ -3243,7 +3243,26 @@ button:disabled {
 }
 
 .challenge-folder .folder-tabs {
-  margin-inline: 0.55rem;
+  /* Sit flush on the folder body top edge (classic tabs, no hover float). */
+  margin: 0 0.55rem -3px;
+}
+
+.challenge-folder .folder-tab {
+  transform: none;
+  border-bottom: 0;
+}
+
+.challenge-folder .folder-tab:hover {
+  border-bottom: 0;
+}
+
+.challenge-folder .folder-tab[aria-selected="true"] {
+  /* Only the active tab overlaps/merges into the panel. */
+  z-index: 3;
+  transform: translateY(3px);
+  border-bottom: 0;
+  padding-bottom: 0.9rem;
+  box-shadow: 0 -10px 22px rgba(92, 103, 86, 0.14);
 }
 
 .challenge-folder-body {
@@ -3274,11 +3293,9 @@ button:disabled {
   list-style: disc;
 }
 
-.challenge-folder .folder-tab[aria-selected="true"] {
-  box-shadow: 0 -10px 22px rgba(92, 103, 86, 0.14);
-}
-
 .challenge-folder .folder-body {
+  position: relative;
+  z-index: 1;
   box-shadow: 0 18px 44px rgba(92, 103, 86, 0.1);
 }
 
