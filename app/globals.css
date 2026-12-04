@@ -1696,7 +1696,7 @@ button:disabled {
 
 .find-quiet {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.65rem;
   border: 1px solid #efeae6;

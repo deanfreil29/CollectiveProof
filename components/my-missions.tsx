@@ -44,9 +44,6 @@ export function MyMissions({
           </div>
         </section>
         <Link className="find-quiet" href="/missions?view=find">
-          <span className="mission-tile" aria-hidden="true">
-            <SparkIcon />
-          </span>
           <span>
             <strong>Find your next challenge</strong>
             <p>Build a healthier routine with a new science-backed challenge.</p>
@@ -153,14 +150,6 @@ function ChallengeGlyph({ slug, target }: { slug: string; target: string }) {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M3 12.5h4.2l1.7-4.6 2.8 8.4L14 12.5H21" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function SparkIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 3.5 13.4 9 19 10.5 13.4 12 12 17.5 10.6 12 5 10.5 10.6 9 12 3.5Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
     </svg>
   );
 }
