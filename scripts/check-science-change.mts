@@ -8,21 +8,23 @@ import {
 } from "../lib/missions/science-change.ts";
 
 const expected: Record<string, string> = {
-  "30-minute-daily-walk": "About 4 to 5 mmHg lower blood pressure",
-  "cut-sodium": "About 5 to 8 mmHg lower blood pressure",
-  "handful-of-nuts-daily": "About 5 mg/dL lower LDL",
-  "oats-every-morning": "About 5 mg/dL lower LDL",
-  "plant-sterols-2g-a-day": "About 10% lower LDL",
-  "psyllium-10g-a-day": "About 6% lower LDL",
-  "switch-to-filtered-coffee": "Unfiltered coffee: about 18 mg/dL higher LDL than paper-filtered coffee",
-  "one-serving-of-soy": "About 5 to 8 mg/dL lower LDL",
-  "olive-oil-for-butter": "About 5 to 10 mg/dL lower LDL when the swap is consistent",
-  "daily-meditation": "About 4 to 5 mmHg lower blood pressure for transcendental meditation in several trials",
-  "slow-breathing": "About 3 to 5 mmHg lower blood pressure with regular practice",
-  "yoga-or-tai-chi": "About 4 to 5 mmHg lower blood pressure",
-  "attend-a-fitness-class-once-a-week": "About 4 to 5 mmHg lower blood pressure",
-  "complete-a-5k": "About 4 to 5 mmHg lower blood pressure",
-  "quit-smoking": "A large drop in heart attack and stroke risk",
+  "30-minute-daily-walk": "−4 to −5 mmHg",
+  "cut-sodium": "−5 to −8 mmHg",
+  "handful-of-nuts-daily": "−5 mg/dL LDL",
+  "oats-every-morning": "−5 mg/dL LDL",
+  "plant-sterols-2g-a-day": "−10% LDL",
+  "psyllium-10g-a-day": "−6% LDL",
+  "switch-to-filtered-coffee": "−18 mg/dL LDL",
+  "one-serving-of-soy": "−5 to −8 mg/dL LDL",
+  "olive-oil-for-butter": "−5 to −10 mg/dL LDL",
+  "daily-meditation": "−4 to −5 mmHg",
+  "slow-breathing": "−3 to −5 mmHg",
+  "yoga-or-tai-chi": "−4 to −5 mmHg",
+  "attend-a-fitness-class-once-a-week": "−4 to −5 mmHg",
+  "complete-a-5k": "−4 to −5 mmHg",
+  "quit-smoking": "Large CV risk drop",
+  "wall-sits": "−7/−3 mmHg",
+  "build-a-dash-plate": "−5.5/−3.0 mmHg",
 };
 
 assert.equal(SCIENCE_BACKED_LABEL, "Science-backed change");
