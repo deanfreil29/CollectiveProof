@@ -39,14 +39,25 @@ function StandingBody({ standing }: { standing: ProofStanding }) {
       {standing.rank === null ? <p className="standing-meta">{rankedMembers(standing.total)}</p> : null}
       <ul className="standing-badges" aria-label="Badges">
         {goals.map((goal) => (
-          <li key={goal.key} className={goal.earned ? "is-earned" : undefined}>
-            <span className="sr-only">{goal.earned ? "Earned. " : "Not earned. "}</span>
-            {goal.label}
+          <li
+            key={goal.key}
+            className={`standing-badge${goal.earned ? " is-earned" : ""}`}
+            aria-label={`${goal.label}. ${goal.earned ? "Achieved." : "Not achieved yet."}`}
+          >
+            <span className="standing-badge-label">{goal.label}</span>
+            <span className="standing-badge-state" aria-hidden="true">
+              {goal.earned ? "Achieved" : "Not yet"}
+            </span>
           </li>
         ))}
-        <li className={standing.completed > 0 ? "is-earned" : undefined}>
-          <span className="sr-only">{standing.completed > 0 ? "Earned. " : "Not earned. "}</span>
-          {standing.completed} completed {standing.completed === 1 ? "challenge" : "challenges"}
+        <li
+          className={`standing-badge standing-badge-summary${standing.completed > 0 ? " is-earned" : ""}`}
+          aria-label={`${standing.completed} completed ${standing.completed === 1 ? "challenge" : "challenges"}.`}
+        >
+          <span className="standing-badge-label">Completed challenges</span>
+          <span className="standing-badge-state" aria-hidden="true">
+            {standing.completed} done
+          </span>
         </li>
       </ul>
       <p className="standing-note">
