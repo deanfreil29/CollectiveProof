@@ -7,7 +7,7 @@ export function memberOrScienceGauges(gauges: GaugeView[], scienceValue: string 
   }
 
   return gauges.map((gauge) =>
-    gauge.label === "Science change"
+    gauge.label === "Science Δ"
       ? { ...gauge, label: SCIENCE_BACKED_LABEL, value: scienceValue, place: null }
       : gauge,
   );

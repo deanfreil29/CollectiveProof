@@ -134,11 +134,11 @@ function miniKind(label: string) {
     return "science";
   }
 
-  if (label === "Science change") {
+  if (label === "Science Δ") {
     return "research";
   }
 
-  if (label === "Community change") {
+  if (label === "Community Δ") {
     return "effect";
   }
 
