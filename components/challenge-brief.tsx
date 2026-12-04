@@ -11,8 +11,10 @@ export function ChallengeBriefView({ brief, guide = null }: { brief: ChallengeBr
         <p>{brief.instruction}</p>
         {guide ? <MealGuideButton guide={guide} /> : null}
       </section>
-      <section className="instruction-panel">
-        <h3>Science</h3>
+      <details className="instruction-panel instruction-fold">
+        <summary>
+          <span>Science</span>
+        </summary>
         <p>
           {brief.scienceBefore}
           <a href={brief.scienceHref} rel="noopener noreferrer" target="_blank">
@@ -38,9 +40,11 @@ export function ChallengeBriefView({ brief, guide = null }: { brief: ChallengeBr
             </span>
           ))}
         </p>
-      </section>
-      <section className="instruction-panel">
-        <h3>Tips</h3>
+      </details>
+      <details className="instruction-panel instruction-fold">
+        <summary>
+          <span>Tips</span>
+        </summary>
         {brief.adviceImage ? (
           <img className="advice-photo" src={brief.adviceImage.src} alt={brief.adviceImage.alt} />
         ) : null}
@@ -59,7 +63,7 @@ export function ChallengeBriefView({ brief, guide = null }: { brief: ChallengeBr
             </p>
           ))
         )}
-      </section>
+      </details>
     </section>
   );
 }

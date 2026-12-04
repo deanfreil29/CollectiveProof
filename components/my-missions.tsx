@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { challengePhoto } from "@/components/mission-art";
 import { withYouCopy } from "@/lib/engagement/present";
+import { challengeCheckInCta } from "@/lib/missions/check-in-cta";
 import { missionDay, nextCheckInWeek, weekMarks } from "@/lib/missions/progress";
 import type { MemberMission } from "@/lib/missions/types";
 
@@ -57,7 +58,7 @@ export function MyMissions({
         <section className="card mission-empty dashboard-empty">
           <div>
             <h3>Choose your first challenge</h3>
-            <p>Pick one practical action, set a reminder, then mark Done today.</p>
+            <p>Pick one practical action, set a reminder, then mark complete or log today’s action.</p>
           </div>
           <Link className="btn-primary" href="/missions/get-started">
             Get into the loop
@@ -91,6 +92,7 @@ function ActiveCard({ mission }: { mission: MemberMission }) {
   const withYou = withYouCopy(mission.withYou);
 
   const photo = challengePhoto(mission.slug);
+  const action = challengeCheckInCta({ slug: mission.slug, name: mission.name });
 
   return (
     <article className="home-mission">
@@ -115,7 +117,7 @@ function ActiveCard({ mission }: { mission: MemberMission }) {
       </div>
       <div className="home-action">
         <Link className="btn-quiet" href={`/missions/${mission.slug}`}>
-          Check-in
+          {action.label}
         </Link>
       </div>
     </article>

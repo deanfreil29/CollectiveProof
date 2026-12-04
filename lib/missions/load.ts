@@ -69,6 +69,7 @@ function asMember(value: unknown): MemberMission | null {
     checkInWeeks: asArray<number>(row.checkInWeeks)
       .map((item) => Number(item))
       .filter((item) => Number.isFinite(item)),
+    privatePlan: typeof row.privatePlan === "string" ? row.privatePlan : null,
     withYou: Number(row.withYou) || 0,
     checkedInToday: Number(row.checkedInToday) || 0,
   };

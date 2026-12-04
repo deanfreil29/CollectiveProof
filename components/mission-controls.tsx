@@ -102,8 +102,8 @@ export function StartMission({
 export function DoneButton({
   enrollmentId,
   done,
-  idle = "Done today",
-  doneLabel = "Done today",
+  idle = "Mark Complete",
+  doneLabel = "Complete",
   doneHref,
 }: {
   enrollmentId: string;

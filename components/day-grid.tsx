@@ -3,17 +3,15 @@ import type { ReactNode } from "react";
 import { MAX_SKIPS } from "@/lib/missions/marks";
 import { challengeDays } from "@/lib/missions/progress";
 
-const RETEST_COPY = "6-week mark. Consider repeat lipid panel";
-
 export function DayGrid({
   startedAt,
   duration,
   logDates = [],
   skipDates = [],
   alsoDone = [],
-  retestDay = null,
   title,
   startFormId,
+  plan,
   actions,
 }: {
   startedAt?: string;
@@ -21,9 +19,9 @@ export function DayGrid({
   logDates?: string[];
   skipDates?: string[];
   alsoDone?: string[];
-  retestDay?: number | null;
   title: string;
   startFormId?: string;
+  plan?: ReactNode;
   actions?: ReactNode;
 }) {
   const days = startedAt
@@ -64,20 +62,10 @@ export function DayGrid({
       </p>
       <ol className="day-grid">
         {days.map((day) => {
-          const retest = retestDay === day.day;
           const missed = !day.logged && !day.skipped && !day.future && !day.today && !day.start;
 
           return (
-            <li
-              key={day.key}
-              className={[
-                "day-slot",
-                day.start ? "is-start" : "",
-                retest ? "has-retest" : "",
-              ]
-                .filter(Boolean)
-                .join(" ")}
-            >
+            <li key={day.key} className={["day-slot", day.start ? "is-start" : ""].filter(Boolean).join(" ")}>
               <div
                 className={[
                   "day-pill",
@@ -121,16 +109,11 @@ export function DayGrid({
                   </>
                 )}
               </div>
-              {retest ? (
-                <span className="day-retest-nudge" title={RETEST_COPY}>
-                  <span className="day-retest-nudge-mark" aria-hidden="true" />
-                  <span className="day-retest-nudge-copy">{RETEST_COPY}</span>
-                </span>
-              ) : null}
             </li>
           );
         })}
       </ol>
+      {plan}
       {actions ? <div className="day-board-actions">{actions}</div> : null}
     </section>
   );

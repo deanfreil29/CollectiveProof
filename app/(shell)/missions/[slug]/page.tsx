@@ -4,28 +4,25 @@ import { notFound } from "next/navigation";
 
 import { ChallengeForum } from "@/components/challenge-forum";
 import { GuestChallenge } from "@/components/guest-challenge";
-import { ChallengeRecord } from "@/components/challenge-record";
-import { UpdateChallenge } from "@/components/challenge-update";
 import { ChallengeBriefView } from "@/components/challenge-brief";
 import { DailyInstructionsView } from "@/components/daily-instructions";
 import { DayGrid } from "@/components/day-grid";
 import { FlagButton } from "@/components/flag-button";
 import { FinishMission } from "@/components/finish-mission";
 import { CheckInForm, ReminderForm, StartMission } from "@/components/mission-controls";
+import { PrivatePlan } from "@/components/private-plan";
 import { ScoreGauges } from "@/components/score-gauges";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
 import { loadChallengePosts } from "@/lib/discussions/load";
-import { loadMission, loadMissionHome } from "@/lib/missions/load";
+import { challengeCheckInCta } from "@/lib/missions/check-in-cta";
+import { loadMission } from "@/lib/missions/load";
 import { loadPublicMission } from "@/lib/missions/public";
 import { checkedToday } from "@/lib/missions/progress";
-import { readingOnEnrollment, type ReadingRow } from "@/lib/readings/entries";
-import { loadLinkedReadingIds, loadOwnReadings } from "@/lib/readings/load";
 import { sourceLabel } from "@/lib/experiments/types";
 import { challengeBrief } from "@/lib/missions/briefs";
 import { dailyInstructionsFrom } from "@/lib/missions/daily-instructions";
 import { mealGuide } from "@/lib/missions/meal-guides";
-import { ldlRetestDay } from "@/lib/missions/marks";
 import { challengePhoto } from "@/components/mission-art";
 import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 import { memberOrScienceGauges } from "@/components/member-or-science-change";
@@ -63,7 +60,7 @@ export default async function MissionPage({
     return null;
   }
   const query = await searchParams;
-  const [loaded, catalog, home] = await Promise.all([loadMission(slug), loadReviewCatalog(), loadMissionHome()]);
+  const [loaded, catalog] = await Promise.all([loadMission(slug), loadReviewCatalog()]);
 
   if (loaded.needsSql) {
     return <p className="card">{MEMBER_UNAVAILABLE}</p>;
@@ -76,6 +73,7 @@ export default async function MissionPage({
   const mission = loaded.detail;
   const enrollment = loaded.enrollment;
   const active = enrollment?.status === "active";
+  const dailyAction = challengeCheckInCta({ slug: mission.slug, name: mission.name });
   const scriptParagraphs = readableScript(mission.instructions, mission.type);
   const steps =
     mission.type === "community"
@@ -86,7 +84,6 @@ export default async function MissionPage({
   const daily = mission.type === "community" ? null : dailyInstructionsFrom(mission.instructions, steps);
   const brief = challengeBrief(mission.slug);
   const meals = mealGuide(mission.slug);
-  const retestDay = ldlRetestDay(mission.days, mission.target, mission.conditions);
   const warning =
     !daily &&
     scriptParagraphs.length === 0 &&
@@ -108,13 +105,7 @@ export default async function MissionPage({
   const memberReady = Boolean(listed && hasMemberReportedChange(listed.score));
   const scienceChange = memberReady ? null : scienceBackedChange(mission.slug);
   const gauges = memberOrScienceGauges(gaugesFor(scored), scienceChange);
-  let challengeRows: ReadingRow[] = [];
   const discussion = await loadChallengePosts(mission.id);
-
-  if (active && enrollment) {
-    const [rows, linkedIds] = await Promise.all([loadOwnReadings(), loadLinkedReadingIds(enrollment.id)]);
-    challengeRows = rows.filter((reading) => readingOnEnrollment(reading, enrollment, linkedIds));
-  }
 
   const showStart = !enrollment && canStart;
   const photo = challengePhoto(mission.slug);
@@ -191,9 +182,14 @@ export default async function MissionPage({
           duration={mission.days}
           logDates={enrollment.logDates}
           skipDates={enrollment.skipDates}
-          alsoDone={challengeRows.map((row) => row.measured_at)}
-          retestDay={retestDay}
           title={`${mission.days}-Day Challenge`}
+          plan={
+            <PrivatePlan
+              key={`${enrollment.id}:${enrollment.privatePlan ?? ""}`}
+              enrollmentId={enrollment.id}
+              initial={enrollment.privatePlan}
+            />
+          }
           actions={
             active ? (
               <FinishMission
@@ -201,6 +197,8 @@ export default async function MissionPage({
                 checkedIn={checkedToday(enrollment.logDates)}
                 skippedToday={checkedToday(enrollment.skipDates)}
                 skipsUsed={enrollment.skipDates.length}
+                checkInLabel={dailyAction.label}
+                checkedInLabel={dailyAction.doneLabel}
                 reminder={<ReminderForm initial={loaded.reminder} />}
               />
             ) : null
@@ -209,32 +207,11 @@ export default async function MissionPage({
       ) : (
         <DayGrid
           duration={mission.days}
-          retestDay={retestDay}
           title={`${mission.days}-Day Challenge`}
           startFormId={canStart ? `start-${mission.id}` : undefined}
           actions={showStart ? <StartMission missionId={mission.id} hero formId={`start-${mission.id}`} /> : null}
         />
       )}
-      {active && enrollment ? (
-        <ChallengeRecord
-          readings={challengeRows}
-          startedAt={enrollment.startedAt}
-          duration={mission.days}
-          logDates={enrollment.logDates}
-          target={mission.target}
-          update={
-            <UpdateChallenge
-              enrollmentId={enrollment.id}
-              name={mission.name}
-              done={checkedToday(enrollment.logDates)}
-              challenges={shareChallenges(home.enrollments, enrollment.id, mission.name, mission.target)}
-              unitPreference={session.profile.unit_preference}
-              suggested={mission.target}
-              label="Log Numbers"
-            />
-          }
-        />
-      ) : null}
       {active && enrollment ? (
         <CheckInForm enrollmentId={enrollment.id} startedAt={enrollment.startedAt} weeks={enrollment.checkInWeeks} />
       ) : null}
@@ -308,19 +285,3 @@ function instructionCopy(steps: string[]) {
   return lines.map((step) => (/[.!?]$/.test(step) ? step : `${step}.`)).join(" ");
 }
 
-function shareChallenges(
-  enrollments: { id: string; name: string; target: string; status: string }[],
-  enrollmentId: string,
-  name: string,
-  target: string,
-) {
-  const active = enrollments
-    .filter((item) => item.status === "active")
-    .map((item) => ({ id: item.id, name: item.name, target: item.target }));
-
-  if (active.some((item) => item.id === enrollmentId)) {
-    return active;
-  }
-
-  return [{ id: enrollmentId, name, target }, ...active];
-}

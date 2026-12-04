@@ -12,7 +12,6 @@ import { MedicalDisclaimer } from "@/components/status-screens";
 import { challengeBrief } from "@/lib/missions/briefs";
 import { dailyInstructionsFrom } from "@/lib/missions/daily-instructions";
 import { mealGuide } from "@/lib/missions/meal-guides";
-import { ldlRetestDay } from "@/lib/missions/marks";
 import { loadPublicMission } from "@/lib/missions/public";
 import { hasMemberReportedChange, scienceBackedChange } from "@/lib/missions/science-change";
 import { sourceLabel } from "@/lib/experiments/types";
@@ -36,7 +35,6 @@ export async function GuestChallenge({ slug }: { slug: string }) {
   const daily = mission.type === "community" ? null : dailyInstructionsFrom(mission.instructions, steps);
   const brief = challengeBrief(mission.slug);
   const meals = mealGuide(mission.slug);
-  const retestDay = ldlRetestDay(mission.days, mission.target, mission.conditions);
   const warning =
     !daily &&
     scriptParagraphs.length === 0 &&
@@ -102,7 +100,7 @@ export async function GuestChallenge({ slug }: { slug: string }) {
               <p>{warning}</p>
             </section>
           ) : null}
-          <DayGrid duration={mission.days} retestDay={retestDay} title={`${mission.days}-Day Challenge`} />
+          <DayGrid duration={mission.days} title={`${mission.days}-Day Challenge`} />
           <AccountGate
             heading="h2"
             title="Log in to start"

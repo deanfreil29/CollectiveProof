@@ -12,12 +12,16 @@ export function FinishMission({
   skippedToday = false,
   skipsUsed = 0,
   reminder,
+  checkInLabel = "Mark Complete",
+  checkedInLabel = "Complete",
 }: {
   enrollmentId: string;
   checkedIn?: boolean;
   skippedToday?: boolean;
   skipsUsed?: number;
   reminder?: ReactNode;
+  checkInLabel?: string;
+  checkedInLabel?: string;
 }) {
   const router = useRouter();
   const checkingRef = useRef(false);
@@ -175,7 +179,7 @@ export function FinishMission({
         {reminder}
         <button type="button" className="btn-primary protocol-submit" onClick={() => void checkIn()} disabled={checking || checked || skippedNow}>
           <CheckIcon />
-          <span>{checked ? "Done today" : checking ? "Saving…" : "Done today"}</span>
+          <span>{checked ? checkedInLabel : checking ? "Saving…" : checkInLabel}</span>
         </button>
         <button
           type="button"
