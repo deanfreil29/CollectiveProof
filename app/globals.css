@@ -926,6 +926,11 @@ button:disabled {
   .folder-tab.is-coming-soon {
     flex: 0 1 auto;
   }
+
+  /* Keep challenge guide tabs flush with the panel; do not inherit the inset. */
+  .challenge-folder .folder-tabs {
+    margin: 0;
+  }
 }
 
 .home-screen {
@@ -3269,12 +3274,20 @@ button:disabled {
 
 .challenge-folder .folder-tabs {
   /* Bottoms touch the outer top edge of the body border — no float, no overlap.
-     Left edge flush with the content box outer border (no inset gap). */
-  margin: 0 0.55rem 0 0;
+     Left edge flush with the content box outer border (no overhang, no inset). */
+  margin: 0;
+  padding: 0;
+}
+
+.challenge-folder .folder-tabs-list {
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
 }
 
 .challenge-folder .folder-tab {
   transform: none;
+  border-width: 3px 3px 0;
   border-bottom: 0;
   box-shadow: none;
 }
@@ -3324,8 +3337,9 @@ button:disabled {
 .challenge-folder .folder-body {
   position: relative;
   z-index: 1;
+  /* First tab is flush left: square top-left so the radius cannot read as overhang. */
+  border-top-left-radius: 0;
   box-shadow: 0 18px 44px rgba(92, 103, 86, 0.1);
-  /* Keep the top border fully drawn under the tab row (tabs only touch its outer edge). */
 }
 
 .instruction-bundle {
