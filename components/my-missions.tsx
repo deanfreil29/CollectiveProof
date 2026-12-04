@@ -5,7 +5,7 @@ import Link from "next/link";
 import { challengePhoto } from "@/components/mission-art";
 import { withYouCopy } from "@/lib/engagement/present";
 import { challengeCheckInCta } from "@/lib/missions/check-in-cta";
-import { missionDay, nextCheckInWeek, weekMarks } from "@/lib/missions/progress";
+import { missionDay, weekMarks } from "@/lib/missions/progress";
 import type { MemberMission } from "@/lib/missions/types";
 
 export function MyMissions({
@@ -87,7 +87,6 @@ export function MyMissions({
 
 function ActiveCard({ mission }: { mission: MemberMission }) {
   const day = missionDay(mission.startedAt, mission.durationDays);
-  const checkIn = nextCheckInWeek(mission.startedAt, mission.checkInWeeks);
   const progress = Math.round((day / mission.durationDays) * 100);
   const withYou = withYouCopy(mission.withYou);
 
@@ -113,7 +112,6 @@ function ActiveCard({ mission }: { mission: MemberMission }) {
           <span>{progress}%</span>
         </div>
         {withYou ? <p className="stat-note home-note belonging-note">{withYou}</p> : null}
-        {checkIn ? <p className="stat-note home-note">Week {checkIn} check-in is ready.</p> : null}
       </div>
       <div className="home-action">
         <Link className="btn-quiet" href={`/missions/${mission.slug}`}>

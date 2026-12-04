@@ -9,7 +9,7 @@ import { DailyInstructionsView } from "@/components/daily-instructions";
 import { DayGrid } from "@/components/day-grid";
 import { FlagButton } from "@/components/flag-button";
 import { FinishMission } from "@/components/finish-mission";
-import { CheckInForm, ReminderForm, StartMission } from "@/components/mission-controls";
+import { ReminderForm, StartMission } from "@/components/mission-controls";
 import { PrivatePlan } from "@/components/private-plan";
 import { ScoreGauges } from "@/components/score-gauges";
 import { MedicalDisclaimer } from "@/components/status-screens";
@@ -217,9 +217,6 @@ export default async function MissionPage({
                 />
               </>
             )}
-            {active && enrollment ? (
-              <CheckInForm enrollmentId={enrollment.id} startedAt={enrollment.startedAt} weeks={enrollment.checkInWeeks} />
-            ) : null}
             {guide}
             {enrollment && !active ? (
               <p className="card">
