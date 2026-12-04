@@ -4,28 +4,27 @@ import { notFound } from "next/navigation";
 
 import { ChallengeForum } from "@/components/challenge-forum";
 import { GuestChallenge } from "@/components/guest-challenge";
-import { ChallengeRecord } from "@/components/challenge-record";
-import { UpdateChallenge } from "@/components/challenge-update";
 import { ChallengeBriefView } from "@/components/challenge-brief";
 import { DailyInstructionsView } from "@/components/daily-instructions";
 import { DayGrid } from "@/components/day-grid";
 import { FlagButton } from "@/components/flag-button";
 import { FinishMission } from "@/components/finish-mission";
-import { CheckInForm, ReminderForm, StartMission } from "@/components/mission-controls";
+import { MilestoneBoard } from "@/components/milestone-board";
+import { ReminderForm, StartMission } from "@/components/mission-controls";
+import { PrivatePlan } from "@/components/private-plan";
 import { ScoreGauges } from "@/components/score-gauges";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
 import { loadChallengePosts } from "@/lib/discussions/load";
-import { loadMission, loadMissionHome } from "@/lib/missions/load";
+import { challengeCheckInCta } from "@/lib/missions/check-in-cta";
+import { loadMission } from "@/lib/missions/load";
 import { loadPublicMission } from "@/lib/missions/public";
+import { completedMilestoneKeys, milestonePlanFor } from "@/lib/missions/milestones";
 import { checkedToday } from "@/lib/missions/progress";
-import { readingOnEnrollment, type ReadingRow } from "@/lib/readings/entries";
-import { loadLinkedReadingIds, loadOwnReadings } from "@/lib/readings/load";
 import { sourceLabel } from "@/lib/experiments/types";
 import { challengeBrief } from "@/lib/missions/briefs";
 import { dailyInstructionsFrom } from "@/lib/missions/daily-instructions";
 import { mealGuide } from "@/lib/missions/meal-guides";
-import { ldlRetestDay } from "@/lib/missions/marks";
 import { challengePhoto } from "@/components/mission-art";
 import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 import { memberOrScienceGauges } from "@/components/member-or-science-change";
@@ -63,7 +62,7 @@ export default async function MissionPage({
     return null;
   }
   const query = await searchParams;
-  const [loaded, catalog, home] = await Promise.all([loadMission(slug), loadReviewCatalog(), loadMissionHome()]);
+  const [loaded, catalog] = await Promise.all([loadMission(slug), loadReviewCatalog()]);
 
   if (loaded.needsSql) {
     return <p className="card">{MEMBER_UNAVAILABLE}</p>;
@@ -76,6 +75,8 @@ export default async function MissionPage({
   const mission = loaded.detail;
   const enrollment = loaded.enrollment;
   const active = enrollment?.status === "active";
+  const dailyAction = challengeCheckInCta({ slug: mission.slug, name: mission.name });
+  const milestones = milestonePlanFor({ slug: mission.slug, name: mission.name });
   const scriptParagraphs = readableScript(mission.instructions, mission.type);
   const steps =
     mission.type === "community"
@@ -86,7 +87,6 @@ export default async function MissionPage({
   const daily = mission.type === "community" ? null : dailyInstructionsFrom(mission.instructions, steps);
   const brief = challengeBrief(mission.slug);
   const meals = mealGuide(mission.slug);
-  const retestDay = ldlRetestDay(mission.days, mission.target, mission.conditions);
   const warning =
     !daily &&
     scriptParagraphs.length === 0 &&
@@ -108,13 +108,7 @@ export default async function MissionPage({
   const memberReady = Boolean(listed && hasMemberReportedChange(listed.score));
   const scienceChange = memberReady ? null : scienceBackedChange(mission.slug);
   const gauges = memberOrScienceGauges(gaugesFor(scored), scienceChange);
-  let challengeRows: ReadingRow[] = [];
   const discussion = await loadChallengePosts(mission.id);
-
-  if (active && enrollment) {
-    const [rows, linkedIds] = await Promise.all([loadOwnReadings(), loadLinkedReadingIds(enrollment.id)]);
-    challengeRows = rows.filter((reading) => readingOnEnrollment(reading, enrollment, linkedIds));
-  }
 
   const showStart = !enrollment && canStart;
   const photo = challengePhoto(mission.slug);
@@ -176,83 +170,104 @@ export default async function MissionPage({
         <p>This experiment is hidden while a reviewer checks a report.</p>
       ) : null}
 
-      <div className="challenge-columns">
-        <div className="challenge-main">
-      {brief ? (
-        <ChallengeBriefView brief={brief} guide={meals} />
-      ) : daily ? (
-        <DailyInstructionsView daily={daily} guide={meals} />
-      ) : (
-        <p>{pending}</p>
-      )}
-      {enrollment ? (
-        <DayGrid
-          startedAt={enrollment.startedAt}
-          duration={mission.days}
-          logDates={enrollment.logDates}
-          skipDates={enrollment.skipDates}
-          alsoDone={challengeRows.map((row) => row.measured_at)}
-          retestDay={retestDay}
-          title={`${mission.days}-Day Challenge`}
-          actions={
-            active ? (
-              <FinishMission
-                enrollmentId={enrollment.id}
-                checkedIn={checkedToday(enrollment.logDates)}
-                skippedToday={checkedToday(enrollment.skipDates)}
-                skipsUsed={enrollment.skipDates.length}
-                reminder={<ReminderForm initial={loaded.reminder} />}
-              />
-            ) : null
-          }
-        />
-      ) : (
-        <DayGrid
-          duration={mission.days}
-          retestDay={retestDay}
-          title={`${mission.days}-Day Challenge`}
-          startFormId={canStart ? `start-${mission.id}` : undefined}
-          actions={showStart ? <StartMission missionId={mission.id} hero formId={`start-${mission.id}`} /> : null}
-        />
-      )}
-      {active && enrollment ? (
-        <ChallengeRecord
-          readings={challengeRows}
-          startedAt={enrollment.startedAt}
-          duration={mission.days}
-          logDates={enrollment.logDates}
-          target={mission.target}
-          update={
-            <UpdateChallenge
-              enrollmentId={enrollment.id}
-              name={mission.name}
-              done={checkedToday(enrollment.logDates)}
-              challenges={shareChallenges(home.enrollments, enrollment.id, mission.name, mission.target)}
-              unitPreference={session.profile.unit_preference}
-              suggested={mission.target}
-              label="Log Numbers"
-            />
-          }
-        />
-      ) : null}
-      {active && enrollment ? (
-        <CheckInForm enrollmentId={enrollment.id} startedAt={enrollment.startedAt} weeks={enrollment.checkInWeeks} />
-      ) : null}
-      {guide}
-      {enrollment && !active ? (
-        <p className="card">
-          {enrollment.status === "completed" ? "You completed this challenge." : "You ended this challenge early."}{" "}
-          {enrollment.resultTag === "combo" ? "Result: Combo." : "Result: Clean."}
-        </p>
-      ) : null}
-      {showFlag ? <FlagButton targetType="mission" targetId={mission.id} flagged={mission.flaggedByMe} /> : null}
+      <div className="challenge-stack">
+        {brief ? (
+          <ChallengeBriefView brief={brief} guide={meals} />
+        ) : daily ? (
+          <DailyInstructionsView daily={daily} guide={meals} />
+        ) : (
+          <p>{pending}</p>
+        )}
+        <div className="challenge-columns">
+          <div className="challenge-main">
+            {enrollment ? (
+              milestones ? (
+                <MilestoneBoard
+                  plan={milestones}
+                  completedKeys={completedMilestoneKeys(enrollment.milestoneCompletions)}
+                  enrollmentId={enrollment.id}
+                  active={active}
+                  planSlot={
+                    <PrivatePlan
+                      key={`${enrollment.id}:${enrollment.privatePlan ?? ""}`}
+                      enrollmentId={enrollment.id}
+                      initial={enrollment.privatePlan}
+                    />
+                  }
+                  actions={
+                    active ? (
+                      <FinishMission
+                        enrollmentId={enrollment.id}
+                        dailyActions={false}
+                        reminder={<ReminderForm initial={loaded.reminder} />}
+                      />
+                    ) : null
+                  }
+                />
+              ) : (
+                <DayGrid
+                  startedAt={enrollment.startedAt}
+                  duration={mission.days}
+                  logDates={enrollment.logDates}
+                  skipDates={enrollment.skipDates}
+                  title={`${mission.days}-Day Challenge`}
+                  enrollmentId={enrollment.id}
+                  active={active}
+                  plan={
+                    <PrivatePlan
+                      key={`${enrollment.id}:${enrollment.privatePlan ?? ""}`}
+                      enrollmentId={enrollment.id}
+                      initial={enrollment.privatePlan}
+                    />
+                  }
+                  actions={
+                    active ? (
+                      <FinishMission
+                        key={`${enrollment.id}:${checkedToday(enrollment.logDates)}:${checkedToday(enrollment.skipDates)}`}
+                        enrollmentId={enrollment.id}
+                        checkedIn={checkedToday(enrollment.logDates)}
+                        skippedToday={checkedToday(enrollment.skipDates)}
+                        skipsUsed={enrollment.skipDates.length}
+                        checkInLabel={dailyAction.label}
+                        checkedInLabel={dailyAction.doneLabel}
+                        reminder={<ReminderForm initial={loaded.reminder} />}
+                      />
+                    ) : null
+                  }
+                />
+              )
+            ) : (
+              <>
+                {showStart ? (
+                  <StartMission missionId={mission.id} formId={`start-${mission.id}`} formOnly />
+                ) : null}
+                {milestones ? (
+                  <MilestoneBoard plan={milestones} startFormId={canStart ? `start-${mission.id}` : undefined} />
+                ) : (
+                  <DayGrid
+                    duration={mission.days}
+                    title={`${mission.days}-Day Challenge`}
+                    startFormId={canStart ? `start-${mission.id}` : undefined}
+                  />
+                )}
+              </>
+            )}
+            {guide}
+            {enrollment && !active ? (
+              <p className="card">
+                {enrollment.status === "completed" ? "You completed this challenge." : "You ended this challenge early."}{" "}
+                {enrollment.resultTag === "combo" ? "Result: Combo." : "Result: Clean."}
+              </p>
+            ) : null}
+            {showFlag ? <FlagButton targetType="mission" targetId={mission.id} flagged={mission.flaggedByMe} /> : null}
+          </div>
+          <ChallengeForum
+            missionId={mission.id}
+            posts={discussion.posts}
+            needsSql={discussion.needsSql}
+            failed={discussion.failed}
+          />
         </div>
-        <ChallengeForum
-          missionId={mission.id}
-          posts={discussion.posts}
-          needsSql={discussion.needsSql}
-          failed={discussion.failed}
-        />
       </div>
       <MedicalDisclaimer />
     </div>
@@ -308,19 +323,3 @@ function instructionCopy(steps: string[]) {
   return lines.map((step) => (/[.!?]$/.test(step) ? step : `${step}.`)).join(" ");
 }
 
-function shareChallenges(
-  enrollments: { id: string; name: string; target: string; status: string }[],
-  enrollmentId: string,
-  name: string,
-  target: string,
-) {
-  const active = enrollments
-    .filter((item) => item.status === "active")
-    .map((item) => ({ id: item.id, name: item.name, target: item.target }));
-
-  if (active.some((item) => item.id === enrollmentId)) {
-    return active;
-  }
-
-  return [{ id: enrollmentId, name, target }, ...active];
-}

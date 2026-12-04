@@ -50,7 +50,6 @@ export default async function MissionsPage({
               missions={catalog.missions}
               enrollments={[]}
               scores={reviews.items}
-              unitPreference="mg_dl"
             />
           </div>
         )}

@@ -13,6 +13,7 @@ import {
   type HistoryCondition,
   type HistoryReading,
 } from "@/lib/readings/history";
+import { pressureSummary } from "@/lib/readings/summary";
 
 const seriesColors: Record<string, string> = {
   systolic: "#5f6b58",
@@ -73,9 +74,10 @@ export function ReadingHistory({
           },
         ].filter((item) => item.points.length > 0)
       : series;
-  const sparkMetric = condition === "blood_pressure" ? "systolic" : "ldl";
-  const sparkScale = condition === "blood_pressure" ? "mmHg" : ldlScale;
-  const sparkPoints = recentPoints(entries, sparkMetric, sparkScale, asOf);
+  const pressure = condition === "blood_pressure" ? pressureSummary(readings, new Date(asOf).getTime()) : null;
+  const sparkMetric = "ldl";
+  const sparkScale = ldlScale;
+  const sparkPoints = condition === "cholesterol" ? recentPoints(entries, sparkMetric, sparkScale, asOf) : [];
   const sparkChange = plottedChange(sparkPoints);
   const sparkReading =
     sparkPoints.length > 1
@@ -107,32 +109,43 @@ export function ReadingHistory({
     dialogRef.current?.close();
   }
 
-  const graphName = condition === "blood_pressure" ? "Systolic" : "LDL";
   const historyName = condition === "blood_pressure" ? "View blood pressure history" : "View LDL history";
+  const pressureCaption = pressure?.weeklyDelta
+    ? "This week vs last week · mmHg"
+    : "Need readings in both weeks for a 7-day change";
+  const pressureLabel = pressure?.weeklyDelta
+    ? `${historyName}. 7-day change ${pressure.weeklyDelta}. ${pressureCaption}`
+    : `${historyName}. ${pressureCaption}`;
   const sparkCaption =
     sparkPoints.length > 0
       ? `Last 14 days · ${sparkScale}`
-      : condition === "cholesterol"
-        ? "No LDL readings in the last 14 days"
-        : "No systolic readings in the last 14 days";
+      : "No LDL readings in the last 14 days";
   const sparkLabel = sparkChange
-    ? `${historyName}. ${graphName} ${sparkReading}, ${sparkChange.text}. ${sparkCaption}`
+    ? `${historyName}. LDL ${sparkReading}, ${sparkChange.text}. ${sparkCaption}`
     : sparkReading
-      ? `${historyName}. ${graphName} ${sparkReading}. ${sparkCaption}`
-      : `${historyName}. ${graphName}. ${sparkCaption}`;
+      ? `${historyName}. LDL ${sparkReading}. ${sparkCaption}`
+      : `${historyName}. LDL. ${sparkCaption}`;
 
   return (
     <>
-      <button type="button" className="spark-button" aria-label={sparkLabel} onClick={show}>
-        <span className="spark-name">{graphName}</span>
-        {sparkPoints.length > 0 ? (
-          <span className="spark-track">
-            <Sparkline points={sparkPoints} />
-            {sparkChange ? <span className={`spark-change is-${sparkChange.tone}`}>{sparkChange.text}</span> : null}
-          </span>
-        ) : null}
-        <span className="spark-caption">{sparkCaption}</span>
-      </button>
+      {condition === "blood_pressure" ? (
+        <button type="button" className="spark-button" aria-label={pressureLabel} onClick={show}>
+          <span className="spark-name">7-day change</span>
+          {pressure?.weeklyDelta ? <strong className="spark-delta">{pressure.weeklyDelta}</strong> : null}
+          <span className="spark-caption">{pressureCaption}</span>
+        </button>
+      ) : (
+        <button type="button" className="spark-button" aria-label={sparkLabel} onClick={show}>
+          <span className="spark-name">LDL</span>
+          {sparkPoints.length > 0 ? (
+            <span className="spark-track">
+              <Sparkline points={sparkPoints} />
+              {sparkChange ? <span className={`spark-change is-${sparkChange.tone}`}>{sparkChange.text}</span> : null}
+            </span>
+          ) : null}
+          <span className="spark-caption">{sparkCaption}</span>
+        </button>
+      )}
       <dialog
         ref={dialogRef}
         className="history-dialog"

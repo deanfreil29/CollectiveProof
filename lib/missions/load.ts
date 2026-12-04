@@ -69,9 +69,27 @@ function asMember(value: unknown): MemberMission | null {
     checkInWeeks: asArray<number>(row.checkInWeeks)
       .map((item) => Number(item))
       .filter((item) => Number.isFinite(item)),
+    privatePlan: typeof row.privatePlan === "string" ? row.privatePlan : null,
+    milestoneCompletions: asMilestoneCompletions(row.milestoneCompletions),
     withYou: Number(row.withYou) || 0,
     checkedInToday: Number(row.checkedInToday) || 0,
   };
+}
+
+function asMilestoneCompletions(value: unknown): Record<string, string> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return {};
+  }
+
+  const out: Record<string, string> = {};
+
+  for (const [key, stamped] of Object.entries(value as Record<string, unknown>)) {
+    if (typeof key === "string" && key && typeof stamped === "string" && stamped) {
+      out[key] = stamped;
+    }
+  }
+
+  return out;
 }
 
 export async function loadMissionHome() {

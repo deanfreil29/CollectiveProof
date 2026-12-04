@@ -106,7 +106,7 @@ function starGauge(stars: number | null, count: number, mini: boolean): GaugeVie
   const shown = ready ? trimNumber(stars) : "";
 
   return {
-    label: "Community score",
+    label: "Community grade",
     value: ready ? (mini ? `★ ${shown}` : `★ ${shown} · ${counted(count, "rating", "ratings")}`) : mini ? "No ratings yet" : "Not enough data yet",
     place: ready ? clamp(stars / 5) : null,
     worseZone: false,

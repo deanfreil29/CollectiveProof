@@ -30,6 +30,9 @@ export type MemberMission = {
   logDates: string[];
   skipDates: string[];
   checkInWeeks: number[];
+  privatePlan: string | null;
+  /** Milestone key → ISO completed_at. Private to this enrollment. */
+  milestoneCompletions: Record<string, string>;
   withYou: number;
   checkedInToday: number;
 };
@@ -77,6 +80,21 @@ export const SHARED_READINGS_SQL_MESSAGE =
 
 export const SKIP_SQL_MESSAGE =
   "Skipping a day needs one more SQL file. Paste the whole file cp-app/supabase/migrations/20261203040000_challenge_day_skips.sql into the testing project (id starts with mwxc and ends with kiyv), click Run with nothing highlighted, then try the skip again.";
+
+export const PRIVATE_PLAN_SQL_FILE = "cp-app/supabase/migrations/20261203173000_enrollment_private_plan.sql";
+
+export const PRIVATE_PLAN_SQL_MESSAGE =
+  "Saving a private plan needs one more SQL file. Paste the whole file cp-app/supabase/migrations/20261203173000_enrollment_private_plan.sql into the testing project (id starts with mwxc and ends with kiyv), click Run with nothing highlighted, then save again.";
+
+export const MILESTONE_SQL_FILE = "cp-app/supabase/migrations/20261204010000_enrollment_milestones.sql";
+
+export const MILESTONE_SQL_MESSAGE =
+  "Saving a milestone needs one more SQL file. Paste the whole file cp-app/supabase/migrations/20261204010000_enrollment_milestones.sql into the testing project (id starts with mwxc and ends with kiyv), click Run with nothing highlighted, then try again.";
+
+export const UNMARK_SQL_FILE = "cp-app/supabase/migrations/20261204020000_unmark_done_and_propose_both.sql";
+
+export const UNMARK_SQL_MESSAGE =
+  "Unmarking a day needs one more SQL file. Paste the whole file cp-app/supabase/migrations/20261204020000_unmark_done_and_propose_both.sql into the testing project (id starts with mwxc and ends with kiyv), click Run with nothing highlighted, then try again.";
 
 export const SQL_MESSAGE =
   "The 10 challenges are still hidden on the testing project (id starts with mwxc and ends with kiyv). Paste the whole file cp-app/supabase/migrations/20261124180000_phase2_missions.sql into that project's SQL editor, click Run with nothing highlighted, then refresh.";

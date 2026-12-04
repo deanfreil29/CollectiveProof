@@ -15,9 +15,12 @@ type RpcBody = {
   slug?: string;
   resultTag?: string;
   reminder?: string | null;
+  privatePlan?: string | null;
+  milestoneCompletions?: Record<string, string>;
   helpful?: number;
   voted?: boolean;
   checkedInToday?: number;
+  done?: boolean;
   skipsUsed?: number;
   skipsLeft?: number;
 };
@@ -29,7 +32,7 @@ export function missingMissionSql(error: RpcError | null) {
 
   return (
     error.code === "PGRST202" ||
-    /browse_missions|my_missions|mission_detail|start_mission|Could not find the function/i.test(
+    /browse_missions|my_missions|mission_detail|start_mission|save_private_plan|complete_enrollment_milestone|mark_done|Could not find the function/i.test(
       error.message ?? "",
     )
   );
@@ -89,8 +92,13 @@ export async function postRpc(name: string, args: Record<string, unknown>, missi
       ...(typeof result.helpful === "number" ? { helpful: result.helpful } : {}),
       ...(typeof result.voted === "boolean" ? { voted: result.voted } : {}),
       ...(typeof result.checkedInToday === "number" ? { checkedInToday: result.checkedInToday } : {}),
+      ...(typeof result.done === "boolean" ? { done: result.done } : {}),
       ...(typeof result.skipsUsed === "number" ? { skipsUsed: result.skipsUsed } : {}),
       ...(typeof result.skipsLeft === "number" ? { skipsLeft: result.skipsLeft } : {}),
+      ...("privatePlan" in result ? { privatePlan: result.privatePlan ?? null } : {}),
+      ...("milestoneCompletions" in result
+        ? { milestoneCompletions: result.milestoneCompletions ?? {} }
+        : {}),
     },
     200,
     cacheHeaders,

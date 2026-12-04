@@ -19,7 +19,9 @@ export type Proposal = {
   days: number;
   target: string;
   source: string;
-  condition: "blood_pressure" | "cholesterol";
+  reasoning: string;
+  citations: string;
+  condition: "blood_pressure" | "cholesterol" | "both";
   score: Scorecard | null;
 };
 
@@ -38,8 +40,15 @@ export type ProposalDraft = {
   unit: "days" | "weeks";
   target: string;
   source: string;
-  condition: "blood_pressure" | "cholesterol";
+  reasoning: string;
+  citations: string;
+  condition: "blood_pressure" | "cholesterol" | "both";
 };
+
+export const PROPOSE_SQL_FILE = "cp-app/supabase/migrations/20261204020000_unmark_done_and_propose_both.sql";
+
+export const PROPOSE_SQL_MESSAGE =
+  "Proposing with blood pressure, cholesterol, or both needs one more SQL file. Paste the whole file cp-app/supabase/migrations/20261204020000_unmark_done_and_propose_both.sql into the testing project (id starts with mwxc and ends with kiyv), click Run with nothing highlighted, then try again.";
 
 export const ideaSources = [
   { id: "study", label: "A study" },

@@ -4,7 +4,14 @@ import Link from "next/link";
 
 import { challengePhoto } from "@/components/mission-art";
 import { withYouCopy } from "@/lib/engagement/present";
-import { missionDay, nextCheckInWeek, weekMarks } from "@/lib/missions/progress";
+import { challengeCheckInCta } from "@/lib/missions/check-in-cta";
+import {
+  completedMilestoneKeys,
+  milestonePlanFor,
+  milestoneProgress,
+  nextMilestoneStep,
+} from "@/lib/missions/milestones";
+import { missionDay, weekMarks } from "@/lib/missions/progress";
 import type { MemberMission } from "@/lib/missions/types";
 
 export function MyMissions({
@@ -25,28 +32,31 @@ export function MyMissions({
   return (
     <div className="my-missions stack">
       <div className="home-bottom">
-        <section className="week-strip" aria-label="This week">
-          <p className="home-kicker">Your streak</p>
-          <div className="streak-head">
-            <strong>This week</strong>
-            <span>
-              {loggedCount} of 7 days
-            </span>
-          </div>
-          <div className="week-days">
-            {week.map((day) => (
-              <span key={day.key} className="week-day">
-                {day.label}
-                <span className={day.logged ? "week-mark on" : "week-mark"}>{day.logged ? "✓" : ""}</span>
+        <section className="week-strip week-strip-photo" aria-label="This week">
+          <img className="home-tile-photo" src="/dashboard/streak-photo.jpg" alt="" aria-hidden="true" />
+          <div className="home-tile-shade" aria-hidden="true" />
+          <div className="home-tile-body">
+            <p className="home-kicker">Your Streak</p>
+            <div className="streak-head">
+              <strong>This week</strong>
+              <span>
+                {loggedCount} of 7 days
               </span>
-            ))}
+            </div>
+            <div className="week-days">
+              {week.map((day) => (
+                <span key={day.key} className="week-day">
+                  {day.label}
+                  <span className={day.logged ? "week-mark on" : "week-mark"}>{day.logged ? "✓" : ""}</span>
+                </span>
+              ))}
+            </div>
           </div>
         </section>
-        <Link className="find-quiet" href="/missions?view=find">
-          <span className="mission-tile" aria-hidden="true">
-            <SparkIcon />
-          </span>
-          <span>
+        <Link className="find-quiet find-quiet-photo" href="/missions?view=find">
+          <img className="home-tile-photo" src="/dashboard/next-challenge-photo.jpg" alt="" aria-hidden="true" />
+          <div className="home-tile-shade" aria-hidden="true" />
+          <span className="home-tile-body find-quiet-copy">
             <strong>Find your next challenge</strong>
             <p>Build a healthier routine with a new science-backed challenge.</p>
           </span>
@@ -57,7 +67,7 @@ export function MyMissions({
         <section className="card mission-empty dashboard-empty">
           <div>
             <h3>Choose your first challenge</h3>
-            <p>Pick one practical action, set a reminder, then mark Done today.</p>
+            <p>Pick one practical action, set a reminder, then mark complete or log today’s action.</p>
           </div>
           <Link className="btn-primary" href="/missions/get-started">
             Get into the loop
@@ -85,12 +95,22 @@ export function MyMissions({
 }
 
 function ActiveCard({ mission }: { mission: MemberMission }) {
+  const milestones = milestonePlanFor({ slug: mission.slug, name: mission.name });
+  const doneKeys = completedMilestoneKeys(mission.milestoneCompletions);
+  const milestone = milestones ? milestoneProgress(milestones, doneKeys) : null;
+  const nextStep = milestones ? nextMilestoneStep(milestones, doneKeys) : null;
   const day = missionDay(mission.startedAt, mission.durationDays);
-  const checkIn = nextCheckInWeek(mission.startedAt, mission.checkInWeeks);
-  const progress = Math.round((day / mission.durationDays) * 100);
+  const progress = milestone
+    ? milestone.percent
+    : Math.round((day / mission.durationDays) * 100);
   const withYou = withYouCopy(mission.withYou);
 
   const photo = challengePhoto(mission.slug);
+  const action = nextStep
+    ? { label: nextStep.ctaLabel }
+    : milestones
+      ? { label: "View milestones" }
+      : challengeCheckInCta({ slug: mission.slug, name: mission.name });
 
   return (
     <article className="home-mission">
@@ -102,7 +122,9 @@ function ActiveCard({ mission }: { mission: MemberMission }) {
           <Link href={`/missions/${mission.slug}`}>{mission.name}</Link>
         </h2>
         <p className="day-line">
-          Day {day} of {mission.durationDays}
+          {milestone
+            ? `${milestone.done} of ${milestone.total} milestones`
+            : `Day ${day} of ${mission.durationDays}`}
         </p>
         <div className="home-meter">
           <div className="progress" aria-hidden="true">
@@ -111,11 +133,10 @@ function ActiveCard({ mission }: { mission: MemberMission }) {
           <span>{progress}%</span>
         </div>
         {withYou ? <p className="stat-note home-note belonging-note">{withYou}</p> : null}
-        {checkIn ? <p className="stat-note home-note">Week {checkIn} check-in is ready.</p> : null}
       </div>
       <div className="home-action">
         <Link className="btn-quiet" href={`/missions/${mission.slug}`}>
-          Check-in
+          {action.label}
         </Link>
       </div>
     </article>
@@ -153,14 +174,6 @@ function ChallengeGlyph({ slug, target }: { slug: string; target: string }) {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M3 12.5h4.2l1.7-4.6 2.8 8.4L14 12.5H21" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function SparkIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 3.5 13.4 9 19 10.5 13.4 12 12 17.5 10.6 12 5 10.5 10.6 9 12 3.5Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
     </svg>
   );
 }

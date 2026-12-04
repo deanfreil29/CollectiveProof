@@ -1,6 +1,6 @@
 import { challengeBrief, type ChallengeBrief } from "./briefs.ts";
 
-export const SCIENCE_BACKED_LABEL = "Science-backed change";
+export const SCIENCE_BACKED_LABEL = "Science outcome";
 
 type MemberChangeScore = {
   clean: {
@@ -24,13 +24,115 @@ export function scienceBackedChange(slug: string) {
   }
 
   const direct = effectPhrase(brief);
-  const value = isMeasuredChange(direct) ? direct : qualitativeChange(brief);
+  const raw = isMeasuredChange(direct) ? direct : qualitativeChange(brief);
+  const value = compactMetric(raw ?? "");
 
   if (!value) {
     return null;
   }
 
-  return capitalize(tidy(value));
+  return value;
+}
+
+function compactMetric(text: string) {
+  const cleaned = tidy(text);
+
+  if (!cleaned) {
+    return null;
+  }
+
+  const dual = cleaned.match(
+    /(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)\s*mmHg(?:\s+lower\s+blood\s+pressure)?/i,
+  );
+
+  if (dual) {
+    return `−${dual[1]}/−${dual[2]} mmHg`;
+  }
+
+  const topBottom = cleaned.match(
+    /(\d+(?:\.\d+)?)\s*mmHg\s+lower\s+blood\s+pressure\s+on\s+the\s+top\s+number\s+and\s+about\s+(\d+(?:\.\d+)?)\s*mmHg\s+on\s+the\s+bottom/i,
+  );
+
+  if (topBottom) {
+    return `−${topBottom[1]}/−${topBottom[2]} mmHg`;
+  }
+
+  const bpRange = cleaned.match(
+    /(?:about\s+)?(\d+(?:\.\d+)?)\s+to\s+(\d+(?:\.\d+)?)\s*mmHg(?:\s+lower\s+blood\s+pressure)?/i,
+  );
+
+  if (bpRange && /mmHg/i.test(cleaned)) {
+    return `−${bpRange[1]} to −${bpRange[2]} mmHg`;
+  }
+
+  const bpSingle = cleaned.match(/(?:about\s+)?(\d+(?:\.\d+)?)\s*mmHg(?:\s+lower\s+blood\s+pressure)?/i);
+
+  if (bpSingle && /mmHg/i.test(cleaned) && !/mg\/dL|%/i.test(cleaned.split(/and/i)[0] ?? "")) {
+    const per = cleaned.match(/per\s+([^.,]+)/i);
+    return per ? `−${bpSingle[1]} mmHg / ${tidy(per[1])}` : `−${bpSingle[1]} mmHg`;
+  }
+
+  const ldlRange = cleaned.match(
+    /(?:about\s+)?(\d+(?:\.\d+)?)\s+to\s+(\d+(?:\.\d+)?)\s*(mg\/dL|%)\s+(?:lower|higher)\s+LDL/i,
+  );
+
+  if (ldlRange) {
+    const unit = ldlRange[3] === "%" ? "%" : "mg/dL";
+    const sign = /higher/i.test(cleaned) ? "+" : "−";
+    return `${sign}${ldlRange[1]} to ${sign}${ldlRange[2]}${unit === "%" ? "%" : ` ${unit}`} LDL`;
+  }
+
+  const ldlSingle = cleaned.match(/(?:about\s+)?(\d+(?:\.\d+)?)\s*(mg\/dL|%)\s+(?:lower|higher)\s+LDL/i);
+
+  if (ldlSingle) {
+    const unit = ldlSingle[2] === "%" ? "%" : "mg/dL";
+    const sign = /higher/i.test(cleaned) ? "+" : "−";
+    // Filtered-coffee briefs describe unfiltered as higher; tile shows the filtered benefit.
+    if (/higher/i.test(cleaned) && /filter/i.test(cleaned)) {
+      return `−${ldlSingle[1]}${unit === "%" ? "%" : ` ${unit}`} LDL`;
+    }
+    return `${sign}${ldlSingle[1]}${unit === "%" ? "%" : ` ${unit}`} LDL`;
+  }
+
+  const triRange = cleaned.match(
+    /(?:about\s+)?(\d+(?:\.\d+)?)\s*(?:%|mg\/dL)?\s+to\s+(\d+(?:\.\d+)?)\s*(%|mg\/dL)\s+lower\s+triglycerides/i,
+  );
+
+  if (triRange) {
+    const unit = triRange[3] === "%" ? "%" : "mg/dL";
+    return `−${triRange[1]} to −${triRange[2]}${unit === "%" ? "%" : ` ${unit}`} TG`;
+  }
+
+  const triSingle = cleaned.match(/(?:about\s+)?(\d+(?:\.\d+)?)\s*(%|mg\/dL)\s+lower\s+triglycerides/i);
+
+  if (triSingle) {
+    const unit = triSingle[2] === "%" ? "%" : "mg/dL";
+    return `−${triSingle[1]}${unit === "%" ? "%" : ` ${unit}`} TG`;
+  }
+
+  if (/large drop in heart attack and stroke risk/i.test(cleaned)) {
+    return "Large CV risk drop";
+  }
+
+  if (/lower cardiovascular risk/i.test(cleaned)) {
+    return "Lower CV risk";
+  }
+
+  if (/linked with/i.test(cleaned)) {
+    const linked = cleaned.match(/linked with\s+(.+)/i);
+    if (linked) {
+      const short = tidy(linked[1]).replace(/\s+when\s+.*/i, "");
+      if (short.length <= 28) {
+        return capitalize(short);
+      }
+    }
+  }
+
+  if (cleaned.length <= 28) {
+    return capitalize(cleaned);
+  }
+
+  return capitalize(cleaned.slice(0, 28).replace(/\s+\S*$/, "").trim());
 }
 
 function effectPhrase(brief: ChallengeBrief) {

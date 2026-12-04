@@ -48,7 +48,7 @@ function ScoreCard({ gauge }: { gauge: GaugeView }) {
 }
 
 function cardParts(gauge: GaugeView) {
-  if (gauge.label === "Community score") {
+  if (gauge.label === "Community grade") {
     const match = /^★\s+(\S+)\s+·\s+(\d+\s+ratings?)$/.exec(gauge.value);
 
     if (match) {

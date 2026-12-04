@@ -56,11 +56,11 @@ export function GetStarted({
       <header className="stack">
         <p className="home-kicker">First session</p>
         <h1 className="page-title">Get into the loop</h1>
-        <p>Three short steps: pick a challenge, set a reminder, then log numbers or mark Done today.</p>
+        <p>Three short steps: pick a challenge, set a reminder, then mark complete or log today’s action.</p>
         <ol className="get-started-steps" aria-label="Get started steps">
           <li aria-current={step === 1 ? "step" : undefined}>1. Challenge</li>
           <li aria-current={step === 2 ? "step" : undefined}>2. Reminder</li>
-          <li aria-current={step === 3 ? "step" : undefined}>3. Numbers or Done today</li>
+          <li aria-current={step === 3 ? "step" : undefined}>3. Mark complete or log</li>
         </ol>
       </header>
 
@@ -107,7 +107,7 @@ export function GetStarted({
 
       {step === 3 ? (
         <section className="card stack">
-          <h2>{needsBaseline ? "Log baseline vitals" : "Mark Done today"}</h2>
+          <h2>{needsBaseline ? "Log baseline vitals" : "Mark Complete"}</h2>
           {needsBaseline ? (
             <>
               <p className="stat-note">
@@ -124,11 +124,11 @@ export function GetStarted({
               />
             </>
           ) : (
-            <p className="stat-note">Open your challenge and tap Done today once you’ve completed today’s action.</p>
+            <p className="stat-note">Open your challenge and tap Mark Complete or the Log action once you’ve done today’s step.</p>
           )}
           {activeSlug ? (
             <Link className="btn-primary" href={`/missions/${activeSlug}`}>
-              Open challenge · Done today
+              Open challenge
             </Link>
           ) : (
             <Link className="btn-primary" href="/missions">

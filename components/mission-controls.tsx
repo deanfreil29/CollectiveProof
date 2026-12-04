@@ -4,18 +4,20 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, type FormEvent } from "react";
 
-import { localToday, nextCheckInWeek } from "@/lib/missions/progress";
+import { localToday } from "@/lib/missions/progress";
 
 export function StartMission({
   missionId,
   nextHref,
   hero = false,
   formId,
+  formOnly = false,
 }: {
   missionId: string;
   nextHref?: string;
   hero?: boolean;
   formId?: string;
+  formOnly?: boolean;
 }) {
   const router = useRouter();
   const pendingRef = useRef(false);
@@ -56,6 +58,19 @@ export function StartMission({
       pendingRef.current = false;
       setPending(false);
     }
+  }
+
+  if (formOnly) {
+    return (
+      <>
+        <form id={formId} className="sr-only" onSubmit={(event) => void start(event)} aria-label="Start challenge">
+          <button type="submit" disabled={pending}>
+            {pending ? "Starting…" : "Start challenge"}
+          </button>
+        </form>
+        {message ? <p className="form-error">{message}</p> : null}
+      </>
+    );
   }
 
   const startButton = (
@@ -102,8 +117,8 @@ export function StartMission({
 export function DoneButton({
   enrollmentId,
   done,
-  idle = "Done today",
-  doneLabel = "Done today",
+  idle = "Mark Complete",
+  doneLabel = "Complete",
   doneHref,
 }: {
   enrollmentId: string;
@@ -163,74 +178,6 @@ function CheckIcon() {
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
       <path d="M3.2 8.3 6.3 11.2 12.8 4.6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
-  );
-}
-
-export function CheckInForm({
-  enrollmentId,
-  startedAt,
-  weeks,
-}: {
-  enrollmentId: string;
-  startedAt: string;
-  weeks: number[];
-}) {
-  const week = nextCheckInWeek(startedAt, weeks);
-  const router = useRouter();
-  const [difficulty, setDifficulty] = useState(0);
-  const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState("");
-
-  if (!week) {
-    return null;
-  }
-
-  async function save() {
-    setPending(true);
-    setMessage("");
-
-    try {
-      const response = await fetch("/api/missions/check-in", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          enrollmentId,
-          today: localToday(),
-          week,
-          difficulty,
-          readings: [],
-        }),
-      });
-      const body = (await response.json()) as { ok?: boolean; message?: string };
-
-      if (!response.ok || !body.ok) {
-        setMessage(body.message || "Something went wrong. Try again.");
-        return;
-      }
-
-      router.refresh();
-    } finally {
-      setPending(false);
-    }
-  }
-
-  return (
-    <section className="card stack">
-      <h2>Week {week} check-in</h2>
-      <p>How hard was this week? Log this week’s numbers in the form below.</p>
-      <div className="pill-row" role="group" aria-label="How hard was this week?">
-        {[1, 2, 3, 4, 5].map((value) => (
-          <button key={value} type="button" className="pill" aria-pressed={difficulty === value} onClick={() => setDifficulty(value)}>
-            {value}
-          </button>
-        ))}
-      </div>
-      <p className="stat-note">1 is very hard. 5 is very easy.</p>
-      {message ? <p className="form-error">{message}</p> : null}
-      <button type="button" className="btn-primary" onClick={save} disabled={pending || difficulty < 1}>
-        {pending ? "Saving…" : "Save check-in"}
-      </button>
-    </section>
   );
 }
 
