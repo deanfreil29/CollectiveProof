@@ -34,10 +34,10 @@ export function ReviewBoard({
     focus === "cholesterol" ? "cholesterol" : "blood_pressure",
   );
   const [category, setCategory] = useState<(typeof categories)[number]["id"]>("all");
-  const [query, setQuery] = useState("");
   const [sort, setSort] = useState<(typeof sortOptions)[number]["id"]>("science");
   const [sortOpen, setSortOpen] = useState(false);
-  const filterRef = useRef<HTMLDivElement>(null);
+  const sortRef = useRef<HTMLDivElement>(null);
+  const sortLabel = sortOptions.find((option) => option.id === sort)?.label ?? "Sort";
 
   useEffect(() => {
     if (!sortOpen) {
@@ -45,7 +45,7 @@ export function ReviewBoard({
     }
 
     function closeOnOutsideClick(event: PointerEvent) {
-      if (event.target instanceof Node && !filterRef.current?.contains(event.target)) {
+      if (event.target instanceof Node && !sortRef.current?.contains(event.target)) {
         setSortOpen(false);
       }
     }
@@ -64,18 +64,16 @@ export function ReviewBoard({
       document.removeEventListener("keydown", closeOnEscape);
     };
   }, [sortOpen]);
-  const visible = useMemo(() => {
-    const term = query.trim().toLowerCase();
 
+  const visible = useMemo(() => {
     return items
       .filter((item) => {
         const matchesCondition = item.conditions.includes(condition);
         const matchesCategory = category === "all" || (item.type !== "community" && item.category === category);
-        const haystack = `${item.name} ${item.drugClass ?? ""}`.toLowerCase();
-        return matchesCondition && matchesCategory && (!term || haystack.includes(term));
+        return matchesCondition && matchesCategory;
       })
       .sort((a, b) => compareReviews(a, b, sort));
-  }, [category, condition, items, query, sort]);
+  }, [category, condition, items, sort]);
 
   return (
     <div className="review-page">
@@ -85,52 +83,27 @@ export function ReviewBoard({
           <p className="page-kicker">Numbered from the strongest science grade. Switch the order to rank by another score.</p>
         </div>
         <div className="review-tools">
-          <label className="search review-search">
-            <span className="sr-only">Search reviews</span>
-            <span className="search-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24">
-                <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" />
-                <path d="M16 16.5 20 20.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-              </svg>
-            </span>
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search the proof board"
-              type="search"
-            />
-            {query ? (
-              <button className="review-search-clear" type="button" aria-label="Clear review search" onClick={() => setQuery("")}>
-                <CloseIcon />
-              </button>
-            ) : null}
-          </label>
-          <div ref={filterRef} className="review-filter">
+          <div className="catalog-sort-menu" ref={sortRef}>
             <button
-              className="review-filter-button"
               type="button"
+              className="catalog-sort-button"
               aria-expanded={sortOpen}
               aria-controls="review-sort-menu"
               onClick={() => setSortOpen((open) => !open)}
             >
-              <FilterIcon />
               <span>Sort</span>
+              <span className="catalog-sort-current">{sortLabel}</span>
               <ChevronIcon />
             </button>
             {sortOpen ? (
-              <div id="review-sort-menu" className="review-filter-menu">
-                <div className="review-filter-menu-head">
-                  <span>Rank by</span>
-                  <button type="button" aria-label="Close sort menu" onClick={() => setSortOpen(false)}>
-                    <CloseIcon />
-                  </button>
-                </div>
+              <div id="review-sort-menu" className="catalog-sort-pop" role="menu" aria-label="Sort proof board">
                 {sortOptions.map((option) => (
                   <button
                     key={option.id}
                     type="button"
-                    className="review-filter-option"
-                    aria-pressed={sort === option.id}
+                    className="catalog-sort-option"
+                    role="menuitemradio"
+                    aria-checked={sort === option.id}
                     onClick={() => {
                       setSort(option.id);
                       setSortOpen(false);
@@ -165,7 +138,7 @@ export function ReviewBoard({
       <section className="stack" aria-labelledby="top-reviewed">
         <h2 id="top-reviewed">Ranked challenges</h2>
         {visible.length === 0 ? (
-          <p className="card">{emptyCopy(query, category)}</p>
+          <p className="card">{emptyCopy(category)}</p>
         ) : (
           <div className="review-scroll">
             <div className="review-head" aria-hidden="true">
@@ -247,14 +220,6 @@ function communityEffect(item: ReviewListItem) {
   return item.score.lowerIsBetter ? -change : change;
 }
 
-function FilterIcon() {
-  return (
-    <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 function ChevronIcon() {
   return (
     <svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true">
@@ -263,29 +228,15 @@ function ChevronIcon() {
   );
 }
 
-function CloseIcon() {
-  return (
-    <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true">
-      <path d="m6 6 8 8M14 6l-8 8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 function CheckIcon() {
   return (
-    <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true">
+    <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
       <path d="m4 10 4 4 8-8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
-function emptyCopy(query: string, category: (typeof categories)[number]["id"]) {
-  const trimmed = query.trim();
-
-  if (trimmed) {
-    return `No challenges match “${trimmed}”.`;
-  }
-
+function emptyCopy(category: (typeof categories)[number]["id"]) {
   if (category === "all") {
     return "Nothing in this list yet.";
   }

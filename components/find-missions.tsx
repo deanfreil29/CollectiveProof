@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { BloodPressureCuffIcon, BloodTestTubeIcon, SugarPileIcon } from "@/components/condition-icons";
-import { LogReadingButton } from "@/components/log-reading-button";
 import { MissionArt } from "@/components/mission-art";
 import { withYouCopy } from "@/lib/engagement/present";
 import type { CatalogMission, MemberMission } from "@/lib/missions/types";
@@ -29,12 +28,10 @@ export function FindMissions({
   missions,
   enrollments,
   scores = [],
-  unitPreference,
 }: {
   missions: CatalogMission[];
   enrollments: MemberMission[];
   scores?: ReviewListItem[];
-  unitPreference: "mg_dl" | "mmol_l";
 }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
@@ -48,9 +45,6 @@ export function FindMissions({
   const activeBySlug = new Map(
     enrollments.filter((mission) => mission.status === "active").map((mission) => [mission.slug, mission]),
   );
-  const shareChallenges = enrollments
-    .filter((mission) => mission.status === "active")
-    .map((mission) => ({ id: mission.id, name: mission.name, target: mission.target }));
 
   const curated = useMemo(() => {
     const joinedSlugs = new Set(joinedKey ? joinedKey.split("|") : []);
@@ -140,8 +134,6 @@ export function FindMissions({
                 mission={mission}
                 score={scoreFor(scores, mission.slug)}
                 enrollment={activeBySlug.get(mission.slug)}
-                unitPreference={unitPreference}
-                challenges={shareChallenges}
               />
             ))}
           </div>
@@ -155,21 +147,13 @@ function ChallengeCard({
   mission,
   score,
   enrollment,
-  unitPreference,
-  challenges,
 }: {
   mission: CatalogMission;
   score: Scorecard | undefined;
   enrollment: MemberMission | undefined;
-  unitPreference: "mg_dl" | "mmol_l";
-  challenges: { id: string; name: string; target: string }[];
 }) {
   const evidence = evidenceLabel(score?.science);
   const withYou = withYouCopy(mission.withYou || enrollment?.withYou);
-
-  const sameKind = challenges.filter((item) =>
-    mission.target === "blood_pressure" ? item.target === "blood_pressure" : item.target !== "blood_pressure",
-  );
 
   return (
     <article className="protocol-tile">
@@ -189,15 +173,9 @@ function ChallengeCard({
       </Link>
       <div className="protocol-action">
         {enrollment ? (
-          <LogReadingButton
-            condition={mission.target === "blood_pressure" ? "blood_pressure" : "cholesterol"}
-            unitPreference={unitPreference}
-            challenges={sameKind}
-            label="Check in"
-            title="Log reading"
-            detail={mission.name}
-            buttonClass="check-in-protocol"
-          />
+          <Link className="check-in-protocol" href={`/missions/${mission.slug}`}>
+            Check in
+          </Link>
         ) : (
           <Link className="view-protocol" href={`/missions/${mission.slug}`}>
             View challenge

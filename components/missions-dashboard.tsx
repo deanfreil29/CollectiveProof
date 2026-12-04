@@ -139,7 +139,6 @@ export function MissionsDashboard({
           missions={missions}
           enrollments={enrollments}
           scores={scores}
-          unitPreference={unitPreference}
         />
       </div>
     );
