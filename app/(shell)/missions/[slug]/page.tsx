@@ -29,7 +29,7 @@ import { ldlRetestDay } from "@/lib/missions/marks";
 import { challengePhoto } from "@/components/mission-art";
 import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 import { memberOrScienceGauges } from "@/components/member-or-science-change";
-import { SCIENCE_BACKED_NOTE, hasMemberReportedChange, scienceBackedChange } from "@/lib/missions/science-change";
+import { hasMemberReportedChange, scienceBackedChange } from "@/lib/missions/science-change";
 import { emptyScore, gaugesFor, outcomeNote } from "@/lib/reviews/present";
 import { loadReviewCatalog } from "@/lib/reviews/load";
 
@@ -148,7 +148,6 @@ export default async function MissionPage({
           </div>
         </div>
         {memberReady && listed ? <p className="challenge-outcome-note">{outcomeNote(listed)}</p> : null}
-        {scienceChange ? <p className="challenge-outcome-note">{SCIENCE_BACKED_NOTE}</p> : null}
         {note ? <p className="protocol-summary">{note}</p> : null}
       </div>
       {mission.proposer ? <p>Proposed by {mission.proposer}</p> : null}

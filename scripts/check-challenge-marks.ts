@@ -38,4 +38,26 @@ assert.equal(mealGuide("psyllium-10g-a-day"), null);
 assert.equal(mealGuide("30-minute-daily-walk"), null);
 assert.equal(mealGuide("plant-sterols-2g-a-day")?.shopping[0].includes("plant sterols"), true);
 
+const potassium = mealGuide("potassium-rich-foods");
+assert.ok(potassium);
+assert.ok((potassium?.shopping.length ?? 0) >= 10);
+assert.ok((potassium?.meals.length ?? 0) >= 4);
+const potassiumShop = potassium?.shopping.join("\n").toLowerCase() ?? "";
+for (const needle of [
+  "banana",
+  "orange",
+  "potato",
+  "sweet potato",
+  "tomato",
+  "leafy",
+  "avocado",
+  "yogurt",
+  "bean",
+  "fish",
+  "nut",
+  "2,000 mg",
+]) {
+  assert.match(potassiumShop, new RegExp(needle.replace(",", "\\,")), `potassium shopping missing ${needle}`);
+}
+
 console.log("challenge mark checks passed");

@@ -12,9 +12,9 @@ export type ChallengeBrief = {
 };
 
 const FITNESS_RESOURCE_TIPS = [
-  "Race and charity-walk sign-ups: [Active.com running events](https://www.active.com/running), [Running in the USA](https://www.runningintheusa.com/), free weekly [parkrun 5Ks](https://www.parkrun.us/), and [American Heart Association events](https://www.heart.org/en/get-involved/events).",
-  "Find a gym or instructor-led class: [ClassPass](https://www.classpass.com/), [Mindbody class search](https://www.mindbodyonline.com/explore), [YMCA Find a Y](https://www.ymca.org/find-your-y), [Planet Fitness gym locator](https://www.planetfitness.com/gyms), and local walking groups on [Meetup](https://www.meetup.com/find/?keywords=walking).",
-  "Studios and specialty fitness: [Barry’s](https://www.barrys.com/), [F45 Training](https://f45training.com/), [Orangetheory](https://www.orangetheory.com/), and yoga studios via the [Yoga Alliance directory](https://www.yogaalliance.org/Directory).",
+  "Race and charity-walk sign-ups: [Active.com](https://www.active.com/), [RunSignUp](https://runsignup.com/), [Running in the USA](https://www.runningintheusa.com/), free weekly [parkrun](https://www.parkrun.us/), and [American Heart Association](https://www.heart.org/).",
+  "Find a gym or instructor-led class: [ClassPass](https://www.classpass.com/), [Mindbody](https://www.mindbodyonline.com/), [YMCA](https://www.ymca.org/), [Planet Fitness](https://www.planetfitness.com/), [Gold’s Gym](https://www.goldsgym.com/), gym search on [Google Maps](https://www.google.com/maps/search/gyms), and local walks on [Meetup](https://www.meetup.com/).",
+  "Studios and specialty fitness: [Barry’s](https://www.barrys.com/), [F45 Training](https://f45training.com/), [Orangetheory](https://www.orangetheory.com/), [Club Pilates](https://www.clubpilates.com/), and yoga via [Yoga Alliance](https://yogaalliance.org/) or [YogaWorks](https://yogaworks.com/).",
 ];
 
 const AEROBIC_SCIENCE: Pick<
@@ -611,6 +611,8 @@ const briefs: Record<string, ChallengeBrief> = {
     advice: [
       "Sit quietly for about 15 minutes and repeat a calming word or phrase. Transcendental meditation is a specific taught practice and is the form studied most often for blood pressure.",
       "Use it alongside the eating and activity steps. It is not a replacement for prescribed medicine.",
+      "Guided meditation apps: [Headspace](https://www.headspace.com/), [Calm](https://www.calm.com/), [Insight Timer](https://insighttimer.com/), [Ten Percent Happier](https://www.tenpercent.com/), and [Waking Up](https://www.wakingup.com/).",
+      "Studios and taught programs: [Transcendental Meditation](https://www.tm.org/), class and studio search on [Mindbody](https://www.mindbodyonline.com/) or [ClassPass](https://www.classpass.com/), local groups on [Meetup](https://www.meetup.com/), and free UCLA [Mindful Awareness](https://www.uclahealth.org/) resources.",
     ],
   },
   "slow-breathing": {

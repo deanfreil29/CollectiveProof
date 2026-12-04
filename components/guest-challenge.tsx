@@ -14,7 +14,7 @@ import { dailyInstructionsFrom } from "@/lib/missions/daily-instructions";
 import { mealGuide } from "@/lib/missions/meal-guides";
 import { ldlRetestDay } from "@/lib/missions/marks";
 import { loadPublicMission } from "@/lib/missions/public";
-import { SCIENCE_BACKED_NOTE, hasMemberReportedChange, scienceBackedChange } from "@/lib/missions/science-change";
+import { hasMemberReportedChange, scienceBackedChange } from "@/lib/missions/science-change";
 import { sourceLabel } from "@/lib/experiments/types";
 import { emptyScore, gaugesFor, outcomeNote } from "@/lib/reviews/present";
 import { loadReviewCatalog } from "@/lib/reviews/load";
@@ -80,7 +80,6 @@ export async function GuestChallenge({ slug }: { slug: string }) {
           </div>
         </div>
         {memberReady && listed ? <p className="challenge-outcome-note">{outcomeNote(listed)}</p> : null}
-        {scienceChange ? <p className="challenge-outcome-note">{SCIENCE_BACKED_NOTE}</p> : null}
         {note ? <p className="protocol-summary">{note}</p> : null}
       </div>
       {mission.type === "community" && mission.status === "unlisted" ? (
