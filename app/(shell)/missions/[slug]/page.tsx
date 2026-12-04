@@ -206,12 +206,16 @@ export default async function MissionPage({
                 }
               />
             ) : (
-              <DayGrid
-                duration={mission.days}
-                title={`${mission.days}-Day Challenge`}
-                startFormId={canStart ? `start-${mission.id}` : undefined}
-                actions={showStart ? <StartMission missionId={mission.id} formId={`start-${mission.id}`} /> : null}
-              />
+              <>
+                {showStart ? (
+                  <StartMission missionId={mission.id} formId={`start-${mission.id}`} formOnly />
+                ) : null}
+                <DayGrid
+                  duration={mission.days}
+                  title={`${mission.days}-Day Challenge`}
+                  startFormId={canStart ? `start-${mission.id}` : undefined}
+                />
+              </>
             )}
             {active && enrollment ? (
               <CheckInForm enrollmentId={enrollment.id} startedAt={enrollment.startedAt} weeks={enrollment.checkInWeeks} />

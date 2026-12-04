@@ -11,11 +11,13 @@ export function StartMission({
   nextHref,
   hero = false,
   formId,
+  formOnly = false,
 }: {
   missionId: string;
   nextHref?: string;
   hero?: boolean;
   formId?: string;
+  formOnly?: boolean;
 }) {
   const router = useRouter();
   const pendingRef = useRef(false);
@@ -56,6 +58,19 @@ export function StartMission({
       pendingRef.current = false;
       setPending(false);
     }
+  }
+
+  if (formOnly) {
+    return (
+      <>
+        <form id={formId} className="sr-only" onSubmit={(event) => void start(event)} aria-label="Start challenge">
+          <button type="submit" disabled={pending}>
+            {pending ? "Starting…" : "Start challenge"}
+          </button>
+        </form>
+        {message ? <p className="form-error">{message}</p> : null}
+      </>
+    );
   }
 
   const startButton = (
