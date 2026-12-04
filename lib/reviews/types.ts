@@ -59,9 +59,14 @@ export type ProofStanding = {
   completed: number;
   bp140: boolean;
   bp130: boolean;
+  bp120: boolean;
+  tg150: boolean;
   ldl100: boolean;
   ldl70: boolean;
   ldl55: boolean;
+  apob100: boolean;
+  apob70: boolean;
+  apob55: boolean;
 };
 
 export type PublicReview = {
