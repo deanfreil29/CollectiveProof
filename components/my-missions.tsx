@@ -5,6 +5,12 @@ import Link from "next/link";
 import { challengePhoto } from "@/components/mission-art";
 import { withYouCopy } from "@/lib/engagement/present";
 import { challengeCheckInCta } from "@/lib/missions/check-in-cta";
+import {
+  completedMilestoneKeys,
+  milestonePlanFor,
+  milestoneProgress,
+  nextMilestoneStep,
+} from "@/lib/missions/milestones";
 import { missionDay, weekMarks } from "@/lib/missions/progress";
 import type { MemberMission } from "@/lib/missions/types";
 
@@ -89,12 +95,22 @@ export function MyMissions({
 }
 
 function ActiveCard({ mission }: { mission: MemberMission }) {
+  const milestones = milestonePlanFor({ slug: mission.slug, name: mission.name });
+  const doneKeys = completedMilestoneKeys(mission.milestoneCompletions);
+  const milestone = milestones ? milestoneProgress(milestones, doneKeys) : null;
+  const nextStep = milestones ? nextMilestoneStep(milestones, doneKeys) : null;
   const day = missionDay(mission.startedAt, mission.durationDays);
-  const progress = Math.round((day / mission.durationDays) * 100);
+  const progress = milestone
+    ? milestone.percent
+    : Math.round((day / mission.durationDays) * 100);
   const withYou = withYouCopy(mission.withYou);
 
   const photo = challengePhoto(mission.slug);
-  const action = challengeCheckInCta({ slug: mission.slug, name: mission.name });
+  const action = nextStep
+    ? { label: nextStep.ctaLabel }
+    : milestones
+      ? { label: "View milestones" }
+      : challengeCheckInCta({ slug: mission.slug, name: mission.name });
 
   return (
     <article className="home-mission">
@@ -106,7 +122,9 @@ function ActiveCard({ mission }: { mission: MemberMission }) {
           <Link href={`/missions/${mission.slug}`}>{mission.name}</Link>
         </h2>
         <p className="day-line">
-          Day {day} of {mission.durationDays}
+          {milestone
+            ? `${milestone.done} of ${milestone.total} milestones`
+            : `Day ${day} of ${mission.durationDays}`}
         </p>
         <div className="home-meter">
           <div className="progress" aria-hidden="true">

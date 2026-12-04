@@ -5,6 +5,7 @@ import { AccountGate } from "@/components/account-gate";
 import { ChallengeBriefView } from "@/components/challenge-brief";
 import { DailyInstructionsView } from "@/components/daily-instructions";
 import { DayGrid } from "@/components/day-grid";
+import { MilestoneBoard } from "@/components/milestone-board";
 import { memberOrScienceGauges } from "@/components/member-or-science-change";
 import { challengePhoto } from "@/components/mission-art";
 import { ScoreGauges } from "@/components/score-gauges";
@@ -12,6 +13,7 @@ import { MedicalDisclaimer } from "@/components/status-screens";
 import { challengeBrief } from "@/lib/missions/briefs";
 import { dailyInstructionsFrom } from "@/lib/missions/daily-instructions";
 import { mealGuide } from "@/lib/missions/meal-guides";
+import { milestonePlanFor } from "@/lib/missions/milestones";
 import { loadPublicMission } from "@/lib/missions/public";
 import { hasMemberReportedChange, scienceBackedChange } from "@/lib/missions/science-change";
 import { sourceLabel } from "@/lib/experiments/types";
@@ -58,6 +60,7 @@ export async function GuestChallenge({ slug }: { slug: string }) {
   const gauges = memberOrScienceGauges(gaugesFor(scored), scienceChange);
   const photo = challengePhoto(mission.slug);
   const pending = daily ? null : pendingInstructions(scriptParagraphs, steps);
+  const milestones = milestonePlanFor({ slug: mission.slug, name: mission.name });
 
   return (
     <div className="challenge-page">
@@ -99,7 +102,11 @@ export async function GuestChallenge({ slug }: { slug: string }) {
             <p>{warning}</p>
           </section>
         ) : null}
-        <DayGrid duration={mission.days} title={`${mission.days}-Day Challenge`} />
+        {milestones ? (
+          <MilestoneBoard plan={milestones} />
+        ) : (
+          <DayGrid duration={mission.days} title={`${mission.days}-Day Challenge`} />
+        )}
         <AccountGate
           heading="h2"
           title="Log in to start"

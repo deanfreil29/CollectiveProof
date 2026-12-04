@@ -9,6 +9,7 @@ import { DailyInstructionsView } from "@/components/daily-instructions";
 import { DayGrid } from "@/components/day-grid";
 import { FlagButton } from "@/components/flag-button";
 import { FinishMission } from "@/components/finish-mission";
+import { MilestoneBoard } from "@/components/milestone-board";
 import { ReminderForm, StartMission } from "@/components/mission-controls";
 import { PrivatePlan } from "@/components/private-plan";
 import { ScoreGauges } from "@/components/score-gauges";
@@ -18,6 +19,7 @@ import { loadChallengePosts } from "@/lib/discussions/load";
 import { challengeCheckInCta } from "@/lib/missions/check-in-cta";
 import { loadMission } from "@/lib/missions/load";
 import { loadPublicMission } from "@/lib/missions/public";
+import { completedMilestoneKeys, milestonePlanFor } from "@/lib/missions/milestones";
 import { checkedToday } from "@/lib/missions/progress";
 import { sourceLabel } from "@/lib/experiments/types";
 import { challengeBrief } from "@/lib/missions/briefs";
@@ -74,6 +76,7 @@ export default async function MissionPage({
   const enrollment = loaded.enrollment;
   const active = enrollment?.status === "active";
   const dailyAction = challengeCheckInCta({ slug: mission.slug, name: mission.name });
+  const milestones = milestonePlanFor({ slug: mission.slug, name: mission.name });
   const scriptParagraphs = readableScript(mission.instructions, mission.type);
   const steps =
     mission.type === "community"
@@ -178,43 +181,72 @@ export default async function MissionPage({
         <div className="challenge-columns">
           <div className="challenge-main">
             {enrollment ? (
-              <DayGrid
-                startedAt={enrollment.startedAt}
-                duration={mission.days}
-                logDates={enrollment.logDates}
-                skipDates={enrollment.skipDates}
-                title={`${mission.days}-Day Challenge`}
-                plan={
-                  <PrivatePlan
-                    key={`${enrollment.id}:${enrollment.privatePlan ?? ""}`}
-                    enrollmentId={enrollment.id}
-                    initial={enrollment.privatePlan}
-                  />
-                }
-                actions={
-                  active ? (
-                    <FinishMission
+              milestones ? (
+                <MilestoneBoard
+                  plan={milestones}
+                  completedKeys={completedMilestoneKeys(enrollment.milestoneCompletions)}
+                  enrollmentId={enrollment.id}
+                  active={active}
+                  planSlot={
+                    <PrivatePlan
+                      key={`${enrollment.id}:${enrollment.privatePlan ?? ""}`}
                       enrollmentId={enrollment.id}
-                      checkedIn={checkedToday(enrollment.logDates)}
-                      skippedToday={checkedToday(enrollment.skipDates)}
-                      skipsUsed={enrollment.skipDates.length}
-                      checkInLabel={dailyAction.label}
-                      checkedInLabel={dailyAction.doneLabel}
-                      reminder={<ReminderForm initial={loaded.reminder} />}
+                      initial={enrollment.privatePlan}
                     />
-                  ) : null
-                }
-              />
+                  }
+                  actions={
+                    active ? (
+                      <FinishMission
+                        enrollmentId={enrollment.id}
+                        dailyActions={false}
+                        reminder={<ReminderForm initial={loaded.reminder} />}
+                      />
+                    ) : null
+                  }
+                />
+              ) : (
+                <DayGrid
+                  startedAt={enrollment.startedAt}
+                  duration={mission.days}
+                  logDates={enrollment.logDates}
+                  skipDates={enrollment.skipDates}
+                  title={`${mission.days}-Day Challenge`}
+                  plan={
+                    <PrivatePlan
+                      key={`${enrollment.id}:${enrollment.privatePlan ?? ""}`}
+                      enrollmentId={enrollment.id}
+                      initial={enrollment.privatePlan}
+                    />
+                  }
+                  actions={
+                    active ? (
+                      <FinishMission
+                        enrollmentId={enrollment.id}
+                        checkedIn={checkedToday(enrollment.logDates)}
+                        skippedToday={checkedToday(enrollment.skipDates)}
+                        skipsUsed={enrollment.skipDates.length}
+                        checkInLabel={dailyAction.label}
+                        checkedInLabel={dailyAction.doneLabel}
+                        reminder={<ReminderForm initial={loaded.reminder} />}
+                      />
+                    ) : null
+                  }
+                />
+              )
             ) : (
               <>
                 {showStart ? (
                   <StartMission missionId={mission.id} formId={`start-${mission.id}`} formOnly />
                 ) : null}
-                <DayGrid
-                  duration={mission.days}
-                  title={`${mission.days}-Day Challenge`}
-                  startFormId={canStart ? `start-${mission.id}` : undefined}
-                />
+                {milestones ? (
+                  <MilestoneBoard plan={milestones} startFormId={canStart ? `start-${mission.id}` : undefined} />
+                ) : (
+                  <DayGrid
+                    duration={mission.days}
+                    title={`${mission.days}-Day Challenge`}
+                    startFormId={canStart ? `start-${mission.id}` : undefined}
+                  />
+                )}
               </>
             )}
             {guide}

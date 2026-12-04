@@ -14,6 +14,7 @@ export function FinishMission({
   reminder,
   checkInLabel = "Mark Complete",
   checkedInLabel = "Complete",
+  dailyActions = true,
 }: {
   enrollmentId: string;
   checkedIn?: boolean;
@@ -22,6 +23,8 @@ export function FinishMission({
   reminder?: ReactNode;
   checkInLabel?: string;
   checkedInLabel?: string;
+  /** Habit challenges show Mark Complete / Skip. Milestone challenges hide those. */
+  dailyActions?: boolean;
 }) {
   const router = useRouter();
   const checkingRef = useRef(false);
@@ -177,25 +180,29 @@ export function FinishMission({
     <div className="protocol-finish">
       <div className="protocol-actions">
         {reminder}
-        <button type="button" className="btn-primary protocol-submit" onClick={() => void checkIn()} disabled={checking || checked || skippedNow}>
-          <CheckIcon />
-          <span>{checked ? checkedInLabel : checking ? "Saving…" : checkInLabel}</span>
-        </button>
-        <button
-          type="button"
-          className="protocol-skip"
-          onClick={() => void skipDay()}
-          disabled={skipping || skippedNow || checked || left <= 0}
-        >
-          <span>{skippedNow ? "Skipped" : skipping ? "Saving…" : left <= 0 ? "No skips left" : "Skip today"}</span>
-        </button>
+        {dailyActions ? (
+          <>
+            <button type="button" className="btn-primary protocol-submit" onClick={() => void checkIn()} disabled={checking || checked || skippedNow}>
+              <CheckIcon />
+              <span>{checked ? checkedInLabel : checking ? "Saving…" : checkInLabel}</span>
+            </button>
+            <button
+              type="button"
+              className="protocol-skip"
+              onClick={() => void skipDay()}
+              disabled={skipping || skippedNow || checked || left <= 0}
+            >
+              <span>{skippedNow ? "Skipped" : skipping ? "Saving…" : left <= 0 ? "No skips left" : "Skip today"}</span>
+            </button>
+          </>
+        ) : null}
         <button type="button" className="protocol-leave" onClick={() => setOutcome("ended_early")}>
           <span>Leave Challenge</span>
         </button>
       </div>
-      {checkMessage ? <p className={checked ? "stat-note belonging-note" : "form-error"}>{checkMessage}</p> : null}
-      {skipNote ? <p className="stat-note">{skipNote}</p> : null}
-      {skipError ? <p className="form-error">{skipError}</p> : null}
+      {dailyActions && checkMessage ? <p className={checked ? "stat-note belonging-note" : "form-error"}>{checkMessage}</p> : null}
+      {dailyActions && skipNote ? <p className="stat-note">{skipNote}</p> : null}
+      {dailyActions && skipError ? <p className="form-error">{skipError}</p> : null}
       {outcome ? (
     <form className="card stack protocol-form" onSubmit={submit}>
       <h2>What stopped you?</h2>
