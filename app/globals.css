@@ -1818,10 +1818,10 @@ button:disabled {
 }
 
 .standing-badges li {
-  border: 1px solid #e4dfd8;
+  border: 1px solid #d8d0c8;
   border-radius: 999px;
-  background: transparent;
-  color: #5e5a56;
+  background: #f5f1ec;
+  color: #4f4a45;
   padding: 0.28rem 0.65rem;
   font-size: 0.8rem;
   font-weight: 700;

@@ -197,7 +197,7 @@ $$;
 
 -- ok is false when nobody is signed in, or the member is not active.
 -- rank is null when the score is 0. total counts members with a score above 0.
--- A stricter blood pressure or LDL goal also earns the looser goal. Points are not stacked.
+-- A stricter blood pressure, LDL, or ApoB goal also earns the looser goal. Points are not stacked.
 
 create or replace function public.my_proof_standing()
 returns jsonb
@@ -217,6 +217,44 @@ begin
     with scores as (
       select * from public.proof_member_scores()
     ),
+    bp_pair as (
+      select distinct on (systolic.member_id)
+        systolic.member_id,
+        systolic.value as systolic,
+        diastolic.value as diastolic
+      from public.readings systolic
+      join public.readings diastolic
+        on diastolic.member_id = systolic.member_id
+       and diastolic.metric = 'diastolic'
+       and diastolic.measured_at = systolic.measured_at
+      where systolic.member_id = auth.uid()
+        and systolic.metric = 'systolic'
+      order by systolic.member_id, systolic.measured_at desc
+    ),
+    tg_row as (
+      select distinct on (readings.member_id)
+        readings.member_id,
+        case
+          when readings.unit = 'mmol_l' then readings.value * 88.57396
+          else readings.value
+        end as mg
+      from public.readings
+      where readings.member_id = auth.uid()
+        and readings.metric = 'triglycerides'
+        and readings.unit in ('mg_dl', 'mmol_l')
+      order by readings.member_id, readings.measured_at desc
+    ),
+    apob_row as (
+      select distinct on (readings.member_id)
+        readings.member_id,
+        readings.value as mg
+      from public.readings
+      where readings.member_id = auth.uid()
+        and readings.metric = 'other'
+        and readings.unit = 'mg_dl'
+        and regexp_replace(lower(coalesce(readings.metric_label, '')), '[^a-z0-9]+', '', 'g') = 'apob'
+      order by readings.member_id, readings.measured_at desc
+    ),
     ranked as (
       select
         scores.member_id,
@@ -233,14 +271,22 @@ begin
       'total', (select count(*)::integer from scores where scores.score > 0),
       'score', coalesce(mine.score, 0),
       'completed', coalesce(mine.completed, 0),
+      'bp120', coalesce(bp_pair.systolic < 120 and bp_pair.diastolic < 70, false),
       'bp140', coalesce(mine.bp in ('130', '140'), false),
       'bp130', coalesce(mine.bp = '130', false),
+      'tg150', coalesce(tg_row.mg < 150, false),
       'ldl100', coalesce(mine.ldl in ('55', '70', '100'), false),
       'ldl70', coalesce(mine.ldl in ('55', '70'), false),
-      'ldl55', coalesce(mine.ldl = '55', false)
+      'ldl55', coalesce(mine.ldl = '55', false),
+      'apob100', coalesce(apob_row.mg < 100, false),
+      'apob70', coalesce(apob_row.mg < 70, false),
+      'apob55', coalesce(apob_row.mg < 55, false)
     )
     from mine
     left join ranked on ranked.member_id = mine.member_id
+    left join bp_pair on bp_pair.member_id = mine.member_id
+    left join tg_row on tg_row.member_id = mine.member_id
+    left join apob_row on apob_row.member_id = mine.member_id
   );
 
   return coalesce(result, jsonb_build_object('ok', false));

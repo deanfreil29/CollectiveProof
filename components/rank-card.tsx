@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { standingGoals } from "@/lib/reviews/standing";
 import { type ProofStanding } from "@/lib/reviews/types";
 import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 
@@ -25,13 +26,7 @@ export function RankCard({
 }
 
 function StandingBody({ standing }: { standing: ProofStanding }) {
-  const goals = [
-    { key: "bp140", earned: standing.bp140, label: "BP < 140/90" },
-    { key: "bp130", earned: standing.bp130, label: "BP < 130/80" },
-    { key: "ldl100", earned: standing.ldl100, label: "LDL < 100" },
-    { key: "ldl70", earned: standing.ldl70, label: "LDL < 70" },
-    { key: "ldl55", earned: standing.ldl55, label: "LDL < 55" },
-  ];
+  const goals = standingGoals(standing);
 
   return (
     <>
