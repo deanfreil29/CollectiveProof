@@ -48,7 +48,7 @@ function ScoreCard({ gauge }: { gauge: GaugeView }) {
 }
 
 function cardParts(gauge: GaugeView) {
-  if (gauge.label === "Community score") {
+  if (gauge.label === "Community grade") {
     const match = /^★\s+(\S+)\s+·\s+(\d+\s+ratings?)$/.exec(gauge.value);
 
     if (match) {
@@ -134,11 +134,11 @@ function miniKind(label: string) {
     return "science";
   }
 
-  if (label === "Science outcome") {
+  if (label === "Science change") {
     return "research";
   }
 
-  if (label === "Community outcome") {
+  if (label === "Community change") {
     return "effect";
   }
 

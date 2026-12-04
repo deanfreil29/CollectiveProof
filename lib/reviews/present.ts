@@ -79,7 +79,7 @@ export function outcomeNote(item: Pick<ReviewListItem, "kind" | "target" | "scor
 
 function scienceOutcomeGauge(outcome: ScienceOutcome): GaugeView {
   return {
-    label: "Science outcome",
+    label: "Science change",
     value: outcome.ready && outcome.label ? outcome.label : "Not reported yet",
     place: null,
     worseZone: false,
@@ -106,7 +106,7 @@ function starGauge(stars: number | null, count: number, mini: boolean): GaugeVie
   const shown = ready ? trimNumber(stars) : "";
 
   return {
-    label: "Community score",
+    label: "Community grade",
     value: ready ? (mini ? `★ ${shown}` : `★ ${shown} · ${counted(count, "rating", "ratings")}`) : mini ? "No ratings yet" : "Not enough data yet",
     place: ready ? clamp(stars / 5) : null,
     worseZone: false,
@@ -122,7 +122,7 @@ function outcomeGauge(item: Pick<ReviewListItem, "target" | "score">): GaugeView
     const improvement = item.score.lowerIsBetter ? -clean.medianPercent : clean.medianPercent;
 
     return {
-      label: "Community outcome",
+      label: "Community change",
       value: outcomeShort(item.target, clean),
       place: outcomePlace(improvement),
       worseZone: true,
@@ -132,7 +132,7 @@ function outcomeGauge(item: Pick<ReviewListItem, "target" | "score">): GaugeView
   }
 
   return {
-    label: "Community outcome",
+    label: "Community change",
     value: "Not enough data yet",
     place: null,
     worseZone: true,

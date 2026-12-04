@@ -18,9 +18,9 @@ const categories = [
 
 const sortOptions = [
   { id: "science", label: "Science grade" },
-  { id: "scienceOutcome", label: "Science outcome" },
-  { id: "member", label: "Community score" },
-  { id: "effect", label: "Community outcome" },
+  { id: "scienceOutcome", label: "Science change" },
+  { id: "member", label: "Community grade" },
+  { id: "effect", label: "Community change" },
 ] as const;
 
 export function ReviewBoard({
@@ -172,9 +172,9 @@ export function ReviewBoard({
               <span>#</span>
               <span>Challenge</span>
               <span>Science grade</span>
-              <span>Science outcome</span>
-              <span>Community score</span>
-              <span>Community outcome</span>
+              <span>Science change</span>
+              <span>Community grade</span>
+              <span>Community change</span>
             </div>
             <ul className="review-list">
               {visible.map((item, index) => (
