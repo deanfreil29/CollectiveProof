@@ -41,7 +41,7 @@ export function NumbersCard({
             {pressure.text ? (
               <>
                 <p className="stat-note">{pressure.averaged ? "7-day average" : "Latest"}</p>
-                <p className="stat-value">
+                <p className="stat-value stat-value-bp">
                   {pressure.text} <span className="stat-note">mmHg</span>
                 </p>
               </>

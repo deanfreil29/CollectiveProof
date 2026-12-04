@@ -1314,6 +1314,11 @@ button:disabled {
   line-height: 0.95;
 }
 
+.stat-value-bp {
+  font-size: clamp(1.55rem, 2.9vw, 1.9rem);
+  letter-spacing: -0.04em;
+}
+
 .stat-value .stat-note {
   font-size: 0.85rem;
   font-weight: 700;
