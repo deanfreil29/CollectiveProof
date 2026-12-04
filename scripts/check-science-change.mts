@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { challengeBrief, challengeSlugs } from "../lib/missions/briefs.ts";
 import {
   SCIENCE_BACKED_LABEL,
-  SCIENCE_BACKED_NOTE,
   hasMemberReportedChange,
   scienceBackedChange,
 } from "../lib/missions/science-change.ts";
@@ -27,7 +26,6 @@ const expected: Record<string, string> = {
 };
 
 assert.equal(SCIENCE_BACKED_LABEL, "Science-backed change");
-assert.equal(SCIENCE_BACKED_NOTE, "From research, not member results.");
 assert.equal(scienceBackedChange("not-a-challenge"), null);
 assert.equal(hasMemberReportedChange(undefined), false);
 assert.equal(hasMemberReportedChange({ clean: { ready: false, count: 0 } }), false);
@@ -96,6 +94,16 @@ for (const slug of fitnessSlugs) {
   assert.match(tips, /classpass\.com/i, slug);
   assert.match(tips, /barrys\.com/i, slug);
   assert.match(tips, /f45training\.com/i, slug);
+  assert.match(tips, /heart\.org\/?(\)|$)/i, slug);
+  assert.doesNotMatch(tips, /heart\.org\/en\/get-involved\/events/i, slug);
+  assert.doesNotMatch(tips, /yogaalliance\.org\/Directory/i, slug);
+}
+
+const meditationTips = challengeBrief("daily-meditation")?.advice.join("\n") ?? "";
+const meditationLinks = meditationTips.match(/https:\/\/[^\s)]+/g) ?? [];
+assert.ok(meditationLinks.length >= 8, `daily-meditation Tips should include about 8–10 links (found ${meditationLinks.length})`);
+for (const host of ["headspace.com", "calm.com", "insighttimer.com", "tenpercent.com", "wakingup.com", "tm.org"]) {
+  assert.match(meditationTips, new RegExp(host.replace(".", "\\."), "i"), `daily-meditation missing ${host}`);
 }
 
 console.log(`science-backed change checks passed (${challengeSlugs().length} challenges)`);

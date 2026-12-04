@@ -1,7 +1,6 @@
 import { challengeBrief, type ChallengeBrief } from "./briefs.ts";
 
 export const SCIENCE_BACKED_LABEL = "Science-backed change";
-export const SCIENCE_BACKED_NOTE = "From research, not member results.";
 
 type MemberChangeScore = {
   clean: {
