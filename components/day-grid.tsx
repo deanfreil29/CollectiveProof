@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { MAX_SKIPS } from "@/lib/missions/marks";
 import { challengeDays } from "@/lib/missions/progress";
 
+const RETEST_COPY = "6-week mark. Consider repeat lipid panel";
+
 export function DayGrid({
   startedAt,
   duration,
@@ -63,57 +65,68 @@ export function DayGrid({
       <ol className="day-grid">
         {days.map((day) => {
           const retest = retestDay === day.day;
-          const missed = !day.logged && !day.skipped && !day.future && !day.today && !day.start && !retest;
+          const missed = !day.logged && !day.skipped && !day.future && !day.today && !day.start;
 
           return (
             <li
               key={day.key}
               className={[
-                "day-pill",
-                day.logged && !day.today ? "on" : "",
-                day.future ? "future" : "",
-                day.today && !day.skipped ? "today" : "",
-                day.start ? "start" : "",
-                day.skipped ? "skipped" : "",
-                missed ? "missed" : "",
-                retest ? "retest" : "",
+                "day-slot",
+                day.start ? "is-start" : "",
+                retest ? "has-retest" : "",
               ]
                 .filter(Boolean)
                 .join(" ")}
             >
-              {day.start && startFormId ? (
-                <button type="submit" form={startFormId} className="day-start">
-                  <span className="day-pill-mark">{String(day.day).padStart(2, "0")}</span>
-                  <span className="day-start-label">Start Challenge</span>
-                </button>
-              ) : null}
-              {day.start && startFormId ? null : (
-                <>
-                  <span className="sr-only">
-                    Day {day.day}
-                    {retest ? ", retest LDL" : ""}
-                    {day.logged ? ", done" : day.skipped ? ", skipped" : day.future ? ", later" : day.today ? ", today" : ", missed"}
-                  </span>
-                  <span aria-hidden="true" className="day-pill-face">
-                    {day.skipped ? (
-                      <>
+              <div
+                className={[
+                  "day-pill",
+                  day.logged && !day.today ? "on" : "",
+                  day.future ? "future" : "",
+                  day.today && !day.skipped ? "today" : "",
+                  day.start ? "start" : "",
+                  day.skipped ? "skipped" : "",
+                  missed ? "missed" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+              >
+                {day.start && startFormId ? (
+                  <button type="submit" form={startFormId} className="day-start">
+                    <span className="day-pill-mark">{String(day.day).padStart(2, "0")}</span>
+                    <span className="day-start-label">Start Challenge</span>
+                  </button>
+                ) : null}
+                {day.start && startFormId ? null : (
+                  <>
+                    <span className="sr-only">
+                      Day {day.day}
+                      {day.logged ? ", done" : day.skipped ? ", skipped" : day.future ? ", later" : day.today ? ", today" : ", missed"}
+                    </span>
+                    <span aria-hidden="true" className="day-pill-face">
+                      {day.skipped ? (
                         <span>Skipped</span>
-                        {retest ? <small className="day-retest-label">Retest LDL</small> : null}
-                      </>
-                    ) : missed ? (
-                      <span>Missed</span>
-                    ) : (
-                      <>
-                        <span className="day-pill-mark">
-                          {day.logged ? <CheckMark /> : null}
-                          {String(day.day).padStart(2, "0")}
-                        </span>
-                        {retest ? <small className="day-retest-label">Retest LDL</small> : day.today ? <small>Today</small> : null}
-                      </>
-                    )}
-                  </span>
-                </>
-              )}
+                      ) : missed ? (
+                        <span>Missed</span>
+                      ) : (
+                        <>
+                          <span className="day-pill-mark">
+                            {day.logged ? <CheckMark /> : null}
+                            {String(day.day).padStart(2, "0")}
+                          </span>
+                          {day.today ? <small>Today</small> : null}
+                        </>
+                      )}
+                    </span>
+                  </>
+                )}
+              </div>
+              {retest ? (
+                <span className="day-retest-nudge" title={RETEST_COPY}>
+                  <span className="day-retest-nudge-mark" aria-hidden="true" />
+                  <span className="day-retest-nudge-copy">{RETEST_COPY}</span>
+                </span>
+              ) : null}
             </li>
           );
         })}
