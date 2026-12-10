@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, type FormEvent } from "react";
 
+import { KeepReadingsPrivate } from "@/components/keep-readings-private";
+import { privateNoteKey } from "@/components/private-plan";
 import { localToday } from "@/lib/missions/progress";
 
 export function StartMission({
@@ -12,16 +14,18 @@ export function StartMission({
   hero = false,
   formId,
   formOnly = false,
+  showStack = true,
 }: {
   missionId: string;
   nextHref?: string;
   hero?: boolean;
   formId?: string;
   formOnly?: boolean;
+  showStack?: boolean;
 }) {
   const router = useRouter();
   const pendingRef = useRef(false);
-  const [share, setShare] = useState(false);
+  const [keepPrivate, setKeepPrivate] = useState(false);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -40,13 +44,23 @@ export function StartMission({
       const response = await fetch("/api/missions/start", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ missionId, share }),
+        body: JSON.stringify({ missionId, share: !keepPrivate }),
       });
-      const body = (await response.json()) as { ok?: boolean; message?: string };
+      const body = (await response.json()) as { ok?: boolean; message?: string; enrollmentId?: string };
 
       if (!response.ok || !body.ok) {
         setMessage(body.message || "Something went wrong. Try again.");
         return;
+      }
+
+      const note = window.sessionStorage.getItem(privateNoteKey(missionId))?.trim() ?? "";
+      if (note && body.enrollmentId) {
+        await fetch("/api/missions/private-plan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ enrollmentId: body.enrollmentId, plan: note }),
+        });
+        window.sessionStorage.removeItem(privateNoteKey(missionId));
       }
 
       if (nextHref) {
@@ -60,16 +74,21 @@ export function StartMission({
     }
   }
 
+  const privacy = (
+    <div className="stack">
+      <p>Your results are included unless you check this.</p>
+      <KeepReadingsPrivate checked={keepPrivate} onChange={setKeepPrivate} />
+    </div>
+  );
+
   if (formOnly) {
     return (
-      <>
-        <form id={formId} className="sr-only" onSubmit={(event) => void start(event)} aria-label="Start challenge">
-          <button type="submit" disabled={pending}>
-            {pending ? "Starting…" : "Start challenge"}
-          </button>
-        </form>
+      <form id={formId} className="challenge-start-form" onSubmit={(event) => void start(event)}>
+        <button type="submit" className="sr-only" disabled={pending}>
+          {pending ? "Starting…" : "Start challenge"}
+        </button>
         {message ? <p className="form-error">{message}</p> : null}
-      </>
+      </form>
     );
   }
 
@@ -87,11 +106,8 @@ export function StartMission({
   if (hero) {
     return (
       <form id={formId} className="protocol-finish" onSubmit={(event) => void start(event)}>
-        <div className="start-note">
-          <button type="button" className="choice" aria-pressed={share} onClick={() => setShare((value) => !value)}>
-            Share my results anonymously
-          </button>
-          <p className="stat-note">Only pooled averages are ever public. This starts off.</p>
+        <div className="start-note stack">
+          {privacy}
           {message ? <p className="form-error">{message}</p> : null}
         </div>
         <div className="protocol-actions">{startButton}</div>
@@ -101,15 +117,14 @@ export function StartMission({
 
   return (
     <div className="stack">
-      <button type="button" className="choice" aria-pressed={share} onClick={() => setShare((value) => !value)}>
-        Share my results anonymously
-      </button>
-      <p className="stat-note">Only pooled averages are ever public. This starts off.</p>
+      {privacy}
       {message ? <p className="form-error">{message}</p> : null}
       {startButton}
-      <Link className="btn-secondary" href="/missions?view=find">
-        Stack with another challenge
-      </Link>
+      {showStack ? (
+        <Link className="btn-secondary" href="/missions?view=find">
+          Stack with another challenge
+        </Link>
+      ) : null}
     </div>
   );
 }
@@ -246,7 +261,7 @@ export function ReminderForm({ initial }: { initial: string | null }) {
     <>
       <button type="button" className="reminder-launch" onClick={show}>
         <BellIcon />
-        <span>{time ? `Set Reminder · ${formatReminder(time)}` : "Set Reminder"}</span>
+        <span>{time ? `Reminder · ${formatReminder(time)}` : "Set reminder"}</span>
       </button>
       <dialog
         ref={dialogRef}
@@ -340,5 +355,5 @@ function formatReminder(value: string) {
 
   const suffix = hour >= 12 ? "PM" : "AM";
   const shown = hour % 12 || 12;
-  return `${shown}:${String(minute).padStart(2, "0")} ${suffix}`;
+  return `${shown}:${String(minute).padStart(2, "0")}\u00A0${suffix}`;
 }

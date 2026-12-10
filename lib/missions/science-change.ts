@@ -25,13 +25,115 @@ export function scienceBackedChange(slug: string) {
 
   const direct = effectPhrase(brief);
   const raw = isMeasuredChange(direct) ? direct : qualitativeChange(brief);
-  const value = compactMetric(raw ?? "");
+  const value = bothReductions(scienceCorpus(brief)) ?? compactMetric(raw ?? "");
 
   if (!value) {
     return null;
   }
 
   return value;
+}
+
+function scienceCorpus(brief: ChallengeBrief) {
+  return tidy(
+    [
+      brief.scienceLink,
+      brief.scienceAfter,
+      brief.scienceAlso?.link,
+      brief.scienceAlso?.after,
+      ...(brief.scienceMore ?? []).flatMap((item) => [item.link, item.after]),
+    ]
+      .filter(Boolean)
+      .join(" "),
+  );
+}
+
+function bothReductions(text: string) {
+  const withoutRates = text.replace(/\d+(?:\.\d+)?\s*mmHg[\s\S]{0,80}?per\s+(?:kilogram|kg)\b/gi, "");
+  const pressure = bloodPressureLabel(withoutRates) ?? bloodPressureRate(text);
+  const lipid = ldlLabel(text) ?? triglycerideLabel(text);
+
+  if (!pressure || !lipid) {
+    return null;
+  }
+
+  return pressure.includes("per kg") ? `${lipid}\n${pressure}` : `${pressure}\n${lipid}`;
+}
+
+function bloodPressureRate(text: string) {
+  const match = text.match(/(\d+(?:\.\d+)?)\s*mmHg\s+lower\s+blood\s+pressure\s+per\s+kilogram/i);
+
+  return match ? `BP: −${match[1]} mmHg per kg` : null;
+}
+
+function bloodPressureLabel(cleaned: string) {
+  const dual = cleaned.match(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)\s*mmHg/i);
+
+  if (dual) {
+    return `BP: −${dual[1]}/−${dual[2]} mmHg`;
+  }
+
+  const topBottom = cleaned.match(
+    /(\d+(?:\.\d+)?)\s*mmHg\s+lower\s+blood\s+pressure\s+on\s+the\s+top\s+number\s+and\s+about\s+(\d+(?:\.\d+)?)\s*mmHg\s+on\s+the\s+bottom/i,
+  );
+
+  if (topBottom) {
+    return `BP: −${topBottom[1]}/−${topBottom[2]} mmHg`;
+  }
+
+  const range = cleaned.match(/(?:about\s+)?(\d+(?:\.\d+)?)\s+to\s+(\d+(?:\.\d+)?)\s*mmHg/i);
+
+  if (range) {
+    return `BP: −${range[1]} to −${range[2]} mmHg`;
+  }
+
+  const single = cleaned.match(/(?:about\s+)?(\d+(?:\.\d+)?)\s*mmHg/i);
+
+  if (single) {
+    return `BP: −${single[1]} mmHg`;
+  }
+
+  return null;
+}
+
+function ldlLabel(cleaned: string) {
+  const range = cleaned.match(/(?:about\s+)?(\d+(?:\.\d+)?)\s+to\s+(\d+(?:\.\d+)?)\s*(mg\/dL|%)\s+(?:lower|higher)\s+LDL/i);
+
+  if (range) {
+    const unit = range[3] === "%" ? "%" : " mg/dL";
+    const sign = /higher\s+LDL/i.test(range[0]) ? "+" : "−";
+    return `LDL: ${sign}${range[1]} to ${sign}${range[2]}${unit}`;
+  }
+
+  const single = cleaned.match(/(?:about\s+)?(\d+(?:\.\d+)?)\s*(mg\/dL|%)\s+(?:lower|higher)\s+LDL/i);
+
+  if (single) {
+    const unit = single[2] === "%" ? "%" : " mg/dL";
+    const sign = /higher\s+LDL/i.test(single[0]) ? "+" : "−";
+    return `LDL: ${sign}${single[1]}${unit}`;
+  }
+
+  return null;
+}
+
+function triglycerideLabel(cleaned: string) {
+  const range = cleaned.match(
+    /(?:about\s+)?(\d+(?:\.\d+)?)\s*(?:%|mg\/dL)?\s+to\s+(\d+(?:\.\d+)?)\s*(%|mg\/dL)\s+lower\s+triglycerides/i,
+  );
+
+  if (range) {
+    const unit = range[3] === "%" ? "%" : " mg/dL";
+    return `TG: −${range[1]} to −${range[2]}${unit}`;
+  }
+
+  const single = cleaned.match(/(?:about\s+)?(\d+(?:\.\d+)?)\s*(%|mg\/dL)\s+lower\s+triglycerides/i);
+
+  if (single) {
+    const unit = single[2] === "%" ? "%" : " mg/dL";
+    return `TG: −${single[1]}${unit}`;
+  }
+
+  return null;
 }
 
 function compactMetric(text: string) {

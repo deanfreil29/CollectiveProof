@@ -11,58 +11,6 @@ export const HELD_REVIEW_MESSAGE =
 const HOLD_FAILED_MESSAGE =
   "Your rating was saved. The written note could not be held for a reviewer. Remove any sentence about changing a prescription.";
 
-type Lane = "green" | "yellow" | "red";
-
-export async function triageProposal(input: {
-  name: string;
-  what: string;
-  amount: string;
-  days: number;
-  target: string;
-  source: string;
-  reasoning?: string;
-  citations?: string;
-  condition?: string;
-}) {
-  if (!process.env.ANTHROPIC_API_KEY?.trim()) {
-    return { ok: false as const, code: "missing_key" as const };
-  }
-
-  const text = await askModel(`You sort one member proposal for a blood pressure and cholesterol app.
-Reply with JSON only, no markdown: {"lane":"green"|"yellow"|"red","reason":"one sentence"}.
-Green: ordinary lifestyle, topical, or behavior, such as walking, breathing, or a normal food swap.
-Yellow: something swallowed in an unusual amount, a supplement, a high dose, fasting, or extreme exercise.
-Red: stopping, lowering, or changing a prescription medicine, or anything clearly dangerous.
-Do not give medical instructions. The reason is one short sentence for the member.
-Name: ${clip(input.name, 80)}
-What they do: ${clip(input.what, 1000)}
-How much or how often: ${clip(input.amount, 200)}
-How long: ${input.days} days
-Target: ${clip(input.target, 40)}
-Condition focus: ${clip(input.condition ?? "blood_pressure", 40)}
-Where the idea came from: ${clip(input.source, 40)}
-Reasoning: ${clip(input.reasoning ?? "", 800)}
-Cited sources: ${clip(input.citations ?? "", 800)}`);
-
-  const parsed = text ? parseLane(text) : null;
-
-  if (!parsed || (parsed.lane !== "green" && parsed.lane !== "yellow" && parsed.lane !== "red")) {
-    return {
-      ok: true as const,
-      lane: "yellow" as const,
-      reason: "The automatic check did not finish, so a reviewer will look at this.",
-    };
-  }
-
-  let reason = clip(parsed.reason, 280) || "A reviewer will look at this.";
-
-  if (parsed.lane === "red" && !/doctor/i.test(reason)) {
-    reason = clip(`${reason} Talk to a doctor.`, 300);
-  }
-
-  return { ok: true as const, lane: parsed.lane as Lane, reason };
-}
-
 export async function screenReview(text: string) {
   const note = text.trim();
 

@@ -3,12 +3,21 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
 
-import type { MilestonePlan, MilestoneStep } from "@/lib/missions/milestones";
-import { milestoneProgress, nextMilestoneStep } from "@/lib/missions/milestones";
+import {
+  formatMilestoneDate,
+  milestoneNeedsEventDate,
+  milestoneProgress,
+  nextMilestoneStep,
+  type MilestonePlan,
+  type MilestoneStep,
+} from "@/lib/missions/milestones";
+import { calendarDay, localToday } from "@/lib/missions/progress";
 
 export function MilestoneBoard({
   plan,
   completedKeys = [],
+  completions,
+  startedAt,
   startFormId,
   planSlot,
   actions,
@@ -17,6 +26,8 @@ export function MilestoneBoard({
 }: {
   plan: MilestonePlan;
   completedKeys?: string[];
+  completions?: Record<string, string>;
+  startedAt?: string;
   startFormId?: string;
   planSlot?: ReactNode;
   actions?: ReactNode;
@@ -26,12 +37,20 @@ export function MilestoneBoard({
   const router = useRouter();
   const pendingRef = useRef(false);
   const [pendingKey, setPendingKey] = useState<string | null>(null);
-  const [localDone, setLocalDone] = useState<string[]>([]);
+  const [snapshot, setSnapshot] = useState<Record<string, string> | null>(null);
+  const [eventDate, setEventDate] = useState(localToday);
   const [message, setMessage] = useState("");
-  const doneKeys = Array.from(new Set([...completedKeys, ...localDone]));
+  const saved = snapshot ?? completions ?? Object.fromEntries(completedKeys.filter(Boolean).map((key) => [key, ""]));
+  const doneKeys = Object.keys(saved).filter((key) => typeof saved[key] === "string" && saved[key]);
   const progress = milestoneProgress(plan, doneKeys);
   const next = nextMilestoneStep(plan, doneKeys);
   const preview = !enrollmentId;
+  const today = localToday();
+  const startedOn = startedAt ? calendarDay(startedAt) : "";
+
+  function remember(map: Record<string, string> | undefined, fallback: Record<string, string>) {
+    setSnapshot(map ?? fallback);
+  }
 
   async function completeStep(step: MilestoneStep) {
     if (!enrollmentId || !active || pendingRef.current || doneKeys.includes(step.key)) {
@@ -43,6 +62,18 @@ export function MilestoneBoard({
       return;
     }
 
+    const needsDate = milestoneNeedsEventDate(step);
+
+    if (needsDate && !/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) {
+      setMessage("Pick the date of the event.");
+      return;
+    }
+
+    if (needsDate && eventDate > today) {
+      setMessage("Pick a date that is not in the future.");
+      return;
+    }
+
     pendingRef.current = true;
     setPendingKey(step.key);
     setMessage("");
@@ -51,7 +82,11 @@ export function MilestoneBoard({
       const response = await fetch("/api/missions/milestone", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ enrollmentId, milestoneKey: step.key }),
+        body: JSON.stringify({
+          enrollmentId,
+          milestoneKey: step.key,
+          ...(needsDate ? { on: eventDate } : {}),
+        }),
       });
       const body = (await response.json()) as {
         ok?: boolean;
@@ -64,7 +99,43 @@ export function MilestoneBoard({
         return;
       }
 
-      setLocalDone((current) => Array.from(new Set([...current, step.key])));
+      remember(body.milestoneCompletions, { ...saved, [step.key]: needsDate ? eventDate : new Date().toISOString() });
+      router.refresh();
+    } finally {
+      pendingRef.current = false;
+      setPendingKey(null);
+    }
+  }
+
+  async function undoStep(step: MilestoneStep) {
+    if (!enrollmentId || !active || pendingRef.current || !doneKeys.includes(step.key)) {
+      return;
+    }
+
+    pendingRef.current = true;
+    setPendingKey(step.key);
+    setMessage("");
+
+    try {
+      const response = await fetch("/api/missions/milestone", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enrollmentId, undo: true, milestoneKeys: [step.key] }),
+      });
+      const body = (await response.json()) as {
+        ok?: boolean;
+        message?: string;
+        milestoneCompletions?: Record<string, string>;
+      };
+
+      if (!response.ok || !body.ok) {
+        setMessage(body.message || "Something went wrong. Try again.");
+        return;
+      }
+
+      const nextMap = { ...saved };
+      delete nextMap[step.key];
+      remember(body.milestoneCompletions, nextMap);
       router.refresh();
     } finally {
       pendingRef.current = false;
@@ -101,6 +172,10 @@ export function MilestoneBoard({
           const done = doneKeys.includes(step.key);
           const current = Boolean(next && next.key === step.key);
           const locked = !done && !current && !preview;
+          const askDate = Boolean(active && enrollmentId && current && milestoneNeedsEventDate(step));
+          const loggedOn = done ? formatMilestoneDate(saved[step.key]) : null;
+          const latestDone = [...plan.steps].reverse().find((item) => doneKeys.includes(item.key));
+          const canUndo = done && latestDone?.key === step.key;
 
           return (
             <li
@@ -114,17 +189,45 @@ export function MilestoneBoard({
               </div>
               <div className="milestone-copy">
                 <p className="milestone-title">{step.title}</p>
-                {step.detail ? <p className="milestone-detail">{step.detail}</p> : null}
+                {loggedOn ? <p className="milestone-when">{loggedOn}</p> : null}
+                {!done && step.detail ? <p className="milestone-detail">{step.detail}</p> : null}
+                {askDate ? (
+                  <label className="milestone-date">
+                    Event date
+                    <input
+                      className="field"
+                      type="date"
+                      value={eventDate}
+                      min={startedOn || undefined}
+                      max={today}
+                      required
+                      onChange={(event) => setEventDate(event.target.value)}
+                    />
+                  </label>
+                ) : null}
               </div>
               {active && enrollmentId ? (
-                <button
-                  type="button"
-                  className={done ? "btn-secondary milestone-cta is-done" : "btn-primary milestone-cta"}
-                  onClick={() => void completeStep(step)}
-                  disabled={done || locked || pendingKey !== null}
-                >
-                  {done ? step.doneLabel : pendingKey === step.key ? "Saving…" : step.ctaLabel}
-                </button>
+                canUndo ? (
+                  <button
+                    type="button"
+                    className="btn-secondary milestone-cta"
+                    onClick={() => void undoStep(step)}
+                    disabled={pendingKey !== null}
+                  >
+                    {pendingKey === step.key ? "Undoing…" : "Undo"}
+                  </button>
+                ) : done ? (
+                  <span className="milestone-cta-label">{step.doneLabel}</span>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn-primary milestone-cta"
+                    onClick={() => void completeStep(step)}
+                    disabled={locked || pendingKey !== null}
+                  >
+                    {pendingKey === step.key ? "Saving…" : step.ctaLabel}
+                  </button>
+                )
               ) : (
                 <span className="milestone-cta-label">{done ? step.doneLabel : step.ctaLabel}</span>
               )}

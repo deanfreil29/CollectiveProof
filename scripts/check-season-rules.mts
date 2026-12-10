@@ -1,7 +1,12 @@
 import {
   addUtcDays,
   baselineWindow,
+  bpBaselineWeek,
+  bpFinalWeek,
   calendarQuarterSeason,
+  nextSeasonReadingLabel,
+  seasonTimeline,
+  timelineState,
   countdownCopy,
   dashboardSeasonHome,
   daysBetween,
@@ -118,10 +123,10 @@ const quarterEnds: Record<string, string> = {
 for (let year = 2024; year <= 2032; year += 1) {
   for (const [start, end] of Object.entries(quarterEnds)) {
     const season = calendarQuarterSeason(`${year}-${start}`);
-    assert(season.endsOn === `${year}-${end}`, `${season.slug} end`);
+    assert(daysBetween(season.startsOn, season.endsOn) === 83, `${season.slug} is 12 weeks`);
     assert(daysBetween(season.registrationOpens, season.startsOn) === 28, `${season.slug} lead`);
     assert(daysBetween(season.endsOn, season.ldlFinishWindowStart) === -13, `${season.slug} finish start`);
-    assert(daysBetween(season.endsOn, season.ldlFinishWindowEnd) === 14, `${season.slug} finish end`);
+    assert(season.ldlFinishWindowEnd === `${year}-${end}`, `${season.slug} retest ends with the quarter`);
     assert(daysBetween(season.ldlFinishWindowEnd, season.officialResultsOn) === 1, `${season.slug} results`);
     assert(validateSeasonDraft(season) === null, `${season.slug} draft`);
     assert(seasonPhase(season, addUtcDays(season.registrationOpens, -1)) === "upcoming", `${season.slug} before`);
@@ -137,10 +142,41 @@ for (let year = 2024; year <= 2032; year += 1) {
 const winter2027 = calendarQuarterSeason("2027-01-01");
 assert(winter2027.slug === "winter-2027" && winter2027.name === "Winter 2027", "winter name");
 assert(winter2027.registrationOpens === "2026-12-04", "winter enrollment");
-assert(winter2027.startsOn === "2027-01-01" && winter2027.endsOn === "2027-03-31", "winter quarter");
-assert(winter2027.ldlFinishWindowStart === "2027-03-18", "winter finish start");
-assert(winter2027.ldlFinishWindowEnd === "2027-04-14", "winter finish end");
-assert(winter2027.officialResultsOn === "2027-04-15", "winter results");
+assert(winter2027.startsOn === "2027-01-01" && winter2027.endsOn === "2027-03-25", "winter 12 weeks");
+assert(winter2027.ldlFinishWindowStart === "2027-03-12", "winter retest start");
+assert(winter2027.ldlFinishWindowEnd === "2027-03-31", "winter retest end");
+assert(winter2027.officialResultsOn === "2027-04-01", "winter results");
+assert(calendarQuarterSeason("2027-10-01").endsOn === "2027-12-23", "fall 12 weeks");
+
+const winterRow = { ...winter2027, id: "winter-2027" };
+assert(bpBaselineWeek(winter2027.startsOn, 7).start === "2026-12-25", "bp baseline week start");
+assert(bpBaselineWeek(winter2027.startsOn, 7).end === "2026-12-31", "bp baseline week end");
+assert(bpFinalWeek(winter2027.endsOn, 7).start === "2027-03-19", "bp final week start");
+const timeline = seasonTimeline(winterRow, ["cholesterol", "blood_pressure"], {
+  bpBaselineDays: 7,
+  bpFinishDays: 7,
+  ldlBaselineDays: 42,
+  bpMinDays: 3,
+});
+assert(
+  timeline.map((step) => step.key).join(",") ===
+    "lipid-baseline,signup,bp-baseline,season,retest,bp-final,results",
+  "timeline order",
+);
+assert(seasonTimeline(winterRow, ["cholesterol"], { bpBaselineDays: 7, bpFinishDays: 7, ldlBaselineDays: 42, bpMinDays: 3 }).every(
+  (step) => !step.key.startsWith("bp-"),
+), "cholesterol timeline has no bp steps");
+assert(timelineState({ start: "2027-03-12", end: "2027-03-31" }, "2027-03-12") === "now", "window opens");
+assert(timelineState({ start: "2027-03-12", end: "2027-03-31" }, "2027-04-01") === "done", "window closed");
+assert(
+  nextSeasonReadingLabel(winterRow, "active", "2027-03-20", "blood_pressure") ===
+    "Final BP week. Log your BP each day through March 25, 2027",
+  "bp final week label",
+);
+assert(
+  nextSeasonReadingLabel(winterRow, "finishing", "2027-03-28", "cholesterol") === "Retest lab due by March 31, 2027",
+  "retest label after season end",
+);
 assert(calendarQuarterSeason("2027-04-01").registrationOpens === "2027-03-04", "spring enrollment");
 assert(calendarQuarterSeason("2027-07-01").registrationOpens === "2027-06-03", "summer enrollment");
 assert(calendarQuarterSeason("2027-10-01").registrationOpens === "2027-09-03", "fall enrollment");

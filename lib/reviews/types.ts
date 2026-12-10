@@ -1,3 +1,5 @@
+import type { MemberOutcome } from "@/lib/reviews/outcome";
+
 export type ReviewKind = "mission" | "item";
 
 export type ScoreStats = {
@@ -20,6 +22,7 @@ export type ScienceOutcome = {
 
 export type Scorecard = {
   science: string;
+  scienceDraft?: boolean;
   scienceOutcome: ScienceOutcome;
   stars: number | null;
   starCount: number;
@@ -48,8 +51,13 @@ export type LeaderRow = {
   completion: number;
   challenges: number;
   extraDays: number;
+  completed: number;
   bp: "none" | "140" | "130";
   ldl: "none" | "100" | "70" | "55";
+  tg150: boolean;
+  apob100: boolean;
+  apob80: boolean;
+  apob65: boolean;
 };
 
 export type ProofStanding = {
@@ -62,6 +70,10 @@ export type ProofStanding = {
   ldl100: boolean;
   ldl70: boolean;
   ldl55: boolean;
+  tg150: boolean;
+  apob100: boolean;
+  apob80: boolean;
+  apob65: boolean;
 };
 
 export type PublicReview = {
@@ -83,7 +95,7 @@ export type ReviewPageData = {
   stoppedPercent: number | null;
   cost: string | null;
   reviews: PublicReview[];
-  mine: { stars: number; verified: boolean } | null;
+  mine: { stars: number; verified: boolean; outcome: MemberOutcome | null } | null;
 };
 
 export const REVIEW_SQL_FILE = "cp-app/supabase/migrations/20261124220000_phase3_reviews.sql";

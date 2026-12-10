@@ -81,7 +81,7 @@ export function redirectTarget(
   }
 
   if (!session.profile.onboarding_completed_at) {
-    return area === "onboarding" ? null : "/onboarding";
+    return area === "onboarding" ? null : "/start";
   }
 
   return area === "app" ? null : "/missions";

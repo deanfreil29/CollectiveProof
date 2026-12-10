@@ -1,7 +1,16 @@
 import { parseIsoDate } from "../auth/age.ts";
 
 import { pacificCalendarDay } from "./countdown.ts";
-import { MAX_PERSONAL_GOAL, PHASE_LABEL, type SeasonEntryRow, type SeasonPhase, type SeasonRow } from "./types.ts";
+import {
+  CONDITION_LABEL,
+  MAX_PERSONAL_GOAL,
+  PHASE_LABEL,
+  SEASON_WEEKS,
+  type SeasonCondition,
+  type SeasonEntryRow,
+  type SeasonPhase,
+  type SeasonRow,
+} from "./types.ts";
 
 export type SeasonDates = Pick<
   SeasonRow,
@@ -42,7 +51,10 @@ const SEASON_QUARTERS = ["Winter", "Spring", "Summer", "Fall"] as const;
 
 export type SeasonQuarter = (typeof SEASON_QUARTERS)[number];
 
-/** Quarter bounds, 28-day enrollment, and the finish window. Same dates as ensure_calendar_seasons. */
+/**
+ * 12 weeks from the quarter's first day, 28-day enrollment, and a retest window from the
+ * season's last 2 weeks through the end of the quarter. Same dates as ensure_calendar_seasons.
+ */
 export function calendarQuarterSeason(startsOn: string): SeasonDraftInput {
   const [year, month, day] = startsOn.split("-").map(Number);
   const quarterIndex = Math.floor((month - 1) / 3);
@@ -53,8 +65,8 @@ export function calendarQuarterSeason(startsOn: string): SeasonDraftInput {
     throw new Error("A calendar season starts on January 1, April 1, July 1, or October 1.");
   }
 
-  const endsOn = addUtcDays(addUtcMonths(startsOn, 3), -1);
-  const ldlFinishWindowEnd = addUtcDays(endsOn, 14);
+  const nextQuarter = addUtcMonths(startsOn, 3);
+  const endsOn = addUtcDays(startsOn, SEASON_WEEKS * 7 - 1);
 
   return {
     slug: `${name.toLowerCase()}-${year}`,
@@ -63,8 +75,8 @@ export function calendarQuarterSeason(startsOn: string): SeasonDraftInput {
     startsOn,
     endsOn,
     ldlFinishWindowStart: addUtcDays(endsOn, -13),
-    ldlFinishWindowEnd,
-    officialResultsOn: addUtcDays(ldlFinishWindowEnd, 1),
+    ldlFinishWindowEnd: addUtcDays(nextQuarter, -1),
+    officialResultsOn: nextQuarter,
   };
 }
 
@@ -118,8 +130,12 @@ export function seasonPhase(season: SeasonDates, today: string): SeasonPhase {
   return "final";
 }
 
+export function bibLabel(bibNumber: number) {
+  return `#${String(bibNumber).padStart(4, "0")}`;
+}
+
 export function seasonFlair(name: string, bibNumber: number) {
-  return `${name} #${String(bibNumber).padStart(4, "0")}`;
+  return `${name} ${bibLabel(bibNumber)}`;
 }
 
 export function baselineWindow(startsOn: string, days: number | null) {
@@ -161,7 +177,7 @@ export function countdownCopy(season: SeasonDates, today: string) {
   }
 
   if (phase === "finishing") {
-    return "This season has ended. Official results are not final yet.";
+    return `This season has ended. Official results post ${formatSeasonDate(season.officialResultsOn)}.`;
   }
 
   return `Official results date: ${formatSeasonDate(season.officialResultsOn)}.`;
@@ -207,11 +223,127 @@ export type DashboardSeason = {
   nextReadingLabel: string | null;
 };
 
+export type SeasonWindowDays = {
+  bpBaselineDays: number | null;
+  bpFinishDays: number | null;
+};
+
+const DEFAULT_WINDOW_DAYS: SeasonWindowDays = { bpBaselineDays: 7, bpFinishDays: 7 };
+
+export function bpBaselineWeek(startsOn: string, days: number | null) {
+  const length = days && days > 0 ? days : 7;
+  return { start: addUtcDays(startsOn, -length), end: addUtcDays(startsOn, -1) };
+}
+
+export function bpFinalWeek(endsOn: string, days: number | null) {
+  const length = days && days > 0 ? days : 7;
+  return { start: addUtcDays(endsOn, -(length - 1)), end: endsOn };
+}
+
+export type TimelineStep = {
+  key: string;
+  title: string;
+  start: string;
+  end: string;
+  detail: string;
+};
+
+/** Every date a member needs, in order. Used on the season page and in the timeline emails. */
+export function seasonTimeline(
+  season: SeasonRow,
+  conditions: SeasonCondition[],
+  days: SeasonWindowDays & { ldlBaselineDays: number | null; bpMinDays: number | null },
+) {
+  const both = conditions.length === 0;
+  const cholesterol = both || conditions.includes("cholesterol");
+  const bp = both || conditions.includes("blood_pressure");
+  const steps: TimelineStep[] = [
+    {
+      key: "signup",
+      title: "Sign up",
+      start: season.registrationOpens,
+      end: addUtcDays(season.startsOn, -1),
+      detail: "Enrollment closes when the season starts. There are no late entries.",
+    },
+  ];
+  const ldlWindow = baselineWindow(season.startsOn, days.ldlBaselineDays);
+
+  if (cholesterol && ldlWindow) {
+    steps.push({
+      key: "lipid-baseline",
+      title: "Starting LDL or ApoB lab",
+      start: ldlWindow.start,
+      end: ldlWindow.end,
+      detail: "Use a lab drawn in this window. You enter it when you sign up.",
+    });
+  }
+
+  if (bp) {
+    const week = bpBaselineWeek(season.startsOn, days.bpBaselineDays);
+    const minimum = days.bpMinDays ?? 3;
+    steps.push({
+      key: "bp-baseline",
+      title: "Starting blood pressure week",
+      start: week.start,
+      end: week.end,
+      detail: `Check your blood pressure at home each day. The average is your starting number. Log at least ${minimum} different days.`,
+    });
+  }
+
+  steps.push({
+    key: "season",
+    title: `${SEASON_WEEKS}-week season`,
+    start: season.startsOn,
+    end: season.endsOn,
+    detail: "Work on your challenges. Log your numbers whenever you check them to see live standings.",
+  });
+
+  if (cholesterol) {
+    steps.push({
+      key: "retest",
+      title: "Retest window",
+      start: season.ldlFinishWindowStart,
+      end: season.ldlFinishWindowEnd,
+      detail: "Get your finish LDL or ApoB lab, the same test you started with, and enter it here.",
+    });
+  }
+
+  if (bp) {
+    const week = bpFinalWeek(season.endsOn, days.bpFinishDays);
+    steps.push({
+      key: "bp-final",
+      title: "Final blood pressure week",
+      start: week.start,
+      end: week.end,
+      detail: `Check your blood pressure at home each day. The average is your final number. Log at least ${days.bpMinDays ?? 3} different days.`,
+    });
+  }
+
+  steps.push({
+    key: "results",
+    title: "Official results",
+    start: season.officialResultsOn,
+    end: season.officialResultsOn,
+    detail: "Final standings, cohort winners, and the biggest drop awards are posted.",
+  });
+
+  return steps.sort((left, right) => left.start.localeCompare(right.start) || left.end.localeCompare(right.end));
+}
+
+export function timelineState(step: Pick<TimelineStep, "start" | "end">, today: string) {
+  if (today > step.end) {
+    return "done" as const;
+  }
+
+  return today >= step.start ? ("now" as const) : ("later" as const);
+}
+
 export function dashboardSeasonHome(
   seasons: SeasonRow[],
   entries: SeasonEntryRow[],
   today: string,
   cohorts: Record<string, number> = {},
+  days: SeasonWindowDays = DEFAULT_WINDOW_DAYS,
 ) {
   const joined: DashboardSeason[] = entries.flatMap((entry) => {
     const season = seasons.find((item) => item.id === entry.seasonId);
@@ -227,17 +359,18 @@ export function dashboardSeasonHome(
         : phase === "registration" || phase === "upcoming"
           ? Math.max(0, daysBetween(today, season.startsOn))
           : null;
+    const condition: SeasonCondition = entry.condition === "blood_pressure" ? "blood_pressure" : "cholesterol";
 
     return [
       {
         id: entry.id,
         seasonId: season.id,
-        flair: seasonFlair(season.name, entry.bibNumber),
+        flair: `${seasonFlair(season.name, entry.bibNumber)} · ${CONDITION_LABEL[condition]}`,
         detail: `${PHASE_LABEL[phase]}. ${countdownCopy(season, today)}`,
-        href: `/seasons/${season.slug}/register`,
+        href: `/seasons/${season.slug}`,
         daysLeft,
         enrolled: cohorts[season.id] ?? null,
-        nextReadingLabel: nextSeasonReadingLabel(season, phase, today),
+        nextReadingLabel: nextSeasonReadingLabel(season, phase, today, condition, days),
       },
     ];
   });
@@ -246,9 +379,7 @@ export function dashboardSeasonHome(
       return false;
     }
 
-    return !entries.some(
-      (entry) => entry.seasonId === season.id && (entry.condition === "cholesterol" || entry.condition === "ldl"),
-    );
+    return entries.filter((entry) => entry.seasonId === season.id).length < 2;
   });
   const upcoming = seasons
     .filter((season) => seasonPhase(season, today) === "upcoming")
@@ -269,28 +400,53 @@ export function dashboardSeasonHome(
   };
 }
 
-function nextSeasonReadingLabel(season: SeasonRow, phase: SeasonPhase, today: string) {
+export function nextSeasonReadingLabel(
+  season: SeasonRow,
+  phase: SeasonPhase,
+  today: string,
+  condition: SeasonCondition,
+  days: SeasonWindowDays = DEFAULT_WINDOW_DAYS,
+) {
+  if (phase === "final") {
+    return null;
+  }
+
+  if (condition === "blood_pressure") {
+    const starting = bpBaselineWeek(season.startsOn, days.bpBaselineDays);
+    const final = bpFinalWeek(season.endsOn, days.bpFinishDays);
+
+    if (today < starting.start) {
+      return `Starting BP week: ${formatSeasonDate(starting.start)} to ${formatSeasonDate(starting.end)}`;
+    }
+
+    if (today <= starting.end) {
+      return `Log your BP each day through ${formatSeasonDate(starting.end)}`;
+    }
+
+    if (today < final.start) {
+      return `Final BP week: ${formatSeasonDate(final.start)} to ${formatSeasonDate(final.end)}`;
+    }
+
+    if (today <= final.end) {
+      return `Final BP week. Log your BP each day through ${formatSeasonDate(final.end)}`;
+    }
+
+    return `Results ${formatSeasonDate(season.officialResultsOn)}`;
+  }
+
   if (phase === "registration" || phase === "upcoming") {
-    return `Baseline LDL before ${formatSeasonDate(season.startsOn)}`;
+    return `Starting lab before ${formatSeasonDate(season.startsOn)}. Retest window ${formatSeasonDate(season.ldlFinishWindowStart)} to ${formatSeasonDate(season.ldlFinishWindowEnd)}`;
   }
 
-  if (phase === "active") {
-    if (today < season.ldlFinishWindowStart) {
-      return `Next season reading window opens ${formatSeasonDate(season.ldlFinishWindowStart)}`;
-    }
-
-    if (today <= season.ldlFinishWindowEnd) {
-      return `Finish LDL due by ${formatSeasonDate(season.ldlFinishWindowEnd)}`;
-    }
-
-    return `Finish window closed ${formatSeasonDate(season.ldlFinishWindowEnd)}`;
+  if (today < season.ldlFinishWindowStart) {
+    return `Retest window: ${formatSeasonDate(season.ldlFinishWindowStart)} to ${formatSeasonDate(season.ldlFinishWindowEnd)}`;
   }
 
-  if (phase === "finishing") {
-    return `Finish LDL was due by ${formatSeasonDate(season.ldlFinishWindowEnd)}`;
+  if (today <= season.ldlFinishWindowEnd) {
+    return `Retest lab due by ${formatSeasonDate(season.ldlFinishWindowEnd)}`;
   }
 
-  return null;
+  return `Retest window closed ${formatSeasonDate(season.ldlFinishWindowEnd)}`;
 }
 
 function seasonQuarter(name: string, startsOn: string): SeasonQuarter {

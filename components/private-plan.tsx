@@ -1,15 +1,22 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
-const EMPTY_PROMPT = "Write a specific plan for this challenge — what you will do differently.";
+const EMPTY_PROMPT = "Write a personal plan for this challenge. Only you can see it.";
+const NOTE_KEY = "cp-private-note:";
+
+export function privateNoteKey(missionId: string) {
+  return `${NOTE_KEY}${missionId}`;
+}
 
 export function PrivatePlan({
   enrollmentId,
+  missionId,
   initial = "",
 }: {
-  enrollmentId: string;
+  enrollmentId?: string;
+  missionId?: string;
   initial?: string | null;
 }) {
   const router = useRouter();
@@ -18,9 +25,30 @@ export function PrivatePlan({
   const starting = (initial ?? "").trim();
   const [plan, setPlan] = useState(starting);
   const [draft, setDraft] = useState(starting);
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(!starting);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    if (enrollmentId || !missionId || starting) {
+      return;
+    }
+
+    const stored = readStoredNote(missionId);
+    if (!stored) {
+      return;
+    }
+
+    setPlan(stored.trim());
+    setDraft(stored);
+    setEditing(!stored.trim());
+  }, [enrollmentId, missionId, starting]);
+
+  function remember(value: string) {
+    if (!enrollmentId && missionId) {
+      window.sessionStorage.setItem(privateNoteKey(missionId), value);
+    }
+  }
 
   function startEdit() {
     setDraft(plan);
@@ -31,12 +59,23 @@ export function PrivatePlan({
   function cancelEdit() {
     setDraft(plan);
     setMessage("");
-    setEditing(false);
+    setEditing(plan ? false : true);
   }
 
   async function save() {
     setPending(true);
     setMessage("");
+
+    if (!enrollmentId) {
+      const next = draft.trim();
+      remember(draft);
+      setPlan(next);
+      setDraft(next);
+      setEditing(!next);
+      setMessage(next ? "Start the challenge to keep this plan." : "");
+      setPending(false);
+      return;
+    }
 
     try {
       const response = await fetch("/api/missions/private-plan", {
@@ -54,7 +93,10 @@ export function PrivatePlan({
       const saved = typeof body.privatePlan === "string" ? body.privatePlan.trim() : draft.trim();
       setPlan(saved);
       setDraft(saved);
-      setEditing(false);
+      setEditing(!saved);
+      if (missionId) {
+        window.sessionStorage.removeItem(privateNoteKey(missionId));
+      }
       router.refresh();
     } finally {
       setPending(false);
@@ -68,7 +110,7 @@ export function PrivatePlan({
           <LockIcon />
         </span>
         <h3 id={titleId} className="private-plan-title">
-          My private plan
+          My personal plan
           <span className="private-plan-note"> · Only visible to you</span>
         </h3>
         {editing ? null : (
@@ -80,17 +122,19 @@ export function PrivatePlan({
       {editing ? (
         <div className="private-plan-editor">
           <label className="sr-only" htmlFor={fieldId}>
-            My private plan
+            My personal plan
           </label>
           <textarea
             id={fieldId}
             className="field private-plan-field"
             value={draft}
-            onChange={(event) => setDraft(event.target.value)}
+            onChange={(event) => {
+              setDraft(event.target.value);
+              remember(event.target.value);
+            }}
             maxLength={2000}
             rows={3}
             placeholder={EMPTY_PROMPT}
-            autoFocus
           />
           {message ? <p className="form-error">{message}</p> : null}
           <div className="private-plan-actions">
@@ -109,6 +153,14 @@ export function PrivatePlan({
       )}
     </section>
   );
+}
+
+function readStoredNote(missionId: string) {
+  if (typeof window === "undefined") {
+    return "";
+  }
+
+  return window.sessionStorage.getItem(privateNoteKey(missionId)) ?? "";
 }
 
 function LockIcon() {

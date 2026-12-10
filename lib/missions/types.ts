@@ -91,10 +91,30 @@ export const MILESTONE_SQL_FILE = "cp-app/supabase/migrations/20261204010000_enr
 export const MILESTONE_SQL_MESSAGE =
   "Saving a milestone needs one more SQL file. Paste the whole file cp-app/supabase/migrations/20261204010000_enrollment_milestones.sql into the testing project (id starts with mwxc and ends with kiyv), click Run with nothing highlighted, then try again.";
 
+export const MILESTONE_LOG_SQL_FILE = "cp-app/supabase/migrations/20261206203000_milestone_event_date.sql";
+
+export const MILESTONE_LOG_SQL_MESSAGE =
+  "Saving an event date or undoing a milestone needs one more SQL file. Paste the whole file cp-app/supabase/migrations/20261206203000_milestone_event_date.sql into the testing project (id starts with mwxc and ends with kiyv), click Run with nothing highlighted, then try again.";
+
 export const UNMARK_SQL_FILE = "cp-app/supabase/migrations/20261204020000_unmark_done_and_propose_both.sql";
 
 export const UNMARK_SQL_MESSAGE =
   "Unmarking a day needs one more SQL file. Paste the whole file cp-app/supabase/migrations/20261204020000_unmark_done_and_propose_both.sql into the testing project (id starts with mwxc and ends with kiyv), click Run with nothing highlighted, then try again.";
+
+export const MARK_PAST_DAY_SQL_FILE = "cp-app/supabase/migrations/20261208214000_mark_past_days.sql";
+
+export const MARK_PAST_DAY_SQL_MESSAGE =
+  "Marking an earlier day needs one more SQL file. Paste the whole file cp-app/supabase/migrations/20261208214000_mark_past_days.sql into the testing project (id starts with mwxc and ends with kiyv), click Run with nothing highlighted, then try again.";
+
+export const UNDO_SKIP_SQL_FILE = "cp-app/supabase/migrations/20261208223000_undo_skip.sql";
+
+export const UNDO_SKIP_SQL_MESSAGE =
+  "Undoing a skip needs one more SQL file. Paste the whole file cp-app/supabase/migrations/20261208223000_undo_skip.sql into the testing project (id starts with mwxc and ends with kiyv), click Run with nothing highlighted, then try again.";
+
+export const REPEAT_SQL_FILE = "cp-app/supabase/migrations/20261208235000_repeat_challenge.sql";
+
+export const REPEAT_SQL_MESSAGE =
+  "Starting a challenge again needs one more SQL file. Paste the whole file cp-app/supabase/migrations/20261208235000_repeat_challenge.sql into the testing project (id starts with mwxc and ends with kiyv), click Run with nothing highlighted, then try again.";
 
 export const SQL_MESSAGE =
   "The 10 challenges are still hidden on the testing project (id starts with mwxc and ends with kiyv). Paste the whole file cp-app/supabase/migrations/20261124180000_phase2_missions.sql into that project's SQL editor, click Run with nothing highlighted, then refresh.";
@@ -104,6 +124,7 @@ export function targetLabel(target: string) {
     blood_pressure: "Blood pressure",
     ldl: "LDL",
     hdl: "HDL",
+    apob: "ApoB",
     triglycerides: "Triglycerides",
     total_cholesterol: "Total cholesterol",
     weight: "Weight",

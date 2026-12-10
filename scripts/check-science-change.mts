@@ -8,9 +8,10 @@ import {
 } from "../lib/missions/science-change.ts";
 
 const expected: Record<string, string> = {
-  "30-minute-daily-walk": "−4 to −5 mmHg",
+  "30-minute-daily-walk": "BP: −4 to −5 mmHg\nLDL: −3 to −4 mg/dL",
   "cut-sodium": "−5 to −8 mmHg",
   "handful-of-nuts-daily": "−5 mg/dL LDL",
+  "mediterranean-diet": "BP: −1 to −2 mmHg\nLDL: −5 to −10 mg/dL",
   "oats-every-morning": "−5 mg/dL LDL",
   "plant-sterols-2g-a-day": "−10% LDL",
   "psyllium-10g-a-day": "−6% LDL",
@@ -20,11 +21,15 @@ const expected: Record<string, string> = {
   "daily-meditation": "−4 to −5 mmHg",
   "slow-breathing": "−3 to −5 mmHg",
   "yoga-or-tai-chi": "−4 to −5 mmHg",
-  "attend-a-fitness-class-once-a-week": "−4 to −5 mmHg",
-  "complete-a-5k": "−4 to −5 mmHg",
+  "attend-a-fitness-class-once-a-week": "BP: −4 to −5 mmHg\nLDL: −3 to −4 mg/dL",
+  "complete-a-5k": "BP: −4 to −5 mmHg\nLDL: −3 to −4 mg/dL",
+  "complete-a-half-marathon": "BP: −4 to −5 mmHg\nLDL: −3 to −4 mg/dL",
   "quit-smoking": "Large CV risk drop",
   "wall-sits": "−7/−3 mmHg",
-  "build-a-dash-plate": "−5.5/−3.0 mmHg",
+  "build-a-dash-plate": "BP: −5.5/−3.0 mmHg\nLDL: −4 mg/dL",
+  "lift-twice-a-week": "BP: −2 to −3.5 mmHg\nLDL: −6 mg/dL",
+  "low-fat-dairy": "BP: −5.5/−3.0 mmHg\nLDL: −4 mg/dL",
+  "lose-5-to-10-percent": "TG: −20 to −30%\nBP: −1 mmHg per kg",
 };
 
 assert.equal(SCIENCE_BACKED_LABEL, "Science outcome");

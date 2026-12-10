@@ -33,7 +33,7 @@ export function VitalsRitual({
             </p>
           ) : null}
           {focus.enrolled && focus.enrolled > 1 ? (
-            <p className="stat-note">{focus.enrolled} people enrolled in this season cohort.</p>
+            <p className="stat-note">{focus.enrolled} people enrolled in this season.</p>
           ) : null}
         </div>
       ) : (

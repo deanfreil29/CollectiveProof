@@ -175,6 +175,17 @@ export function SignupForm({
           18+ only
         </span>
       </label>
+      <p className="text-center font-normal text-muted-strong">
+        By creating an account, you agree to the{" "}
+        <Link className="font-semibold text-ink underline" href="/terms">
+          Terms and medical disclaimer
+        </Link>{" "}
+        and the{" "}
+        <Link className="font-semibold text-ink underline" href="/privacy">
+          Privacy policy
+        </Link>
+        .
+      </p>
       <button className="btn-primary btn-block" type="submit" disabled={pending}>
         {pending ? "Creating account…" : "Create account"}
       </button>

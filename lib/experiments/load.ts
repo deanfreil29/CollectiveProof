@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Proposal, ProposalNote } from "@/lib/experiments/types";
+import { chosenProposalTargets } from "@/lib/experiments/types";
 import { asScienceOutcome } from "@/lib/reviews/present";
 import type { Scorecard, ScoreStats } from "@/lib/reviews/types";
 import { createClient } from "@/lib/supabase/server";
@@ -77,6 +78,7 @@ function asProposal(value: unknown): Proposal | null {
     amount: typeof row.amount === "string" ? row.amount : "",
     days: finite(row.days, 1, 3650) ?? 1,
     target: typeof row.target === "string" ? row.target : "other",
+    targets: chosenProposalTargets(row.targets, typeof row.target === "string" ? row.target : ""),
     source: typeof row.source === "string" ? row.source : "personal",
     reasoning: typeof row.reasoning === "string" ? row.reasoning : "",
     citations: typeof row.citations === "string" ? row.citations : "",

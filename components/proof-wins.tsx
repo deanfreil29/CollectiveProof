@@ -17,12 +17,12 @@ export function ProofWins({
     <section className="proof-wins card stack" aria-labelledby="proof-wins-title">
       <div>
         <h2 id="proof-wins-title">Recent wins</h2>
-        <p className="stat-note">Anonymous results from members who finished a challenge and shared pooled numbers.</p>
+        <p className="stat-note">Anonymous totals from finished challenges. Readings stay out when a member keeps them private.</p>
       </div>
       {needsSql ? <p className="leader-status">{MEMBER_UNAVAILABLE}</p> : null}
       {failed ? <p className="leader-status">Wins could not be loaded. Refresh and try again.</p> : null}
       {!needsSql && !failed && wins.length === 0 ? (
-        <p className="leader-status">No shared finishes yet. Complete a challenge and allow pooled results to appear here.</p>
+        <p className="leader-status">No shared finishes yet. A finished challenge shows up here unless that member kept their readings private.</p>
       ) : null}
       {wins.length > 0 ? (
         <ul className="proof-win-list">

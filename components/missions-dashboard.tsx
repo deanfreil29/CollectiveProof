@@ -1,14 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { ConditionToggle } from "@/components/condition-toggle";
 import { FindMissions } from "@/components/find-missions";
 import { LocalEvents } from "@/components/local-events";
+import { MissionWelcome } from "@/components/mission-welcome";
 import { MyMissions } from "@/components/my-missions";
-import { formatEventWhen } from "@/lib/events/present";
 import type { LocalBoard } from "@/lib/events/types";
 import { NumbersCard, type ReadingRow } from "@/components/numbers-card";
 import { RankCard } from "@/components/rank-card";
@@ -31,6 +30,8 @@ export function MissionsDashboard({
   needsSql,
   initialView = "mine",
   asOf,
+  today,
+  username,
   unitPreference,
   localEvents,
 }: {
@@ -58,6 +59,8 @@ export function MissionsDashboard({
   needsSql: boolean;
   initialView?: MissionView;
   asOf: string;
+  today: string;
+  username: string;
   unitPreference: "mg_dl" | "mmol_l";
   localEvents: LocalBoard;
 }) {
@@ -109,35 +112,22 @@ export function MissionsDashboard({
               registrationOpensLabel={seasonHome.registrationOpensLabel}
               pendingSql={seasonHome.pendingSql}
             />
-            <Link className="local-tile" href="/missions?view=local">
-              <span className="local-tile-copy">
-                <p className="eyebrow home-kicker">
-                  <PinIcon /> Near you
-                </p>
-                <h2>
-                  Local events <span aria-hidden="true">›</span>
-                </h2>
-                <p>
-                  {localEvents.upcomingCount > 0
-                    ? `${localEvents.upcomingCount} upcoming near you`
-                    : "5Ks, walks, markets, and screenings."}
-                </p>
-              </span>
-              <LocalArt />
-            </Link>
           </div>
         ) : null}
         <section className={current === "mine" ? "home-main" : "mission-board stack"} aria-labelledby="mission-view-title">
+          {current === "mine" ? (
+            <MissionWelcome
+              username={username}
+              enrollments={enrollments}
+              today={today}
+              force={params.get("welcome") === "1"}
+            />
+          ) : null}
           {current === "mine" ? <p className="home-kicker">My progress</p> : null}
           <h2 id="mission-view-title" className={current === "mine" ? "home-title" : "sr-only"}>
             {current === "find" ? "Find Challenges" : current === "local" ? "Local events" : "My Challenges"}
           </h2>
-          {current === "mine" ? (
-            <>
-              <MyMissions enrollments={enrollments} condition="all" />
-              <AttendedEvents events={localEvents.events} />
-            </>
-          ) : null}
+          {current === "mine" ? <MyMissions enrollments={enrollments} condition="all" /> : null}
         </section>
       </div>
     </>
@@ -169,54 +159,5 @@ export function MissionsDashboard({
     <div className="challenge-catalog">
       <LocalEvents variant="board" board={localEvents} missions={missions} condition={condition} onCondition={setCondition} />
     </div>
-  );
-}
-
-function AttendedEvents({ events }: { events: LocalBoard["events"] }) {
-  const attended = events.filter((event) => event.myStatus === "went");
-
-  if (attended.length === 0) {
-    return null;
-  }
-
-  return (
-    <section className="card stack" aria-labelledby="attended-events">
-      <h3 id="attended-events">Events you went to</h3>
-      <ul className="event-history">
-        {attended.map((event) => (
-          <li key={event.id}>
-            <strong>{event.name}</strong>
-            <span>{formatEventWhen(Date.parse(event.startsAt))}</span>
-          </li>
-        ))}
-      </ul>
-      <Link href="/missions?view=local">See local events</Link>
-    </section>
-  );
-}
-
-function PinIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="M12 21s6-5.2 6-10a6 6 0 0 0-12 0c0 4.8 6 10 6 10Z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      <circle cx="12" cy="11" r="1.8" fill="currentColor" />
-    </svg>
-  );
-}
-
-function LocalArt() {
-  return (
-    <svg className="local-art" viewBox="0 0 320 120" aria-hidden="true">
-      <path d="M0 86c34-22 62-20 96 2s58 24 92 2 62-16 132 8v22H0Z" fill="#e6e9e0" />
-      <path d="M0 102c42-12 74-4 112 8s70 8 108-8 62-4 100 6v12H0Z" fill="#d5d9cc" />
-      <path d="M214 78c0-12 18-12 18 0 0 8-9 18-9 18s-9-10-9-18Z" fill="#8b977f" />
-      <circle cx="223" cy="76" r="3.2" fill="#fffcfb" />
-    </svg>
   );
 }

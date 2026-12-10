@@ -52,6 +52,7 @@ export function OnboardingForm() {
   const [hdl, setHdl] = useState("");
   const [triglycerides, setTriglycerides] = useState("");
   const [totalCholesterol, setTotalCholesterol] = useState("");
+  const [apob, setApob] = useState("");
   const [measuredDate, setMeasuredDate] = useState("");
   const [phase, setPhase] = useState<Phase>("form");
   const [message, setMessage] = useState<string | null>(null);
@@ -88,13 +89,14 @@ export function OnboardingForm() {
 
     if (wantsCholesterol) {
       const lipids = [
-        ["ldl", ldl],
-        ["hdl", hdl],
-        ["triglycerides", triglycerides],
-        ["total_cholesterol", totalCholesterol],
+        ["ldl", ldl, unit],
+        ["hdl", hdl, unit],
+        ["triglycerides", triglycerides, unit],
+        ["total_cholesterol", totalCholesterol, unit],
+        ["apob", apob, "mg_dl"],
       ] as const;
 
-      for (const [metric, raw] of lipids) {
+      for (const [metric, raw, readingUnit] of lipids) {
         const value = parseNumber(raw);
 
         if (value === undefined) {
@@ -102,7 +104,7 @@ export function OnboardingForm() {
         }
 
         if (value !== null) {
-          readings.push({ metric, value, unit, measured_at: measuredAt });
+          readings.push({ metric, value, unit: readingUnit, measured_at: measuredAt });
         }
       }
     }
@@ -375,6 +377,7 @@ export function OnboardingForm() {
                 value={totalCholesterol}
                 onChange={setTotalCholesterol}
               />
+              <NumberField id="apob" label="ApoB (mg/dL)" value={apob} onChange={setApob} />
               <p className="text-muted-strong">Leave any of these blank.</p>
             </fieldset>
           ) : null}

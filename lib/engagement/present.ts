@@ -1,13 +1,16 @@
 import type { ProofWin } from "@/lib/engagement/types";
 
-export function withYouCopy(count: number | null | undefined) {
-  const n = Number(count) || 0;
+export function withYouCopy(count: number | null | undefined, enrolled = false) {
+  const total = Number(count) || 0;
+  const others = enrolled ? total - 1 : total;
 
-  if (n <= 1) {
+  if (others <= 0) {
     return null;
   }
 
-  return `${n} people doing this with you`;
+  const noun = others === 1 ? "person" : "people";
+
+  return `${others} other ${noun} doing this with you`;
 }
 
 export function checkedInTodayCopy(count: number | null | undefined) {

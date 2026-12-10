@@ -12,14 +12,16 @@ import { FinishMission } from "@/components/finish-mission";
 import { MilestoneBoard } from "@/components/milestone-board";
 import { ReminderForm, StartMission } from "@/components/mission-controls";
 import { PrivatePlan } from "@/components/private-plan";
+import { RepeatChallenge } from "@/components/repeat-challenge";
 import { ScoreGauges } from "@/components/score-gauges";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
 import { loadChallengePosts } from "@/lib/discussions/load";
 import { challengeCheckInCta } from "@/lib/missions/check-in-cta";
+import { homeChallengeCopy } from "@/lib/missions/home-card";
 import { loadMission } from "@/lib/missions/load";
 import { loadPublicMission } from "@/lib/missions/public";
-import { completedMilestoneKeys, milestonePlanFor } from "@/lib/missions/milestones";
+import { milestonePlanFor } from "@/lib/missions/milestones";
 import { checkedToday } from "@/lib/missions/progress";
 import { sourceLabel } from "@/lib/experiments/types";
 import { challengeBrief } from "@/lib/missions/briefs";
@@ -27,8 +29,8 @@ import { dailyInstructionsFrom } from "@/lib/missions/daily-instructions";
 import { mealGuide } from "@/lib/missions/meal-guides";
 import { challengePhoto } from "@/components/mission-art";
 import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
-import { memberOrScienceGauges } from "@/components/member-or-science-change";
-import { hasMemberReportedChange, scienceBackedChange } from "@/lib/missions/science-change";
+import { hasMemberReportedChange } from "@/lib/missions/science-change";
+import { publishScienceScore } from "@/lib/missions/science-grades";
 import { emptyScore, gaugesFor, outcomeNote } from "@/lib/reviews/present";
 import { loadReviewCatalog } from "@/lib/reviews/load";
 
@@ -77,6 +79,10 @@ export default async function MissionPage({
   const active = enrollment?.status === "active";
   const dailyAction = challengeCheckInCta({ slug: mission.slug, name: mission.name });
   const milestones = milestonePlanFor({ slug: mission.slug, name: mission.name });
+  const finishedRun = Boolean(enrollment && enrollment.status === "active" && homeChallengeCopy(enrollment).done);
+  const canRepeat = Boolean(
+    enrollment && (finishedRun || enrollment.status === "completed" || enrollment.status === "ended_early"),
+  );
   const scriptParagraphs = readableScript(mission.instructions, mission.type);
   const steps =
     mission.type === "community"
@@ -100,14 +106,17 @@ export default async function MissionPage({
   const showFlag =
     mission.type === "community" && Boolean(mission.proposer) && mission.proposer !== session.profile.username;
   const listed = catalog.items.find((item) => item.kind === "mission" && item.slug === mission.slug);
-  const scored = listed ?? {
-    kind: "mission" as const,
-    target: mission.target,
-    score: mission.copyApproved && mission.scienceGrade ? { ...emptyScore(mission.target !== "hdl"), science: mission.scienceGrade } : emptyScore(mission.target !== "hdl"),
-  };
+  const score = publishScienceScore(
+    mission.slug,
+    mission.type,
+    listed?.score ??
+      (mission.copyApproved && mission.scienceGrade
+        ? { ...emptyScore(mission.target !== "hdl"), science: mission.scienceGrade }
+        : emptyScore(mission.target !== "hdl")),
+  );
+  const scored = { kind: "mission" as const, target: mission.target, score };
   const memberReady = Boolean(listed && hasMemberReportedChange(listed.score));
-  const scienceChange = memberReady ? null : scienceBackedChange(mission.slug);
-  const gauges = memberOrScienceGauges(gaugesFor(scored), scienceChange);
+  const gauges = gaugesFor(scored);
   const discussion = await loadChallengePosts(mission.id);
 
   const showStart = !enrollment && canStart;
@@ -184,13 +193,15 @@ export default async function MissionPage({
               milestones ? (
                 <MilestoneBoard
                   plan={milestones}
-                  completedKeys={completedMilestoneKeys(enrollment.milestoneCompletions)}
+                  completions={enrollment.milestoneCompletions}
+                  startedAt={enrollment.startedAt}
                   enrollmentId={enrollment.id}
                   active={active}
                   planSlot={
                     <PrivatePlan
                       key={`${enrollment.id}:${enrollment.privatePlan ?? ""}`}
                       enrollmentId={enrollment.id}
+                      missionId={mission.id}
                       initial={enrollment.privatePlan}
                     />
                   }
@@ -198,6 +209,10 @@ export default async function MissionPage({
                     active ? (
                       <FinishMission
                         enrollmentId={enrollment.id}
+                        missionName={mission.name}
+                        target={mission.target}
+                        conditions={mission.conditions}
+                        unitPreference={session.profile.unit_preference}
                         dailyActions={false}
                         reminder={<ReminderForm initial={loaded.reminder} />}
                       />
@@ -217,6 +232,7 @@ export default async function MissionPage({
                     <PrivatePlan
                       key={`${enrollment.id}:${enrollment.privatePlan ?? ""}`}
                       enrollmentId={enrollment.id}
+                      missionId={mission.id}
                       initial={enrollment.privatePlan}
                     />
                   }
@@ -225,6 +241,10 @@ export default async function MissionPage({
                       <FinishMission
                         key={`${enrollment.id}:${checkedToday(enrollment.logDates)}:${checkedToday(enrollment.skipDates)}`}
                         enrollmentId={enrollment.id}
+                        missionName={mission.name}
+                        target={mission.target}
+                        conditions={mission.conditions}
+                        unitPreference={session.profile.unit_preference}
                         checkedIn={checkedToday(enrollment.logDates)}
                         skippedToday={checkedToday(enrollment.skipDates)}
                         skipsUsed={enrollment.skipDates.length}
@@ -242,16 +262,22 @@ export default async function MissionPage({
                   <StartMission missionId={mission.id} formId={`start-${mission.id}`} formOnly />
                 ) : null}
                 {milestones ? (
-                  <MilestoneBoard plan={milestones} startFormId={canStart ? `start-${mission.id}` : undefined} />
+                  <MilestoneBoard
+                    plan={milestones}
+                    startFormId={canStart ? `start-${mission.id}` : undefined}
+                    planSlot={<PrivatePlan missionId={mission.id} />}
+                  />
                 ) : (
                   <DayGrid
                     duration={mission.days}
                     title={`${mission.days}-Day Challenge`}
                     startFormId={canStart ? `start-${mission.id}` : undefined}
+                    plan={<PrivatePlan missionId={mission.id} />}
                   />
                 )}
               </>
             )}
+            {canRepeat && enrollment ? <RepeatChallenge enrollmentId={enrollment.id} /> : null}
             {guide}
             {enrollment && !active ? (
               <p className="card">
@@ -266,6 +292,7 @@ export default async function MissionPage({
             posts={discussion.posts}
             needsSql={discussion.needsSql}
             failed={discussion.failed}
+            username={session.status === "ready" ? session.profile.username : ""}
           />
         </div>
       </div>

@@ -9,7 +9,12 @@ import { ReviewThread } from "@/components/review-thread";
 import { ScoreGauges } from "@/components/score-gauges";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
+import { homeChallengeCopy } from "@/lib/missions/home-card";
+import { loadMissionHome } from "@/lib/missions/load";
+import type { MemberMission } from "@/lib/missions/types";
 import { loadMissionDirectReviews, loadReviewPage } from "@/lib/reviews/load";
+import { outcomeSummary } from "@/lib/reviews/outcome";
+import { publishScienceScore } from "@/lib/missions/science-grades";
 import { conditionNames, gaugesFor, outcomeNote } from "@/lib/reviews/present";
 import { categoryLabel } from "@/lib/reviews/types";
 import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
@@ -65,7 +70,13 @@ export default async function ReviewItemPage({
     notFound();
   }
 
-  const { item } = loaded.page;
+  const item = {
+    ...loaded.page.item,
+    score:
+      loaded.page.item.kind === "mission"
+        ? publishScienceScore(loaded.page.item.slug, loaded.page.item.type, loaded.page.item.score)
+        : loaded.page.item.score,
+  };
   const medication = item.category === "med" || item.category === "procedure";
   const direct =
     item.kind === "mission"
@@ -75,47 +86,41 @@ export default async function ReviewItemPage({
   const reviews = [...loaded.page.reviews, ...direct.reviews].sort(
     (a, b) => Number(b.verified) - Number(a.verified) || b.helpful - a.helpful || b.createdAt.localeCompare(a.createdAt),
   );
+  const enrollment =
+    item.kind === "mission" ? currentEnrollment((await loadMissionHome()).enrollments, item.slug) : null;
+  const progress = enrollment ? homeChallengeCopy(enrollment) : null;
 
   return (
     <div className="stack review-detail">
       <Link className="back-link" href="/reviews">
         ← Proof Board
       </Link>
-      <div className="badge-row">
-        <span className={item.type === "community" ? "badge badge-community" : "badge"}>
-          {categoryLabel(item.category, item.type)}
-        </span>
-        {item.drugClass ? <span className="badge">{item.drugClass}</span> : null}
-        {item.conditions.length > 0 ? <span className="badge">{conditionNames(item.conditions)}</span> : null}
-      </div>
-      <h1 className="page-title">{item.name}</h1>
+      <header className="review-hero">
+        <div className="badge-row">
+          <span className={item.type === "community" ? "badge badge-community" : "badge"}>
+            {categoryLabel(item.category, item.type)}
+          </span>
+          {item.drugClass ? <span className="badge">{item.drugClass}</span> : null}
+          {item.conditions.length > 0 ? <span className="badge">{conditionNames(item.conditions)}</span> : null}
+        </div>
+        <h1 className="page-title">{item.name}</h1>
+      </header>
       {query.held === "1" ? (
-        <p className="card">
+        <p className="review-panel">
           Your rating was saved. The written note is held for a reviewer because it may tell people to change a
           prescription.
         </p>
       ) : null}
       {query.held === "0" ? (
-        <p className="card">
+        <p className="review-panel">
           Your rating was saved. The written note could not be held for a reviewer. Remove any sentence about changing
           a prescription.
         </p>
       ) : null}
-      {item.kind === "mission" && !mine ? (
-        <section className="review-cta">
-          <div>
-            <h2>Already tried this challenge?</h2>
-            <p>Write a review based on your past experience. You do not need to start it in this app.</p>
-          </div>
-          <a className="btn-secondary" href="#write-review">
-            Write a review
-          </a>
-        </section>
-      ) : null}
-      <ScoreGauges gauges={gaugesFor(item)} />
-      {item.score.clean.ready ? <p>{outcomeNote(item)}</p> : null}
-      <section className="card stack">
-        <h2>Side effects reported</h2>
+      <ScoreGauges gauges={gaugesFor(item)} layout="cards" />
+      {item.score.clean.ready ? <p className="review-outcome">{outcomeNote(item)}</p> : null}
+      <section className="review-panel stack" aria-labelledby="side-effects-title">
+        <h2 id="side-effects-title">Side effects reported</h2>
         {loaded.page.effectsReady && loaded.page.effects.length > 0 ? (
           <>
             <div className="chip-row">
@@ -130,24 +135,31 @@ export default async function ReviewItemPage({
             ) : null}
           </>
         ) : (
-          <p>{loaded.page.effectsReady ? "No side effects were reported." : "Side effects show once 10 members have rated this."}</p>
+          <p className="stat-note">
+            {loaded.page.effectsReady
+              ? "No side effects were reported."
+              : "Side effects show once 10 members have rated this."}
+          </p>
         )}
+        {loaded.page.cost ? <p className="stat-note">Typical cost: {loaded.page.cost}</p> : null}
       </section>
-      {loaded.page.cost ? <p>Typical cost: {loaded.page.cost}</p> : null}
       {medication ? (
-        <p className="card">Don&apos;t stop or change a prescription without talking to your doctor.</p>
+        <p className="review-panel">Don&apos;t stop or change a prescription without talking to your doctor.</p>
       ) : null}
-      <section className="stack">
-        <h2>Reviews</h2>
+      {mine ? (
+        <section className="review-panel stack" aria-labelledby="your-review-title">
+          <h2 id="your-review-title">Your review</h2>
+          <p>
+            You rated this {mine.stars} of 5.
+            {mine.outcome ? ` Outcome: ${outcomeSummary(mine.outcome)}.` : ""}
+          </p>
+          {mine.verified ? <p className="stat-note">Those numbers can be included in community totals.</p> : null}
+        </section>
+      ) : null}
+      <section className="stack" aria-labelledby="reviews-title">
+        <h2 id="reviews-title">Reviews</h2>
         <ReviewThread reviews={reviews} />
       </section>
-      {item.kind === "mission" ? <StartMission missionId={item.id} nextHref={`/missions/${item.slug}`} /> : null}
-      {mine ? (
-        <p className="card">
-          You rated this {mine.stars} of 5 stars.
-          {mine.verified ? " Your before-and-after numbers are saved." : ""}
-        </p>
-      ) : null}
       {item.kind === "item" && !mine ? (
         <DirectReviewForm itemId={item.id} target={item.target} unitPreference={session.profile.unit_preference} />
       ) : null}
@@ -155,11 +167,33 @@ export default async function ReviewItemPage({
         <DirectReviewForm missionId={item.id} target={item.target} unitPreference={session.profile.unit_preference} />
       ) : null}
       {item.kind === "mission" && !mine && !direct.ready ? (
-        <p id="write-review" className="card">
+        <p id="write-review" className="review-panel">
           {MEMBER_UNAVAILABLE}
         </p>
+      ) : null}
+      {item.kind === "mission" && progress ? (
+        <section className="review-panel review-next" aria-labelledby="challenge-next-title">
+          <div>
+            <h2 id="challenge-next-title">{progress.done ? "Challenge completed" : "You're on this challenge"}</h2>
+            {progress.done ? null : <p>{progress.line}</p>}
+          </div>
+          <Link className="btn-secondary" href={`/missions/${item.slug}`}>
+            Open challenge
+          </Link>
+        </section>
+      ) : null}
+      {item.kind === "mission" && !progress ? (
+        <section className="review-panel stack" aria-labelledby="try-challenge-title">
+          <h2 id="try-challenge-title">Try this challenge</h2>
+          <StartMission missionId={item.id} nextHref={`/missions/${item.slug}`} showStack={false} />
+        </section>
       ) : null}
       <MedicalDisclaimer />
     </div>
   );
+}
+
+function currentEnrollment(enrollments: MemberMission[], slug: string) {
+  const matches = enrollments.filter((mission) => mission.slug === slug);
+  return matches.find((mission) => mission.status === "active") ?? matches[0] ?? null;
 }

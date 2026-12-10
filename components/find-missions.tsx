@@ -3,10 +3,13 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
-import { BloodPressureCuffIcon, BloodTestTubeIcon, SugarPileIcon } from "@/components/condition-icons";
+import { BloodPressureCuffIcon, BloodTestTubeIcon } from "@/components/condition-icons";
 import { MissionArt } from "@/components/mission-art";
 import { withYouCopy } from "@/lib/engagement/present";
+import { homeChallengeCopy } from "@/lib/missions/home-card";
+import { publishScienceScore } from "@/lib/missions/science-grades";
 import type { CatalogMission, MemberMission } from "@/lib/missions/types";
+import { emptyScore } from "@/lib/reviews/present";
 import type { ReviewListItem, Scorecard } from "@/lib/reviews/types";
 
 type Filter = "all" | "mine" | "blood_pressure" | "cholesterol";
@@ -42,9 +45,13 @@ export function FindMissions({
     .sort()
     .join("|");
   const term = query.trim().toLowerCase();
-  const activeBySlug = new Map(
-    enrollments.filter((mission) => mission.status === "active").map((mission) => [mission.slug, mission]),
-  );
+  const enrollmentBySlug = new Map<string, MemberMission>();
+  for (const mission of enrollments) {
+    const current = enrollmentBySlug.get(mission.slug);
+    if (!current || mission.status === "active") {
+      enrollmentBySlug.set(mission.slug, mission);
+    }
+  }
 
   const curated = useMemo(() => {
     const joinedSlugs = new Set(joinedKey ? joinedKey.split("|") : []);
@@ -104,12 +111,6 @@ export function FindMissions({
           <FilterChip pressed={filter === "cholesterol"} onClick={() => setFilter("cholesterol")}>
             <BloodTestTubeIcon /> Cholesterol ({missions.filter((mission) => isCholesterol(mission)).length})
           </FilterChip>
-          <span className="catalog-chip is-coming-soon" aria-disabled="true" aria-label="Diabetes, coming soon">
-            <span className="coming-soon-badge" aria-hidden="true">
-              Coming soon
-            </span>
-            <SugarPileIcon /> Diabetes
-          </span>
         </div>
         <SortMenu sort={sort} onSort={setSort} />
       </div>
@@ -132,8 +133,7 @@ export function FindMissions({
               <ChallengeCard
                 key={mission.id}
                 mission={mission}
-                score={scoreFor(scores, mission.slug)}
-                enrollment={activeBySlug.get(mission.slug)}
+                enrollment={enrollmentBySlug.get(mission.slug)}
               />
             ))}
           </div>
@@ -145,15 +145,12 @@ export function FindMissions({
 
 function ChallengeCard({
   mission,
-  score,
   enrollment,
 }: {
   mission: CatalogMission;
-  score: Scorecard | undefined;
   enrollment: MemberMission | undefined;
 }) {
-  const evidence = evidenceLabel(score?.science);
-  const withYou = withYouCopy(mission.withYou || enrollment?.withYou);
+  const withYou = withYouCopy(mission.withYou || enrollment?.withYou, enrollment?.status === "active");
 
   return (
     <article className="protocol-tile">
@@ -162,11 +159,6 @@ function ChallengeCard({
           <MissionArt slug={mission.slug} variant="feature" />
         </span>
         <span className="protocol-body">
-          {evidence ? (
-            <span className="protocol-pills">
-              <span className="protocol-pill evidence">{evidence}</span>
-            </span>
-          ) : null}
           <strong>{mission.name}</strong>
           {withYou ? <span className="belonging-note">{withYou}</span> : null}
         </span>
@@ -174,7 +166,7 @@ function ChallengeCard({
       <div className="protocol-action">
         {enrollment ? (
           <Link className="check-in-protocol" href={`/missions/${mission.slug}`}>
-            Check in
+            {catalogAction(enrollment)}
           </Link>
         ) : (
           <Link className="view-protocol" href={`/missions/${mission.slug}`}>
@@ -326,18 +318,18 @@ function compareMissions(a: CatalogMission, b: CatalogMission, sort: Sort, score
   }
 
   if (sort === "science") {
-    return comparePresent(scienceRank(scoreFor(scores, a.slug)), scienceRank(scoreFor(scores, b.slug))) || byName;
+    return comparePresent(scienceRank(scoreFor(scores, a)), scienceRank(scoreFor(scores, b))) || byName;
   }
 
   if (sort === "community") {
-    return comparePresent(communityRank(scoreFor(scores, a.slug)), communityRank(scoreFor(scores, b.slug))) || byName;
+    return comparePresent(communityRank(scoreFor(scores, a)), communityRank(scoreFor(scores, b))) || byName;
   }
 
   if (sort === "effect") {
-    return comparePresent(effectRank(scoreFor(scores, a.slug)), effectRank(scoreFor(scores, b.slug))) || byName;
+    return comparePresent(effectRank(scoreFor(scores, a)), effectRank(scoreFor(scores, b))) || byName;
   }
 
-  return impactRank(scoreFor(scores, b.slug)) - impactRank(scoreFor(scores, a.slug)) || byName;
+  return impactRank(scoreFor(scores, b)) - impactRank(scoreFor(scores, a)) || byName;
 }
 
 function scienceRank(score: Scorecard | undefined) {
@@ -394,24 +386,20 @@ function impactRank(score: Scorecard | undefined) {
   return grade * 1000 + change;
 }
 
-function evidenceLabel(science: string | undefined) {
-  if (science === "A") {
-    return "High evidence";
+function catalogAction(enrollment: MemberMission) {
+  const copy = homeChallengeCopy(enrollment);
+
+  if (!copy.done) {
+    return "Check in";
   }
 
-  if (science === "B") {
-    return "Moderate evidence";
-  }
-
-  if (science === "C" || science === "D") {
-    return "Emerging evidence";
-  }
-
-  return null;
+  return copy.action;
 }
 
-function scoreFor(scores: ReviewListItem[], slug: string) {
-  return scores.find((item) => item.kind === "mission" && item.slug === slug)?.score;
+function scoreFor(scores: ReviewListItem[], mission: CatalogMission) {
+  const found = scores.find((item) => item.kind === "mission" && item.slug === mission.slug)?.score;
+
+  return publishScienceScore(mission.slug, mission.type, found ?? emptyScore(mission.target !== "hdl"));
 }
 
 function PlusIcon() {

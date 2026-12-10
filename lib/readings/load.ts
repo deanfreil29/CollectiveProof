@@ -6,6 +6,16 @@ import type { ReadingRow } from "@/lib/readings/entries";
 
 export async function loadOwnReadings() {
   const { supabase } = await createClient();
+  const withPrivacy = await supabase
+    .from("readings")
+    .select("id, metric, value, unit, measured_at, entered_at, enrollment_id, link_mode, keep_private")
+    .order("measured_at", { ascending: false })
+    .limit(200);
+
+  if (!withPrivacy.error) {
+    return (withPrivacy.data ?? []) as ReadingRow[];
+  }
+
   const withMode = await supabase
     .from("readings")
     .select("id, metric, value, unit, measured_at, entered_at, enrollment_id, link_mode")

@@ -7,6 +7,7 @@ export type ReadingRow = {
   entered_at: string;
   enrollment_id?: string | null;
   link_mode?: string | null;
+  keep_private?: boolean | null;
 };
 
 export type ReadingEntry = {
@@ -15,6 +16,7 @@ export type ReadingEntry = {
   label: string;
   measuredAt: string;
   backdated: boolean;
+  privacy: "Private" | "Shared";
 };
 
 export function groupReadingEntries(readings: ReadingRow[]): ReadingEntry[] {
@@ -73,6 +75,7 @@ function toEntry(rows: ReadingRow[]): ReadingEntry {
     label,
     measuredAt,
     backdated: day(measuredAt) !== day(enteredAt) && Date.parse(measuredAt) < Date.parse(enteredAt),
+    privacy: rows.some((row) => row.keep_private === true || row.link_mode === "private") ? "Private" : "Shared",
   };
 }
 
@@ -94,6 +97,7 @@ function metricLabel(metric: string) {
     hdl: "HDL",
     triglycerides: "Triglycerides",
     total_cholesterol: "Total cholesterol",
+    apob: "ApoB",
     weight: "Weight",
   };
 

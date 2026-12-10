@@ -62,18 +62,18 @@ export function SeasonHub({
     <div className="stack">
       <h1 className="page-title">Seasons</h1>
       <p className="catalog-lead">
-        Seasons are 12-week stretches toward a cholesterol or blood pressure goal. Enter your starting number, set
-        your target, and track your progress with others in your cohort. Winners are announced at the end of the
-        season and ranked by reaching a personal goal, percent improvement, and merit badges.
+        Seasons are 12-week blocks for lowering blood pressure, cholesterol, or both. You enter your starting number
+        and compete in a cohort of people who started near you. The board ranks reaching a target first, then percent
+        drop. Each season also crowns the biggest blood pressure drop and the biggest cholesterol drop.
       </p>
       {nextSeason ? <p className="season-countdown">{nextSeason.label}</p> : null}
       {seasons.length === 0 ? (
         <section className="card stack">
           <h2>No seasons yet</h2>
           <p>
-            Seasons follow the calendar. Winter is January 1 through March 31, Spring is April 1 through June 30,
-            Summer is July 1 through September 30, and Fall is October 1 through December 31. Enrollment opens 28
-            days before the start.
+            Each season starts on the first day of a calendar quarter (January 1, April 1, July 1, or October 1) and
+            runs 12 weeks. The retest window runs from the last 2 weeks of the season to the end of the quarter.
+            Enrollment opens 28 days before the start.
           </p>
           {admin ? (
             <Link className="btn-primary" href="/admin/seasons">
@@ -89,7 +89,7 @@ export function SeasonHub({
             <SeasonCard
               key={season.id}
               season={season}
-              entry={entries.find((item) => item.seasonId === season.id)}
+              entries={entries.filter((item) => item.seasonId === season.id)}
               today={today}
               closedText={closedText}
               rankNote={rankNote}
@@ -102,7 +102,7 @@ export function SeasonHub({
       {current ? (
         <SeasonCard
           season={current}
-          entry={entries.find((item) => item.seasonId === current.id)}
+          entries={entries.filter((item) => item.seasonId === current.id)}
           today={today}
           closedText={closedText}
           rankNote={rankNote}
@@ -118,7 +118,7 @@ export function SeasonHub({
             <SeasonCard
               key={season.id}
               season={season}
-              entry={entries.find((item) => item.seasonId === season.id)}
+              entries={entries.filter((item) => item.seasonId === season.id)}
               today={today}
               closedText={closedText}
               rankNote={rankNote}
@@ -135,7 +135,7 @@ export function SeasonHub({
             <SeasonCard
               key={season.id}
               season={season}
-              entry={entries.find((item) => item.seasonId === season.id)}
+              entries={entries.filter((item) => item.seasonId === season.id)}
               today={today}
               closedText={closedText}
               rankNote={rankNote}
@@ -151,7 +151,7 @@ export function SeasonHub({
 
 function SeasonCard({
   season,
-  entry,
+  entries,
   today,
   closedText,
   rankNote,
@@ -160,7 +160,7 @@ function SeasonCard({
   current = false,
 }: {
   season: SeasonRow;
-  entry: SeasonEntryRow | undefined;
+  entries: SeasonEntryRow[];
   today: string;
   closedText: string;
   rankNote: string | null;
@@ -169,7 +169,8 @@ function SeasonCard({
   current?: boolean;
 }) {
   const phase = seasonPhase(season, today);
-  const cholesterol = entry?.condition === "cholesterol" ? entry : undefined;
+  const entered = entries.length > 0;
+  const cholesterol = entries.find((item) => item.condition === "cholesterol");
   const fullWindow = baselineWindow(season.startsOn, baselineDays);
   const openWindow = openBaselineWindow(season.startsOn, baselineDays, today);
   const quarter = seasonQuarterName(season.name, season.startsOn);
@@ -190,9 +191,14 @@ function SeasonCard({
             {formatSeasonDate(season.startsOn)} to {formatSeasonDate(season.endsOn)}
           </p>
           {phase === "upcoming" ? <p>Registration opens {formatSeasonDate(season.registrationOpens)}.</p> : null}
+          {entries.map((item) => (
+            <p key={item.id} className="season-flair">
+              {seasonFlair(season.name, item.bibNumber)} ·{" "}
+              {item.condition === "blood_pressure" ? "Blood pressure" : "Cholesterol"}
+            </p>
+          ))}
           {cholesterol ? (
             <>
-              <p className="season-flair">{seasonFlair(season.name, cholesterol.bibNumber)}</p>
               {cholesterol.rankable ? null : (
                 <>
                   {rankNote ? <p>{rankNote}</p> : null}
@@ -201,17 +207,21 @@ function SeasonCard({
               )}
             </>
           ) : null}
-          {!cholesterol && phase === "registration" && !openWindow ? (
+          {!entered && phase === "registration" && !openWindow ? (
             <p>
               {fullWindow
-                ? `The baseline window has not started. It runs from ${formatSeasonDate(fullWindow.start)} through ${formatSeasonDate(fullWindow.end)}.`
-                : "The baseline window is not configured yet."}
+                ? `Blood pressure sign-up is open. Cholesterol sign-up needs a lab from ${formatSeasonDate(fullWindow.start)} through ${formatSeasonDate(fullWindow.end)}.`
+                : "Blood pressure sign-up is open. The cholesterol lab window is not configured yet."}
             </p>
           ) : null}
-          {!cholesterol && phase === "registration" && !fullWindow ? <DraftNote label={reviewLabel} /> : null}
-          {!cholesterol && phase !== "registration" && phase !== "upcoming" ? <p>{closedText}</p> : null}
+          {!entered && phase === "registration" && !fullWindow ? <DraftNote label={reviewLabel} /> : null}
+          {!entered && phase !== "registration" && phase !== "upcoming" ? <p>{closedText}</p> : null}
         </div>
-        {phase === "registration" ? (
+        {entered ? (
+          <Link className="btn-primary btn-block" href={`/seasons/${season.slug}`}>
+            Open your season
+          </Link>
+        ) : phase === "registration" ? (
           <Link className="btn-primary btn-block" href={`/seasons/${season.slug}/register`}>
             Sign-Up Now
           </Link>

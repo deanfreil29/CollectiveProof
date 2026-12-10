@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { StartMission } from "@/components/mission-controls";
-import { ideaSources, sourceLabel } from "@/lib/experiments/types";
+import { ideaSources, proposalTargets, sourceLabel } from "@/lib/experiments/types";
 import { targetLabel } from "@/lib/missions/types";
 
 type Match = { name: string; slug: string; status: string };
@@ -15,6 +15,7 @@ type Result = {
   missionId?: string;
   reason?: string;
   editing?: boolean;
+  emailed?: boolean;
 };
 
 type ConditionChoice = "blood_pressure" | "cholesterol" | "both";
@@ -26,6 +27,7 @@ export function ProposeForm({
   amount,
   days,
   target,
+  targets = [],
   source,
   condition,
   reasoning = "",
@@ -38,6 +40,7 @@ export function ProposeForm({
   amount: string;
   days: number;
   target: string;
+  targets?: string[];
   source: string;
   condition: ConditionChoice;
   reasoning?: string;
@@ -50,7 +53,9 @@ export function ProposeForm({
     amount,
     length: String(days || ""),
     unit: "days",
-    target: target || (condition === "cholesterol" ? "ldl" : "blood_pressure"),
+    targets: targets.length
+      ? targets
+      : [target || (condition === "cholesterol" ? "ldl" : "blood_pressure")],
     source: source || "personal",
     condition,
     reasoning,
@@ -95,6 +100,12 @@ export function ProposeForm({
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+
+    if (values.targets.length < 1) {
+      setMessage("Choose at least one target metric.");
+      return;
+    }
+
     setPending(true);
     setMessage("");
 
@@ -109,7 +120,8 @@ export function ProposeForm({
           amount: values.amount,
           length: Number(values.length),
           unit: values.unit,
-          target: values.target,
+          target: values.targets[0] ?? "",
+          targets: values.targets,
           source: values.source,
           condition: values.condition,
           reasoning: values.reasoning,
@@ -178,11 +190,14 @@ export function ProposeForm({
           <h2>Thanks!</h2>
           <p>
             {result.editing
-              ? "A reviewer will check this edit, usually within a few days. The link is paused until then."
-              : "A reviewer will check this, usually within a few days."}
+              ? "An admin will review this edit, usually within a few days. The link is paused until then."
+              : "An admin will review this, usually within a few days."}
           </p>
-          {result.reason ? <p>{result.reason}</p> : null}
-          <p className="stat-note">Email is not sent yet. It starts after the reminder service is connected.</p>
+          <p className="stat-note">
+            {result.emailed
+              ? "We emailed you a confirmation. You'll get another email when it's decided."
+              : "You'll see the decision under My Proposals."}
+          </p>
           <Link className="btn-secondary" href="/missions">
             Back to challenges
           </Link>
@@ -238,20 +253,11 @@ export function ProposeForm({
                 className="propose-condition"
                 aria-pressed={values.condition === value}
                 onClick={() =>
-                  setValues({
-                    ...values,
+                  setValues((current) => ({
+                    ...current,
                     condition: value,
-                    target:
-                      value === "cholesterol"
-                        ? values.target === "blood_pressure"
-                          ? "ldl"
-                          : values.target
-                        : value === "blood_pressure"
-                          ? values.target === "ldl" || values.target === "triglycerides"
-                            ? "blood_pressure"
-                            : values.target
-                          : values.target,
-                  })
+                    targets: targetsForCondition(value, current.targets),
+                  }))
                 }
               >
                 {label}
@@ -292,7 +298,7 @@ export function ProposeForm({
             ) : null,
           )}
           <label>
-            What exactly do you do?
+            In simple words, describe the challenge, step by step
             <textarea
               className="field"
               required
@@ -338,19 +344,30 @@ export function ProposeForm({
               </select>
             </label>
           </div>
-          <label>
-            Target metric
-            <select
-              className="field"
-              value={values.target}
-              onChange={(event) => setValues({ ...values, target: event.target.value })}
-            >
-              <option value="blood_pressure">{targetLabel("blood_pressure")}</option>
-              <option value="ldl">{targetLabel("ldl")}</option>
-              <option value="triglycerides">{targetLabel("triglycerides")}</option>
-              <option value="other">{targetLabel("other")}</option>
-            </select>
-          </label>
+          <fieldset className="propose-metrics">
+            <legend>Target metrics</legend>
+            <p className="stat-note">Choose one or more.</p>
+            <div className="propose-metric-row" role="group" aria-label="Target metrics">
+              {proposalTargets.map((metric) => (
+                <button
+                  key={metric}
+                  type="button"
+                  className="propose-condition"
+                  aria-pressed={values.targets.includes(metric)}
+                  onClick={() =>
+                    setValues((current) => ({
+                      ...current,
+                      targets: current.targets.includes(metric)
+                        ? current.targets.filter((item) => item !== metric)
+                        : [...current.targets, metric],
+                    }))
+                  }
+                >
+                  {targetLabel(metric)}
+                </button>
+              ))}
+            </div>
+          </fieldset>
         </section>
 
         <section className="propose-section stack">
@@ -418,7 +435,7 @@ export function ProposeForm({
               onChange={(event) => setValues({ ...values, understands: event.target.checked })}
               required
             />
-            I understand Community Experiments are unproven
+            I understand Community Experiments are unproven and to the best of my knowledge are not associated with harm
           </label>
           {message ? <p className="form-error">{message}</p> : null}
           <button className="btn-primary propose-submit" type="submit" disabled={pending}>
@@ -428,4 +445,20 @@ export function ProposeForm({
       </div>
     </form>
   );
+}
+
+const lipidTargets = new Set(["ldl", "apob", "triglycerides"]);
+
+function targetsForCondition(condition: ConditionChoice, current: string[]) {
+  if (condition === "cholesterol") {
+    const next = current.filter((item) => item !== "blood_pressure");
+    return next.length > 0 ? next : ["ldl"];
+  }
+
+  if (condition === "blood_pressure") {
+    const next = current.filter((item) => !lipidTargets.has(item));
+    return next.length > 0 ? next : ["blood_pressure"];
+  }
+
+  return current.length > 0 ? current : ["blood_pressure"];
 }

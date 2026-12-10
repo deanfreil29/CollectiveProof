@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 
 import {
   completedMilestoneKeys,
+  formatMilestoneDate,
   isMilestoneChallenge,
+  milestoneKeysFrom,
+  milestoneNeedsEventDate,
   milestonePlanFor,
   milestoneProgress,
   milestoneSlugList,
@@ -49,5 +52,13 @@ const progress = milestoneProgress(race, ["sign-up", "finish"]);
 assert.equal(progress.done, 2);
 assert.equal(progress.total, 2);
 assert.equal(progress.percent, 100);
+
+assert.equal(milestoneNeedsEventDate(race.steps[0]), false);
+assert.equal(milestoneNeedsEventDate(race.steps[1]), true);
+assert.equal(milestoneNeedsEventDate(walk.steps[1]), true);
+assert.deepEqual(milestoneKeysFrom(race, "sign-up"), ["sign-up", "finish"]);
+assert.deepEqual(milestoneKeysFrom(race, "finish"), ["finish"]);
+assert.equal(formatMilestoneDate("2026-12-06"), "December 6, 2026");
+assert.equal(formatMilestoneDate(""), null);
 
 console.log(`check-milestones: ${milestoneSlugs.length} milestone challenges asserted`);

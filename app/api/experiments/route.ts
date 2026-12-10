@@ -1,12 +1,18 @@
-import { PROPOSE_SQL_MESSAGE } from "@/lib/experiments/types";
+import { emailAdminsNewProposal, emailProposalReceived } from "@/lib/experiments/notify";
+import {
+  chosenProposalTargets,
+  legacyProposalTargets,
+  MANUAL_REVIEW_REASON,
+  PROPOSE_SQL_MESSAGE,
+  PROPOSE_TARGETS_SQL_MESSAGE,
+} from "@/lib/experiments/types";
 import { jsonNoStore } from "@/lib/http/respond";
-import { triageProposal } from "@/lib/moderation/check";
 import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
-const targets = new Set(["blood_pressure", "ldl", "triglycerides", "other"]);
 const sources = new Set(["study", "doctor", "article", "personal"]);
+const legacyTargets = new Set<string>(legacyProposalTargets);
 
 export async function POST(request: Request) {
   const record = await readBody(request);
@@ -25,33 +31,9 @@ export async function POST(request: Request) {
     return jsonNoStore({ ok: false, message: "Sign in to continue." }, 401, cacheHeaders);
   }
 
-  const triage = await triageProposal({
-    name: parsed.value.name,
-    what: parsed.value.what,
-    amount: parsed.value.amount,
-    days: parsed.value.days,
-    target: parsed.value.target,
-    source: parsed.value.source,
-    reasoning: parsed.value.reasoning,
-    citations: parsed.value.citations,
-    condition: parsed.value.condition,
-  });
-
-  if (!triage.ok) {
-    return jsonNoStore(
-      {
-        ok: false,
-        message:
-          "Add ANTHROPIC_API_KEY to the testing env file and restart the dev server before proposing an experiment. Nothing was posted.",
-      },
-      503,
-      cacheHeaders,
-    );
-  }
-
   try {
     const admin = createAdminClient();
-    const { data, error } = await admin.rpc("apply_proposal", {
+    const payload = {
       p_member_id: user.id,
       p_mission_id: parsed.value.id,
       p_name: parsed.value.name,
@@ -61,11 +43,24 @@ export async function POST(request: Request) {
       p_target: parsed.value.target,
       p_source: parsed.value.source,
       p_condition: parsed.value.condition,
-      p_lane: triage.lane,
-      p_reason: triage.reason,
+      p_lane: "yellow",
+      p_reason: MANUAL_REVIEW_REASON,
       p_reasoning: parsed.value.reasoning,
       p_citations: parsed.value.citations,
+    };
+    let { data, error } = await admin.rpc("apply_proposal", {
+      ...payload,
+      p_targets: parsed.value.targets,
     });
+    let missing = isMissingProposal(error);
+
+    if (missing && parsed.value.targets.length === 1 && legacyTargets.has(parsed.value.target)) {
+      const fallback = await admin.rpc("apply_proposal", payload);
+      data = fallback.data;
+      error = fallback.error;
+      missing = isMissingProposal(error);
+    }
+
     const result = (data ?? {}) as {
       ok?: boolean;
       message?: string;
@@ -77,18 +72,25 @@ export async function POST(request: Request) {
     };
 
     if (error || !result.ok) {
-      const missing = error?.code === "PGRST202" || /Could not find the function|apply_proposal/i.test(error?.message ?? "");
       return jsonNoStore(
         {
           ok: false,
           message: missing
-            ? PROPOSE_SQL_MESSAGE || MEMBER_UNAVAILABLE
+            ? needsTargetSql(parsed.value.targets)
+              ? PROPOSE_TARGETS_SQL_MESSAGE
+              : PROPOSE_SQL_MESSAGE || MEMBER_UNAVAILABLE
             : result.message || "Something went wrong. Try again.",
         },
         missing ? 503 : 400,
         cacheHeaders,
       );
     }
+
+    const editing = Boolean(parsed.value.id);
+    const [emailed] = await Promise.all([
+      emailProposalReceived({ to: user.email, name: parsed.value.name, editing }),
+      emailAdminsNewProposal({ name: parsed.value.name, editing }),
+    ]);
 
     return jsonNoStore(
       {
@@ -98,7 +100,8 @@ export async function POST(request: Request) {
         missionId: result.missionId,
         reason: result.reason,
         status: result.status,
-        editing: Boolean(parsed.value.id),
+        editing,
+        emailed,
       },
       200,
       cacheHeaders,
@@ -112,7 +115,8 @@ function parseProposal(record: Record<string, unknown>) {
   const name = text(record.name);
   const what = text(record.what);
   const amount = text(record.amount);
-  const target = text(record.target);
+  const targets = chosenProposalTargets(record.targets, text(record.target));
+  const target = targets[0] ?? "";
   const source = text(record.source);
   const reasoning = text(record.reasoning);
   const citations = text(record.citations);
@@ -157,13 +161,13 @@ function parseProposal(record: Record<string, unknown>) {
     return { ok: false as const, message: "Choose a length between 1 day and 10 years." };
   }
 
-  if (!targets.has(target) || !sources.has(source) || !condition) {
-    return { ok: false as const, message: "Choose a target, a source, and a condition." };
+  if (targets.length < 1 || !sources.has(source) || !condition) {
+    return { ok: false as const, message: "Choose at least one target, a source, and a condition." };
   }
 
   return {
     ok: true as const,
-    value: { id, name, what, amount, days, target, source, condition, reasoning, citations },
+    value: { id, name, what, amount, days, target, targets, source, condition, reasoning, citations },
   };
 }
 
@@ -178,4 +182,12 @@ async function readBody(request: Request) {
 
 function text(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
+}
+
+function isMissingProposal(error: { code?: string; message?: string } | null) {
+  return error?.code === "PGRST202" || /Could not find the function|apply_proposal/i.test(error?.message ?? "");
+}
+
+function needsTargetSql(targets: string[]) {
+  return targets.length > 1 || targets.some((target) => !legacyTargets.has(target));
 }

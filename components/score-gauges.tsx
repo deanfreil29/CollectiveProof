@@ -40,7 +40,9 @@ function ScoreCard({ gauge }: { gauge: GaugeView }) {
         ) : null}
       </div>
       <div className="score-card-main">
-        <strong className="score-card-value">{parts.value}</strong>
+        <strong className={parts.value.includes("\n") ? "score-card-value score-card-value-stack" : "score-card-value"}>
+          {parts.value}
+        </strong>
         {parts.caption ? <span className="score-card-caption">{parts.caption}</span> : null}
       </div>
     </figure>

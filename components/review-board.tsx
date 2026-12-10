@@ -3,9 +3,13 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { ChallengeReviewForm } from "@/components/challenge-review-form";
 import { ConditionToggle } from "@/components/condition-toggle";
 import { MiniGauges } from "@/components/score-gauges";
+import { ReviewChallenge } from "@/components/review-challenge";
+import { publishScienceScore } from "@/lib/missions/science-grades";
 import { gaugesFor } from "@/lib/reviews/present";
+import type { MemberOutcome } from "@/lib/reviews/outcome";
 import { categoryLabel, reviewHref, type ReviewListItem } from "@/lib/reviews/types";
 
 const categories = [
@@ -23,12 +27,29 @@ const sortOptions = [
   { id: "effect", label: "Community outcome" },
 ] as const;
 
+export type FinishedChallenge = {
+  enrollmentId: string;
+  missionId: string;
+  slug: string;
+  name: string;
+  target: string;
+  conditions: string[];
+};
+
 export function ReviewBoard({
   focus,
   items,
+  finished,
+  reviewId,
+  unitPreference,
+  existing,
 }: {
   focus: "blood_pressure" | "cholesterol" | "both" | null;
   items: ReviewListItem[];
+  finished: FinishedChallenge[];
+  reviewId: string | null;
+  unitPreference: "mg_dl" | "mmol_l";
+  existing: { stars: number; outcome: MemberOutcome | null } | null;
 }) {
   const [condition, setCondition] = useState<"blood_pressure" | "cholesterol">(
     focus === "cholesterol" ? "cholesterol" : "blood_pressure",
@@ -65,22 +86,40 @@ export function ReviewBoard({
     };
   }, [sortOpen]);
 
+  useEffect(() => {
+    if (!reviewId) {
+      return;
+    }
+
+    document.getElementById("your-review")?.scrollIntoView({ block: "start" });
+  }, [reviewId]);
+
+  const ranked = useMemo(
+    () =>
+      items.map((item) =>
+        item.kind === "mission" ? { ...item, score: publishScienceScore(item.slug, item.type, item.score) } : item,
+      ),
+    [items],
+  );
+
   const visible = useMemo(() => {
-    return items
+    return ranked
       .filter((item) => {
         const matchesCondition = item.conditions.includes(condition);
         const matchesCategory = category === "all" || (item.type !== "community" && item.category === category);
         return matchesCondition && matchesCategory;
       })
       .sort((a, b) => compareReviews(a, b, sort));
-  }, [category, condition, items, sort]);
+  }, [category, condition, ranked, sort]);
 
   return (
     <div className="review-page">
       <div className="page-head">
         <div>
           <h1 className="page-title">Proof Board</h1>
-          <p className="page-kicker">Numbered from the strongest science grade. Switch the order to rank by another score.</p>
+          <p className="page-kicker">
+            Numbered from the strongest science grade.
+          </p>
         </div>
         <div className="review-tools">
           <div className="catalog-sort-menu" ref={sortRef}>
@@ -134,6 +173,39 @@ export function ReviewBoard({
           </button>
         ))}
       </div>
+
+      <section className="stack" id="your-review" aria-labelledby="your-review-title">
+        <h2 id="your-review-title">Your review</h2>
+        {finished.length === 0 ? (
+          <p className="card">Finish a challenge to add your community grade and outcome.</p>
+        ) : (
+          <div className="finished-reviews">
+            {finished.map((challenge) => {
+              const open = challenge.enrollmentId === reviewId;
+
+              return (
+                <article key={challenge.enrollmentId} className="finished-review">
+                  {open ? (
+                    <ChallengeReviewForm
+                      enrollmentId={challenge.enrollmentId}
+                      name={challenge.name}
+                      target={challenge.target}
+                      conditions={challenge.conditions}
+                      unitPreference={unitPreference}
+                      existing={existing}
+                    />
+                  ) : (
+                    <>
+                      <h3>{challenge.name}</h3>
+                      <ReviewChallenge enrollmentId={challenge.enrollmentId} />
+                    </>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       <section className="stack" aria-labelledby="top-reviewed">
         <h2 id="top-reviewed">Ranked challenges</h2>

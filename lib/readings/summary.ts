@@ -7,11 +7,12 @@ export type SummaryReading = {
   value: number | string;
   unit: string;
   measured_at?: string;
+  keep_private?: boolean | null;
 };
 
 export type LipidUnit = "mg_dl" | "mmol_l";
 
-const lipidMetrics = ["ldl", "hdl", "triglycerides", "total_cholesterol"] as const;
+const lipidMetrics = ["ldl", "hdl", "triglycerides", "total_cholesterol", "apob"] as const;
 
 export function formatReadingNumber(value: number) {
   const rounded = Math.round(value * 10) / 10;
@@ -165,7 +166,7 @@ export function cholesterolSummary(readings: SummaryReading[], preference: Lipid
       {
         metric,
         value: formatReadingNumber(displayLipid(metric, value, latest.unit, preference)),
-        unit: unitLabel(preference),
+        unit: unitLabel(metric === "apob" ? "mg_dl" : preference),
       },
     ];
   });

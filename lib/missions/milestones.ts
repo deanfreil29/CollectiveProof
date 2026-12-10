@@ -1,3 +1,5 @@
+import { calendarDay } from "./progress.ts";
+
 export type MilestoneCtaKind = "sign-up" | "complete" | "log-race" | "log-walk";
 
 export type MilestoneStep = {
@@ -239,4 +241,48 @@ export function nextMilestoneStep(plan: MilestonePlan, completedKeys: string[]) 
 export function milestoneProgress(plan: MilestonePlan, completedKeys: string[]) {
   const done = completedKeys.filter((key) => plan.steps.some((step) => step.key === key)).length;
   return { done, total: plan.steps.length, percent: Math.round((done / Math.max(plan.steps.length, 1)) * 100) };
+}
+
+/** Race and walk logs record the day the event happened. */
+export function milestoneNeedsEventDate(step: MilestoneStep) {
+  return step.ctaKind === "log-race" || step.ctaKind === "log-walk";
+}
+
+/** This step and every later step, so undoing an earlier one clears what came after. */
+export function milestoneKeysFrom(plan: MilestonePlan, stepKey: string) {
+  const index = plan.steps.findIndex((step) => step.key === stepKey);
+
+  if (index < 0) {
+    return [] as string[];
+  }
+
+  return plan.steps.slice(index).map((step) => step.key);
+}
+
+const milestoneDateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+export function formatMilestoneDate(value: string | null | undefined) {
+  if (!value) {
+    return null;
+  }
+
+  const day = calendarDay(value);
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) {
+    return null;
+  }
+
+  const [year, month, date] = day.split("-").map(Number);
+  const utc = new Date(Date.UTC(year, (month || 1) - 1, date || 1));
+
+  if (Number.isNaN(utc.getTime())) {
+    return null;
+  }
+
+  return milestoneDateFormat.format(utc);
 }

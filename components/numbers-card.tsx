@@ -1,3 +1,7 @@
+"use client";
+
+import { useRef } from "react";
+
 import { DropletIcon, HeartIcon } from "@/components/icons";
 import { LogReadingButton } from "@/components/log-reading-button";
 import { ReadingHistory } from "@/components/reading-history";
@@ -25,6 +29,12 @@ export function NumbersCard({
   const pressure = pressureSummary(readings, now);
   const lipids = cholesterolSummary(readings, unitPreference);
   const singleLipid = lipids.rows.length === 1 ? lipids.rows[0] : null;
+  const logButton = useRef<HTMLButtonElement>(null);
+  const logName = condition === "blood_pressure" ? "blood pressure" : "cholesterol";
+
+  function openReadingLog() {
+    logButton.current?.click();
+  }
 
   return (
     <section className="numbers-panel" aria-labelledby="your-numbers">
@@ -34,24 +44,31 @@ export function NumbersCard({
       </h2>
       <div className="stat-card">
         {condition === "blood_pressure" ? (
-          <div className="stat-block">
+          <div className="stat-block stat-block-bp">
             <p className="stat-label">
               <HeartIcon /> Blood pressure
             </p>
             {pressure.text ? (
-              <>
-                <p className="stat-note">{pressure.averaged ? "7-day average" : "Latest"}</p>
-                <p className="stat-value stat-value-bp">
+              <button
+                type="button"
+                className="stat-open"
+                onClick={openReadingLog}
+                aria-label={`Open the ${logName} log. ${pressure.averaged ? "7-day average" : "Latest"} ${pressure.text} millimeters of mercury.`}
+              >
+                <span className="stat-note">{pressure.averaged ? "7-day average" : "Latest"}</span>
+                <span className="stat-value stat-value-bp">
                   {pressure.text} <span className="stat-note">mmHg</span>
-                </p>
-              </>
+                </span>
+              </button>
             ) : (
-              <p className="stat-note">No reading yet</p>
+              <button type="button" className="stat-open" onClick={openReadingLog} aria-label={`Open the ${logName} log. No reading yet.`}>
+                <span className="stat-note">No reading yet</span>
+              </button>
             )}
-            {pressure.weeklyChange ? (
+            {pressure.weeklyDelta ? (
               <p className="stat-change">
-                <span>Weekly change</span>
-                <strong>{pressure.weeklyChange}</strong>
+                <span>vs last week</span>
+                <strong>{pressure.weeklyDelta}</strong>
               </p>
             ) : null}
           </div>
@@ -61,29 +78,37 @@ export function NumbersCard({
               <DropletIcon /> Cholesterol
             </p>
             {lipids.rows.length === 0 ? (
-              <p className="stat-note">No reading yet</p>
-            ) : singleLipid ? (
-              <>
-                <p className="stat-note">Latest</p>
-                <p className="stat-value">
-                  {singleLipid.value} <span className="stat-note">{singleLipid.unit}</span>
-                </p>
-                <p className="stat-note">{historyLabels[singleLipid.metric]}</p>
-              </>
+              <button type="button" className="stat-open" onClick={openReadingLog} aria-label={`Open the ${logName} log. No reading yet.`}>
+                <span className="stat-note">No reading yet</span>
+              </button>
             ) : (
-              <>
-                <p className="stat-note">Latest</p>
-                <dl className="lipid-rows">
-                  {lipids.rows.map((row) => (
-                    <div key={row.metric} className="lipid-row">
-                      <dt>{historyLabels[row.metric]}</dt>
-                      <dd>
-                        {row.value} <span>{row.unit}</span>
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </>
+              <button
+                type="button"
+                className="stat-open"
+                onClick={openReadingLog}
+                aria-label={`Open the ${logName} log. ${lipids.rows.map((row) => `${historyLabels[row.metric]} ${row.value} ${row.unit}`).join(", ")}.`}
+              >
+                <span className="stat-note">Latest</span>
+                {singleLipid ? (
+                  <>
+                    <span className="stat-value">
+                      {singleLipid.value} <span className="stat-note">{singleLipid.unit}</span>
+                    </span>
+                    <span className="stat-note">{historyLabels[singleLipid.metric]}</span>
+                  </>
+                ) : (
+                  <span className="lipid-rows">
+                    {lipids.rows.map((row) => (
+                      <span key={row.metric} className="lipid-row">
+                        <span className="lipid-name">{historyLabels[row.metric]}</span>
+                        <span className="lipid-value">
+                          {row.value} <span>{row.unit}</span>
+                        </span>
+                      </span>
+                    ))}
+                  </span>
+                )}
+              </button>
             )}
             {lipids.change ? (
               <p className="stat-change">
@@ -94,7 +119,13 @@ export function NumbersCard({
           </div>
         )}
         <ReadingHistory condition={condition} readings={readings} asOf={asOf} />
-        <LogReadingButton condition={condition} unitPreference={unitPreference} challenges={challenges} />
+        <LogReadingButton
+          condition={condition}
+          unitPreference={unitPreference}
+          challenges={challenges}
+          readings={readings}
+          buttonRef={logButton}
+        />
         {alerts.map((message) => (
           <p key={message} className="alert-flag">
             {message}

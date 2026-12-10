@@ -18,7 +18,7 @@ export default async function LearnPage() {
   const loaded = await loadLearnArticles(staff);
 
   return (
-    <div className="stack">
+    <div className="stack learn-page">
       {loaded.failed ? (
         <p className="card">Guides could not be loaded. Refresh and try again.</p>
       ) : (

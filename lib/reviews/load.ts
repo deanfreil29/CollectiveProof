@@ -1,6 +1,7 @@
 import "server-only";
 
 import { challengeName, isRetiredChallenge } from "@/lib/missions/names";
+import { asMemberOutcome } from "@/lib/reviews/outcome";
 import { asScienceOutcome } from "@/lib/reviews/present";
 import type { LeaderRow, ProofStanding, PublicReview, ReviewKind, ReviewListItem, ReviewPageData, Scorecard, ScoreStats } from "@/lib/reviews/types";
 import { createClient } from "@/lib/supabase/server";
@@ -238,7 +239,7 @@ function asMine(value: unknown) {
     return null;
   }
 
-  return { stars, verified: row.verified === true };
+  return { stars, verified: row.verified === true, outcome: asMemberOutcome(row.outcome) };
 }
 
 function approvedText(value: unknown) {
@@ -318,8 +319,13 @@ function asLeaders(value: unknown): LeaderRow[] {
         completion: finite(row.completion, 0, 100) ?? 0,
         challenges: finite(row.challenges, 0, 1000) ?? 0,
         extraDays: finite(row.extraDays, 0, 10000) ?? 0,
+        completed: finite(row.completed, 0, 100000) ?? 0,
         bp,
         ldl,
+        tg150: row.tg150 === true,
+        apob100: row.apob100 === true,
+        apob80: row.apob80 === true,
+        apob65: row.apob65 === true,
       },
     ];
   });
@@ -369,6 +375,16 @@ function asStanding(value: unknown): ProofStanding | null {
     return null;
   }
 
+  // A project still on the older my_proof_standing() omits these keys; treat them as unearned.
+  const tg150 = row.tg150 === true;
+  const apob100 = row.apob100 === true;
+  const apob80 = row.apob80 === true;
+  const apob65 = row.apob65 === true;
+
+  if ((apob65 && !apob80) || (apob80 && !apob100)) {
+    return null;
+  }
+
   return {
     rank,
     total,
@@ -379,6 +395,10 @@ function asStanding(value: unknown): ProofStanding | null {
     ldl100: row.ldl100,
     ldl70: row.ldl70,
     ldl55: row.ldl55,
+    tg150,
+    apob100,
+    apob80,
+    apob65,
   };
 }
 

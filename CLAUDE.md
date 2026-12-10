@@ -16,11 +16,10 @@ Collective Proof: a mobile-first PWA for adults lowering blood pressure and chol
   - `node scripts/check-age.ts`
   - `node scripts/check-season-rules.mts`
   Add new pure-logic checks the same way. Plain Node can't resolve the `@/` alias, so the checked module and everything it imports must use relative paths. `scripts/` is excluded from tsconfig.
-  Known issue: `check-season-rules.mts` currently fails with `ERR_MODULE_NOT_FOUND` because `lib/seasons/rules.ts` imports from `@/lib/...`.
 
 ## Architecture
 
-**Stack:** Next App Router, Supabase (Postgres, Auth, RLS) through `@supabase/ssr`, and Tailwind v4 (tokens in `@theme` in `app/globals.css`, plus many hand-written classes such as `.card`, `.btn-primary`, `.stack`). Vercel hosts it. `cacheComponents` is off on purpose: member pages show private health data and must stay dynamic.
+**Stack:** Next App Router, Supabase (Postgres, Auth, RLS) through `@supabase/ssr`, and Tailwind v4 (tokens in `@theme` in `app/globals.css`, plus many hand-written classes such as `.card`, `.btn-primary`, `.stack`). Cloudflare Workers hosts it via OpenNext (`wrangler.jsonc`). `cacheComponents` is off on purpose: member pages show private health data and must stay dynamic.
 
 **Naming:** the code says "missions" and the UI says "challenges". Routes and `lib/missions` use "missions"; user-facing copy says "challenge".
 
@@ -41,7 +40,7 @@ These helpers check the user, call `supabase.rpc`, and map errors. Every respons
 
 **Session gating:** `lib/auth/session.ts` `getSessionState()` returns one of `unconfigured | unavailable | anonymous | missing-profile | ready`, and `redirectFor(session, area)` handles routing. The `(shell)` layout (signed-in tabs) and the `admin` layout both gate on it. Roles are `member | moderator | admin`, and `/admin` pages check the role. `(learn)` is public.
 
-**AI moderation:** `lib/moderation/check.ts` calls the Anthropic Messages API with a raw `fetch` (no SDK). The model is `ANTHROPIC_MODEL`, default `claude-haiku-5-5`. It holds back reviews that tell people to change a prescription, and it sorts new experiment proposals. Without `ANTHROPIC_API_KEY`, proposals do not post.
+**AI moderation:** `lib/moderation/check.ts` calls the Anthropic Messages API with a raw `fetch` (no SDK). The model is `ANTHROPIC_MODEL`, default `claude-haiku-5-5`. It holds back reviews that tell people to change a prescription. Experiment proposals do not use it: every proposal lands in the `/admin` review queue, and `lib/experiments/notify.ts` emails the member (received and decided) and `ADMIN_NOTIFY_EMAIL` through Resend.
 
 **PWA:** the service worker is `public/sw.js` (with `public/offline.html`) and `components/pwa-register.tsx` registers it. `app/manifest.ts`, `robots.ts` and `sitemap.ts` hold the metadata.
 

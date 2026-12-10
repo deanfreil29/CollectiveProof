@@ -3,15 +3,11 @@
 import Link from "next/link";
 
 import { challengePhoto } from "@/components/mission-art";
+import { RepeatChallenge } from "@/components/repeat-challenge";
+import { ReviewChallenge } from "@/components/review-challenge";
 import { withYouCopy } from "@/lib/engagement/present";
-import { challengeCheckInCta } from "@/lib/missions/check-in-cta";
-import {
-  completedMilestoneKeys,
-  milestonePlanFor,
-  milestoneProgress,
-  nextMilestoneStep,
-} from "@/lib/missions/milestones";
-import { missionDay, weekMarks } from "@/lib/missions/progress";
+import { homeChallengeCopy } from "@/lib/missions/home-card";
+import { weekMarks } from "@/lib/missions/progress";
 import type { MemberMission } from "@/lib/missions/types";
 
 export function MyMissions({
@@ -82,11 +78,15 @@ export function MyMissions({
         <section className="stack">
           <h2>Finished</h2>
           {finished.map((mission) => (
-            <Link key={mission.id} className="browse-card history-card" href={`/missions/${mission.slug}`}>
-              <strong>{mission.name}</strong>
-              <span>{mission.status === "completed" ? "Completed" : "Ended early"}</span>
-              <span>{mission.resultTag === "combo" ? "Combo" : "Clean"}</span>
-            </Link>
+            <div key={mission.id} className="history-repeat">
+              <Link className="browse-card history-card" href={`/missions/${mission.slug}`}>
+                <strong>{mission.name}</strong>
+                <span>{mission.status === "completed" ? "Challenge completed" : "Ended early"}</span>
+                <span>{mission.resultTag === "combo" ? "Combo" : "Clean"}</span>
+              </Link>
+              {homeChallengeCopy(mission).done ? <ReviewChallenge enrollmentId={mission.id} /> : null}
+              <RepeatChallenge enrollmentId={mission.id} />
+            </div>
           ))}
         </section>
       ) : null}
@@ -95,22 +95,9 @@ export function MyMissions({
 }
 
 function ActiveCard({ mission }: { mission: MemberMission }) {
-  const milestones = milestonePlanFor({ slug: mission.slug, name: mission.name });
-  const doneKeys = completedMilestoneKeys(mission.milestoneCompletions);
-  const milestone = milestones ? milestoneProgress(milestones, doneKeys) : null;
-  const nextStep = milestones ? nextMilestoneStep(milestones, doneKeys) : null;
-  const day = missionDay(mission.startedAt, mission.durationDays);
-  const progress = milestone
-    ? milestone.percent
-    : Math.round((day / mission.durationDays) * 100);
-  const withYou = withYouCopy(mission.withYou);
-
+  const copy = homeChallengeCopy(mission);
+  const withYou = withYouCopy(mission.withYou, mission.status === "active");
   const photo = challengePhoto(mission.slug);
-  const action = nextStep
-    ? { label: nextStep.ctaLabel }
-    : milestones
-      ? { label: "View milestones" }
-      : challengeCheckInCta({ slug: mission.slug, name: mission.name });
 
   return (
     <article className="home-mission">
@@ -121,23 +108,21 @@ function ActiveCard({ mission }: { mission: MemberMission }) {
         <h2>
           <Link href={`/missions/${mission.slug}`}>{mission.name}</Link>
         </h2>
-        <p className="day-line">
-          {milestone
-            ? `${milestone.done} of ${milestone.total} milestones`
-            : `Day ${day} of ${mission.durationDays}`}
-        </p>
+        <p className="day-line">{copy.line}</p>
         <div className="home-meter">
           <div className="progress" aria-hidden="true">
-            <span style={{ width: `${progress}%` }} />
+            <span style={{ width: `${copy.percent}%` }} />
           </div>
-          <span>{progress}%</span>
+          <span>{copy.percent}%</span>
         </div>
         {withYou ? <p className="stat-note home-note belonging-note">{withYou}</p> : null}
       </div>
       <div className="home-action">
         <Link className="btn-quiet" href={`/missions/${mission.slug}`}>
-          {action.label}
+          {copy.action}
         </Link>
+        {copy.done ? <ReviewChallenge enrollmentId={mission.id} /> : null}
+        {copy.done ? <RepeatChallenge enrollmentId={mission.id} /> : null}
       </div>
     </article>
   );

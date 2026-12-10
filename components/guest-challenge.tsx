@@ -6,7 +6,7 @@ import { ChallengeBriefView } from "@/components/challenge-brief";
 import { DailyInstructionsView } from "@/components/daily-instructions";
 import { DayGrid } from "@/components/day-grid";
 import { MilestoneBoard } from "@/components/milestone-board";
-import { memberOrScienceGauges } from "@/components/member-or-science-change";
+import { publishScienceScore } from "@/lib/missions/science-grades";
 import { challengePhoto } from "@/components/mission-art";
 import { ScoreGauges } from "@/components/score-gauges";
 import { MedicalDisclaimer } from "@/components/status-screens";
@@ -15,7 +15,7 @@ import { dailyInstructionsFrom } from "@/lib/missions/daily-instructions";
 import { mealGuide } from "@/lib/missions/meal-guides";
 import { milestonePlanFor } from "@/lib/missions/milestones";
 import { loadPublicMission } from "@/lib/missions/public";
-import { hasMemberReportedChange, scienceBackedChange } from "@/lib/missions/science-change";
+import { hasMemberReportedChange } from "@/lib/missions/science-change";
 import { sourceLabel } from "@/lib/experiments/types";
 import { emptyScore, gaugesFor, outcomeNote } from "@/lib/reviews/present";
 import { loadReviewCatalog } from "@/lib/reviews/load";
@@ -47,17 +47,17 @@ export async function GuestChallenge({ slug }: { slug: string }) {
       : null;
   const note = mission.scienceNote && !/draft|sample/i.test(mission.scienceNote) ? mission.scienceNote : null;
   const listed = catalog.items.find((item) => item.kind === "mission" && item.slug === mission.slug);
-  const scored = listed ?? {
-    kind: "mission" as const,
-    target: mission.target,
-    score:
-      mission.copyApproved && mission.scienceGrade
+  const score = publishScienceScore(
+    mission.slug,
+    mission.type,
+    listed?.score ??
+      (mission.copyApproved && mission.scienceGrade
         ? { ...emptyScore(mission.target !== "hdl"), science: mission.scienceGrade }
-        : emptyScore(mission.target !== "hdl"),
-  };
+        : emptyScore(mission.target !== "hdl")),
+  );
+  const scored = { kind: "mission" as const, target: mission.target, score };
   const memberReady = Boolean(listed && hasMemberReportedChange(listed.score));
-  const scienceChange = memberReady ? null : scienceBackedChange(mission.slug);
-  const gauges = memberOrScienceGauges(gaugesFor(scored), scienceChange);
+  const gauges = gaugesFor(scored);
   const photo = challengePhoto(mission.slug);
   const pending = daily ? null : pendingInstructions(scriptParagraphs, steps);
   const milestones = milestonePlanFor({ slug: mission.slug, name: mission.name });

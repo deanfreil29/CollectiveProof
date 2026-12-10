@@ -13,7 +13,13 @@ export type ShareChallenge = {
   target: string;
 };
 
-const lipidTargets = new Set(["ldl", "hdl", "triglycerides", "total_cholesterol"]);
+const lipidTargets = new Set(["ldl", "hdl", "triglycerides", "total_cholesterol", "apob"]);
+
+const PRIVATE_CHOICE =
+  "Keep my readings private. Data will not be used for community outcomes or the leaderboard, and will only be visible to you.";
+
+const SHARE_CHOICE =
+  "Share with the Collective Proof community. Data will be used to understand outcome data of community and science challenges, and for the leaderboard and ranking.";
 
 export function ReadingForm({
   challenges = [],
@@ -23,6 +29,7 @@ export function ReadingForm({
   embedded = false,
   showHeading = true,
   successCopy,
+  onModeChange,
 }: {
   challenges?: ShareChallenge[];
   unitPreference: "mg_dl" | "mmol_l";
@@ -31,6 +38,7 @@ export function ReadingForm({
   embedded?: boolean;
   showHeading?: boolean;
   successCopy?: string;
+  onModeChange?: (mode: Mode) => void;
 }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>(initialMode ?? (suggested === "cholesterol" || (suggested && lipidTargets.has(suggested)) ? "cholesterol" : "blood_pressure"));
@@ -38,13 +46,11 @@ export function ReadingForm({
   const [time, setTime] = useState(currentTime());
   const [unit, setUnit] = useState(unitPreference);
   const [values, setValues] = useState<Record<string, string>>({});
-  const [leftOut, setLeftOut] = useState<string[]>([]);
+  const [keepPrivate, setKeepPrivate] = useState(false);
   const [pending, setPending] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [message, setMessage] = useState("");
   const [flags, setFlags] = useState<string[]>([]);
-  const visible = challenges.filter((challenge) => challengeFitsMode(challenge.target, mode));
-
   function setValue(metric: string, value: string) {
     setConfirming(false);
     setValues((current) => ({ ...current, [metric]: value }));
@@ -59,9 +65,11 @@ export function ReadingForm({
       return;
     }
 
-    const enrollmentIds = challenges
-      .filter((challenge) => !leftOut.includes(challenge.id) && readingFitsTarget(challenge.target, readings))
-      .map((challenge) => challenge.id);
+    const enrollmentIds = keepPrivate
+      ? []
+      : challenges
+          .filter((challenge) => readingFitsTarget(challenge.target, readings))
+          .map((challenge) => challenge.id);
 
     setPending(true);
     setMessage("");
@@ -70,7 +78,7 @@ export function ReadingForm({
       const response = await fetch("/api/missions/readings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ enrollmentIds, readings, confirmUnusual }),
+        body: JSON.stringify({ enrollmentIds, readings, confirmUnusual, keepPrivate }),
       });
       const body = (await response.json()) as { ok?: boolean; code?: string; message?: string; redFlags?: string[] };
 
@@ -93,7 +101,10 @@ export function ReadingForm({
         body.message ||
           (body.redFlags?.length
             ? ""
-            : successCopy || "Saved. That reading is on your record for challenges and seasons."),
+            : successCopy ||
+              (keepPrivate
+                ? "Saved. Only you can see this."
+                : "Saved. This can be used for community outcomes and ranking.")),
       );
       router.refresh();
     } finally {
@@ -112,10 +123,26 @@ export function ReadingForm({
       <div className="reading-form-head">
         {showHeading ? <h2>Log numbers</h2> : null}
         <div className="pill-row" role="group" aria-label="What are you logging?">
-        <button type="button" className="pill" aria-pressed={mode === "blood_pressure"} onClick={() => setMode("blood_pressure")}>
+        <button
+          type="button"
+          className="pill"
+          aria-pressed={mode === "blood_pressure"}
+          onClick={() => {
+            setMode("blood_pressure");
+            onModeChange?.("blood_pressure");
+          }}
+        >
           Blood pressure
         </button>
-        <button type="button" className="pill" aria-pressed={mode === "cholesterol"} onClick={() => setMode("cholesterol")}>
+        <button
+          type="button"
+          className="pill"
+          aria-pressed={mode === "cholesterol"}
+          onClick={() => {
+            setMode("cholesterol");
+            onModeChange?.("cholesterol");
+          }}
+        >
           Cholesterol
         </button>
         </div>
@@ -172,35 +199,33 @@ export function ReadingForm({
             <NumberField label="HDL" metric="hdl" value={values.hdl ?? ""} onChange={setValue} />
             <NumberField label="Triglycerides" metric="triglycerides" value={values.triglycerides ?? ""} onChange={setValue} />
             <NumberField label="Total cholesterol" metric="total_cholesterol" value={values.total_cholesterol ?? ""} onChange={setValue} />
+            <NumberField label="ApoB (mg/dL)" metric="apob" value={values.apob ?? ""} onChange={setValue} />
           </div>
         </>
       ) : null}
-      {visible.length > 0 ? (
-        <div className="reading-share">
-          <p className="reading-share-title">Share with a challenge</p>
-          <p>Checked challenges get the matching number. Uncheck one to leave it out.</p>
-          <div className="share-reading-options" role="group" aria-label="Share with a challenge">
-            {visible.map((challenge) => (
-              <label key={challenge.id} className="check-row">
-                <input
-                  type="checkbox"
-                  checked={!leftOut.includes(challenge.id)}
-                  onChange={() =>
-                    setLeftOut((current) =>
-                      current.includes(challenge.id)
-                        ? current.filter((id) => id !== challenge.id)
-                        : [...current, challenge.id],
-                    )
-                  }
-                />
-                <span>{challenge.name}</span>
-              </label>
-            ))}
-          </div>
+      <fieldset className="reading-share">
+        <legend className="reading-share-title">Who can use these numbers</legend>
+        <div className="share-reading-options reading-privacy" role="radiogroup" aria-label="Who can use these numbers">
+          <label>
+            <input
+              type="radio"
+              name="reading-privacy"
+              checked={!keepPrivate}
+              onChange={() => setKeepPrivate(false)}
+            />
+            <span>{SHARE_CHOICE}</span>
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="reading-privacy"
+              checked={keepPrivate}
+              onChange={() => setKeepPrivate(true)}
+            />
+            <span>{PRIVATE_CHOICE}</span>
+          </label>
         </div>
-      ) : (
-        <p className="stat-note">No active challenges use these numbers. This stays on your log.</p>
-      )}
+      </fieldset>
       {message ? (
         <p className={confirming || message.startsWith("Saved") ? "stat-note" : "form-error"}>{message}</p>
       ) : null}
@@ -238,14 +263,6 @@ function NumberField({
       />
     </label>
   );
-}
-
-function challengeFitsMode(target: string, mode: Mode) {
-  if (mode === "blood_pressure") {
-    return target === "blood_pressure";
-  }
-
-  return lipidTargets.has(target);
 }
 
 function readingFitsTarget(
@@ -316,6 +333,7 @@ function buildReadings(
       add("hdl", values.hdl, unit);
       add("triglycerides", values.triglycerides, unit);
       add("total_cholesterol", values.total_cholesterol, unit);
+      add("apob", values.apob, "mg_dl");
 
       if (readings.length === 0) {
         return "Enter at least one cholesterol number.";

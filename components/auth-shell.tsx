@@ -6,26 +6,7 @@ const DEFAULT_TAGLINE = "Lower your numbers, one challenge at a time.";
 function BrandMark() {
   return (
     <span className="landing-brand-mark" aria-hidden="true">
-      <svg width="48" height="28" viewBox="0 0 42 24">
-        <ellipse
-          cx="15"
-          cy="12"
-          rx="9"
-          ry="8.5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-        />
-        <ellipse
-          cx="27"
-          cy="12"
-          rx="9"
-          ry="8.5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-        />
-      </svg>
+      <img src="/logo.png?v=green" alt="" />
     </span>
   );
 }
@@ -67,6 +48,10 @@ function PublicAuthFrame({
           </div>
           {lead}
           <section className="landing-panel">{panel}</section>
+          <nav className="landing-legal" aria-label="Policies">
+            <Link href="/privacy">Privacy Policy</Link>
+            <Link href="/terms">Medical Disclaimer</Link>
+          </nav>
         </div>
       </main>
     </div>
@@ -91,8 +76,8 @@ export function Landing({ notice }: { notice?: string }) {
       panel={
         <div className="landing-panel-inner">
           <div className="landing-actions">
-            <Link className="btn-primary btn-block landing-cta" href="/signup">
-              Create account
+            <Link className="btn-primary btn-block landing-cta" href="/start">
+              Get started
             </Link>
             <Link className="btn-secondary btn-block landing-cta" href="/login">
               Log in

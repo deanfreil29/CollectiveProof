@@ -3,11 +3,17 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
+import { ChallengeReviewForm, saveChallengeReview, type ChallengeReviewDraft } from "@/components/challenge-review-form";
 import { skipStatusCopy, skipsLeft } from "@/lib/missions/marks";
 import { localToday } from "@/lib/missions/progress";
+import { UNDO_SKIP_SQL_MESSAGE } from "@/lib/missions/types";
 
 export function FinishMission({
   enrollmentId,
+  missionName,
+  target,
+  conditions,
+  unitPreference,
   checkedIn = false,
   skippedToday = false,
   skipsUsed = 0,
@@ -17,6 +23,10 @@ export function FinishMission({
   dailyActions = true,
 }: {
   enrollmentId: string;
+  missionName: string;
+  target: string;
+  conditions: string[];
+  unitPreference: "mg_dl" | "mmol_l";
   checkedIn?: boolean;
   skippedToday?: boolean;
   skipsUsed?: number;
@@ -31,24 +41,22 @@ export function FinishMission({
   const skippingRef = useRef(false);
   const leaveFormRef = useRef<HTMLFormElement>(null);
   const [outcome, setOutcome] = useState<"ended_early" | null>(null);
-  const [stars, setStars] = useState(0);
-  const [review, setReview] = useState("");
   const [stoppedReason, setStoppedReason] = useState("");
-  const [medicationChanged, setMedicationChanged] = useState<boolean | null>(null);
-  const [none, setNone] = useState(true);
-  const [other, setOther] = useState("");
-  const [otherStopped, setOtherStopped] = useState(false);
+  const [leftChallenge, setLeftChallenge] = useState(false);
+  const [confirmReview, setConfirmReview] = useState(false);
+  const reviewRef = useRef<ChallengeReviewDraft | null>(null);
   const [pending, setPending] = useState(false);
   const [checking, setChecking] = useState(false);
   const [markedOverride, setMarkedOverride] = useState<boolean | null>(null);
   const [markedSkip, setMarkedSkip] = useState(false);
+  const [skipOverride, setSkipOverride] = useState<boolean | null>(null);
   const [pendingUsed, setPendingUsed] = useState(0);
   const [skipping, setSkipping] = useState(false);
   const [message, setMessage] = useState("");
   const [checkMessage, setCheckMessage] = useState("");
   const [skipError, setSkipError] = useState("");
   const checked = markedOverride ?? checkedIn;
-  const skippedNow = skippedToday || markedSkip;
+  const skippedNow = skipOverride ?? (skippedToday || markedSkip);
   const used = Math.max(skipsUsed, pendingUsed);
   const left = skipsLeft(used);
   const skipNote = skipStatusCopy(used, skippedNow);
@@ -58,7 +66,7 @@ export function FinishMission({
       return;
     }
 
-    leaveFormRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    leaveFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [outcome]);
 
   async function checkIn() {
@@ -108,7 +116,9 @@ export function FinishMission({
   }
 
   async function skipDay() {
-    if (skippedNow || checked || left <= 0 || skippingRef.current) {
+    const undoing = skippedNow;
+
+    if ((!undoing && (checked || left <= 0)) || skippingRef.current) {
       return;
     }
 
@@ -122,18 +132,33 @@ export function FinishMission({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ enrollmentId, today: localToday() }),
       });
-      const body = (await response.json()) as { ok?: boolean; message?: string; skipsUsed?: number; skipsLeft?: number };
+      const body = (await response.json()) as {
+        ok?: boolean;
+        message?: string;
+        skipsUsed?: number;
+        skipped?: boolean;
+      };
 
       if (!response.ok || !body.ok) {
         setSkipError(body.message || "Something went wrong. Try again.");
         return;
       }
 
-      setMarkedSkip(true);
+      if (undoing && body.skipped !== false) {
+        setSkipError(
+          process.env.NEXT_PUBLIC_APP_ENV !== "live"
+            ? UNDO_SKIP_SQL_MESSAGE
+            : "That skip could not be removed. Try again.",
+        );
+        return;
+      }
+
+      setSkipOverride(!undoing);
+      setMarkedSkip(!undoing);
       if (typeof body.skipsUsed === "number") {
         setPendingUsed(body.skipsUsed);
       } else {
-        setPendingUsed(used + 1);
+        setPendingUsed(undoing ? Math.max(0, used - 1) : used + 1);
       }
       router.refresh();
     } finally {
@@ -149,44 +174,80 @@ export function FinishMission({
       return;
     }
 
-    const effects = none || !other.trim()
-      ? [{ effect: "None", stopped: false }]
-      : [{ effect: other.trim(), stopped: otherStopped }];
+    const reason = stoppedReason.trim();
+    const draft = reviewRef.current;
+
+    if (!reason) {
+      setMessage("Say what you are leaving, in a short note.");
+      return;
+    }
+
+    if (!draft || draft.stars < 1) {
+      setMessage("Choose a community grade from 1 to 5.");
+      return;
+    }
+
+    if (draft.medicationChanged === null) {
+      setMessage("Say whether you started or changed a medicine.");
+      return;
+    }
+
+    if (draft.measurable && draft.problem) {
+      setMessage(draft.problem);
+      return;
+    }
 
     setPending(true);
     setMessage("");
 
     try {
-      const response = await fetch("/api/missions/finish", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      let ended = leftChallenge;
+
+      if (!ended) {
+        const response = await fetch("/api/missions/finish", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            enrollmentId,
+            outcome,
+            stars: draft.stars,
+            review: "",
+            stoppedReason: reason,
+            medicationChanged: draft.medicationChanged,
+            effects: [{ effect: "None", stopped: false }],
+          }),
+        });
+        const body = (await response.json()) as { ok?: boolean; message?: string };
+
+        if (!response.ok || !body.ok) {
+          setMessage(body.message || "Something went wrong. Try again.");
+          return;
+        }
+
+        ended = true;
+        setLeftChallenge(true);
+      }
+
+      if (draft.readings.length > 0) {
+        const saved = await saveChallengeReview({
           enrollmentId,
-          outcome,
-          stars,
-          review,
-          stoppedReason,
-          medicationChanged,
-          effects,
-        }),
-      });
-      const body = (await response.json()) as { ok?: boolean; message?: string; held?: boolean; holdFailed?: boolean };
+          stars: draft.stars,
+          medicationChanged: draft.medicationChanged,
+          share: draft.share,
+          readings: draft.readings,
+          confirmUnusual: confirmReview,
+        });
 
-      if (!response.ok || !body.ok) {
-        setMessage(body.message || "Something went wrong. Try again.");
-        return;
-      }
+        if (saved.code === "needs_confirmation") {
+          setConfirmReview(true);
+          setMessage(saved.message || "Are you sure?");
+          return;
+        }
 
-      if (body.held) {
-        router.push("/missions?left=1&held=1");
-        router.refresh();
-        return;
-      }
-
-      if (body.holdFailed) {
-        router.push("/missions?left=1&held=0");
-        router.refresh();
-        return;
+        if (!saved.ok) {
+          setMessage(saved.message || "You left this challenge. The review could not be saved.");
+          return;
+        }
       }
 
       router.push("/missions?left=1");
@@ -222,9 +283,9 @@ export function FinishMission({
               type="button"
               className="protocol-skip"
               onClick={() => void skipDay()}
-              disabled={skipping || skippedNow || checked || left <= 0}
+              disabled={skipping || (!skippedNow && (checked || left <= 0))}
             >
-              <span>{skippedNow ? "Skipped" : skipping ? "Saving…" : left <= 0 ? "No skips left" : "Skip today"}</span>
+              <span>{skipping ? "Saving…" : skippedNow ? "Undo skip" : left <= 0 ? "No skips left" : "Skip today"}</span>
             </button>
           </>
         ) : null}
@@ -240,7 +301,7 @@ export function FinishMission({
           <h2>Leave this challenge</h2>
           <p className="stat-note">This ends your enrollment. You can join again later from Find Challenges.</p>
           <label>
-            What stopped you?
+            What are you leaving
             <textarea
               className="field"
               value={stoppedReason}
@@ -249,58 +310,37 @@ export function FinishMission({
               maxLength={500}
             />
           </label>
-          <div>
-            <p className="stat-label">Stars</p>
-            <div className="pill-row" role="group" aria-label="Star rating">
-              {[1, 2, 3, 4, 5].map((value) => (
-                <button key={value} type="button" className="pill" aria-pressed={stars === value} onClick={() => setStars(value)}>
-                  {value}
-                </button>
-              ))}
-            </div>
-          </div>
-          <label>
-            Review, optional
-            <textarea className="field" value={review} onChange={(event) => setReview(event.target.value)} maxLength={2000} />
-          </label>
-          <fieldset className="stack">
-            <legend>Side effects</legend>
-            <button type="button" className="choice" aria-pressed={none} onClick={() => setNone(true)}>
-              None
-            </button>
-            <label>
-              Other
-              <input
-                className="field"
-                value={other}
-                onChange={(event) => {
-                  setOther(event.target.value);
-                  setNone(event.target.value.trim().length === 0);
-                }}
-              />
-            </label>
-            {other.trim() ? (
-              <button type="button" className="choice" aria-pressed={otherStopped} onClick={() => setOtherStopped((value) => !value)}>
-                Did this make you stop?
-              </button>
-            ) : null}
-          </fieldset>
-          <div>
-            <p className="stat-label">Did you start or change any blood pressure or cholesterol medication?</p>
-            <div className="pill-row" role="group" aria-label="Medication change">
-              <button type="button" className="pill" aria-pressed={medicationChanged === false} onClick={() => setMedicationChanged(false)}>
-                No
-              </button>
-              <button type="button" className="pill" aria-pressed={medicationChanged === true} onClick={() => setMedicationChanged(true)}>
-                Yes
-              </button>
-            </div>
-          </div>
+          <ChallengeReviewForm
+            embedded
+            enrollmentId={enrollmentId}
+            name={missionName}
+            target={target}
+            conditions={conditions}
+            unitPreference={unitPreference}
+            existing={null}
+            onDraft={(draft) => {
+              const previous = reviewRef.current;
+              reviewRef.current = draft;
+              if (previous && JSON.stringify(previous.readings) !== JSON.stringify(draft.readings)) {
+                setConfirmReview(false);
+              }
+            }}
+          />
           {message ? <p className="form-error">{message}</p> : null}
-          <button className="btn-primary" type="submit" disabled={pending || stars < 1 || medicationChanged === null}>
-            {pending ? "Leaving…" : "Leave challenge"}
+          <button className="btn-primary" type="submit" disabled={pending}>
+            {pending ? "Leaving…" : confirmReview ? "Yes, save this review" : leftChallenge ? "Save review" : "Leave challenge"}
           </button>
-          <button type="button" className="btn-secondary" onClick={() => setOutcome(null)}>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => {
+              setOutcome(null);
+              setMessage("");
+              setStoppedReason("");
+              setLeftChallenge(false);
+              setConfirmReview(false);
+            }}
+          >
             Back
           </button>
         </form>

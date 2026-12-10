@@ -56,6 +56,7 @@ export default async function ProposePage({
         amount={existing?.amount ?? ""}
         days={existing?.days ?? 14}
         target={existing?.target ?? (condition === "cholesterol" ? "ldl" : "blood_pressure")}
+        targets={existing?.targets}
         source={existing?.source ?? "personal"}
         condition={existing?.condition ?? condition}
         reasoning={existing?.reasoning ?? ""}

@@ -35,7 +35,7 @@ export default async function SeasonsPage() {
   const nextSeason = bundle.failed || showHub ? null : nextSeasonCountdown(bundle.seasons, today);
 
   return (
-    <div className="stack">
+    <div className="stack seasons-page">
       {bundle.needsSql ? <SqlPaste /> : null}
       {!bundle.needsSql && bundle.needsCalendarSql ? <CalendarSqlPaste /> : null}
       {bundle.failed ? <p className="card">Seasons could not be loaded. Refresh and try again.</p> : null}

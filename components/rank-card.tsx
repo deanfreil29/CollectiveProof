@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { StandingBadges } from "@/components/standing-badges";
 import { type ProofStanding } from "@/lib/reviews/types";
 import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 
@@ -25,38 +26,16 @@ export function RankCard({
 }
 
 function StandingBody({ standing }: { standing: ProofStanding }) {
-  const goals = [
-    { key: "bp140", earned: standing.bp140, label: "BP < 140/90" },
-    { key: "bp130", earned: standing.bp130, label: "BP < 130/80" },
-    { key: "ldl100", earned: standing.ldl100, label: "LDL < 100" },
-    { key: "ldl70", earned: standing.ldl70, label: "LDL < 70" },
-    { key: "ldl55", earned: standing.ldl55, label: "LDL < 55" },
-  ];
-
   return (
     <>
       <p className="standing-place">
-        {standing.rank === null ? "You are not ranked yet." : `You are #${standing.rank} of ${standing.total}`}
-      </p>
-      <p className="standing-meta">
-        {standing.score} {standing.score === 1 ? "point" : "points"}
+        {standing.rank === null ? "Not ranked yet" : `# ${standing.rank} of ${standing.total}`}
+        <span className="standing-points">
+          {standing.score} {standing.score === 1 ? "point" : "points"}
+        </span>
       </p>
       {standing.rank === null ? <p className="standing-meta">{rankedMembers(standing.total)}</p> : null}
-      <ul className="standing-badges" aria-label="Badges">
-        {goals.map((goal) => (
-          <li key={goal.key} className={goal.earned ? "is-earned" : undefined}>
-            <span className="sr-only">{goal.earned ? "Earned. " : "Not earned. "}</span>
-            {goal.label}
-          </li>
-        ))}
-        <li className={standing.completed > 0 ? "is-earned" : undefined}>
-          <span className="sr-only">{standing.completed > 0 ? "Earned. " : "Not earned. "}</span>
-          {standing.completed} completed {standing.completed === 1 ? "challenge" : "challenges"}
-        </li>
-      </ul>
-      <p className="standing-note">
-        This place uses the same scoring as the Proof Board. Raw readings stay private.
-      </p>
+      <StandingBadges badges={standing} />
       <Link className="standing-link" href="/reviews">
         Proof Board
         <LinkArrow />

@@ -146,8 +146,10 @@ export function DirectReviewForm({
         </p>
       ) : null}
       <div>
-        <p className="stat-label">Stars</p>
-        <div className="pill-row" role="group" aria-label="Star rating">
+        <p className="stat-label" id="direct-review-grade">
+          Community grade
+        </p>
+        <div className="review-grade" role="group" aria-labelledby="direct-review-grade">
           {[1, 2, 3, 4, 5].map((value) => (
             <button key={value} type="button" className="pill" aria-pressed={stars === value} onClick={() => setStars(value)}>
               {value}
@@ -183,6 +185,7 @@ export function DirectReviewForm({
       </fieldset>
       <div>
         <p className="stat-label">Did you start or change any blood pressure or cholesterol medication?</p>
+        <p className="stat-note">A yes keeps this result out of community outcome totals.</p>
         <div className="pill-row" role="group" aria-label="Medication change">
           <button type="button" className="pill" aria-pressed={medicationChanged === false} onClick={() => setMedicationChanged(false)}>
             No

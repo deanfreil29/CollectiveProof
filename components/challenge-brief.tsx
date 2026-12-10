@@ -14,23 +14,32 @@ const tabs: { id: BriefTab; label: string }[] = [
   { id: "tips", label: "Tips" },
 ];
 
-export function ChallengeBriefView({ brief, guide = null }: { brief: ChallengeBrief; guide?: MealGuide | null }) {
+export function ChallengeBriefView({
+  brief,
+  guide = null,
+  sections = ["instructions", "science", "tips"],
+}: {
+  brief: ChallengeBrief;
+  guide?: MealGuide | null;
+  sections?: BriefTab[];
+}) {
+  const visible = tabs.filter((item) => sections.includes(item.id));
   const baseId = useId();
   const panelId = `${baseId}-panel`;
-  const [tab, setTab] = useState<BriefTab>("instructions");
+  const [tab, setTab] = useState<BriefTab>(visible[0]?.id ?? "instructions");
   const tabRefs = useRef<Partial<Record<BriefTab, HTMLButtonElement | null>>>({});
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const index = tabs.findIndex((item) => item.id === tab);
+    const index = visible.findIndex((item) => item.id === tab);
     const nextIndex =
       event.key === "ArrowRight" || event.key === "ArrowDown"
-        ? (index + 1) % tabs.length
+        ? (index + 1) % visible.length
         : event.key === "ArrowLeft" || event.key === "ArrowUp"
-          ? (index - 1 + tabs.length) % tabs.length
+          ? (index - 1 + visible.length) % visible.length
           : event.key === "Home"
             ? 0
             : event.key === "End"
-              ? tabs.length - 1
+              ? visible.length - 1
               : -1;
 
     if (nextIndex < 0) {
@@ -38,7 +47,7 @@ export function ChallengeBriefView({ brief, guide = null }: { brief: ChallengeBr
     }
 
     event.preventDefault();
-    const next = tabs[nextIndex].id;
+    const next = visible[nextIndex].id;
     setTab(next);
     tabRefs.current[next]?.focus();
   }
@@ -46,8 +55,8 @@ export function ChallengeBriefView({ brief, guide = null }: { brief: ChallengeBr
   return (
     <section className="daily-instructions challenge-folder" aria-label="Challenge guide" data-instruction-layout="daily">
       <div className="folder-tabs">
-        <div className="folder-tabs-list" role="tablist" aria-label="Instructions, Science, and Tips" onKeyDown={onKeyDown}>
-          {tabs.map((item) => {
+        <div className="folder-tabs-list" role="tablist" aria-label={visible.map((item) => item.label).join(", ")} onKeyDown={onKeyDown}>
+          {visible.map((item) => {
             const selected = tab === item.id;
 
             return (
