@@ -2,7 +2,7 @@ import "server-only";
 
 import { redirect } from "next/navigation";
 
-import { missingServerEnv } from "@/lib/supabase/admin-env";
+import { missingPublicEnv } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
 export type Profile = {
@@ -23,7 +23,7 @@ export type SessionState =
   | { status: "ready"; profile: Profile };
 
 export async function getSessionState(): Promise<SessionState> {
-  const missing = missingServerEnv();
+  const missing = missingPublicEnv();
 
   if (missing.length > 0) {
     return { status: "unconfigured", missing };

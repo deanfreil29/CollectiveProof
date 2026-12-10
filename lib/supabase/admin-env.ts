@@ -4,14 +4,6 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 import { missingPublicEnv } from "@/lib/supabase/env";
 
-const RUNTIME_KEYS = [
-  "NEXT_PUBLIC_APP_ENV",
-  "NEXT_PUBLIC_SITE_URL",
-  "NEXT_PUBLIC_SUPABASE_ANON_KEY",
-  "NEXT_PUBLIC_SUPABASE_URL",
-  "SUPABASE_SERVICE_ROLE_KEY",
-] as const;
-
 function cloudflareEnv(): Record<string, unknown> | null {
   try {
     return getCloudflareContext().env as Record<string, unknown>;
@@ -20,32 +12,27 @@ function cloudflareEnv(): Record<string, unknown> | null {
   }
 }
 
-function hydrateRuntimeEnv() {
-  const env = cloudflareEnv();
+export function readRuntimeEnv(name: string): string {
+  const fromProcess = process.env[name];
 
-  if (!env) {
-    return;
+  if (typeof fromProcess === "string" && fromProcess.trim()) {
+    return fromProcess.trim();
   }
 
-  for (const key of RUNTIME_KEYS) {
-    if (process.env[key]?.trim()) {
-      continue;
-    }
+  const fromCf = cloudflareEnv()?.[name];
 
-    const value = env[key];
-
-    if (typeof value === "string" && value.trim()) {
-      process.env[key] = value.trim();
-    }
+  if (typeof fromCf === "string" && fromCf.trim()) {
+    process.env[name] = fromCf.trim();
+    return fromCf.trim();
   }
+
+  return "";
 }
 
 export function missingServerEnv(): string[] {
-  hydrateRuntimeEnv();
-
   const missing = [...missingPublicEnv()];
 
-  if (!process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()) {
+  if (!readRuntimeEnv("SUPABASE_SERVICE_ROLE_KEY")) {
     missing.push("SUPABASE_SERVICE_ROLE_KEY");
   }
 
