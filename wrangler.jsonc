@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "collective-proof",
+  // Must match the Cloudflare Workers project name (dashboard: collectiveproofapp).
+  "name": "collectiveproofapp",
   "main": "cloudflare-worker.ts",
   "compatibility_date": "2026-12-09",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
@@ -18,7 +19,7 @@
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",
-      "service": "collective-proof"
+      "service": "collectiveproofapp"
     }
   ]
 }
