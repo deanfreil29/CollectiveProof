@@ -5,7 +5,7 @@ Members pick a time on a challenge page. Collective Proof stores it on `profiles
 ## What is wired
 
 1. Save/clear time via `/api/reminders` → `set_reminder`.
-2. Hourly cron `GET/POST /api/cron/reminders` (Vercel cron at minute 5) loads due members and emails them through Resend with a deep link to the active challenge.
+2. Hourly Worker cron `POST /api/cron/reminders` (Cloudflare trigger `5 * * * *` UTC, Authorization bearer) loads due members and emails them through Resend with a deep link to the active challenge.
 3. Browser Notification permission can be requested when saving a reminder (home-screen install). Full wake-the-phone push still needs web-push keys.
 
 ## SQL to paste
@@ -18,7 +18,7 @@ Paste the whole file once on testing:
 
 | Name | Where | Purpose |
 | --- | --- | --- |
-| `RESEND_API_KEY` | `.env.local` / Vercel | Send reminder email |
+| `RESEND_API_KEY` | `.env.local` / Cloudflare secrets | Send reminder email |
 | `REMINDER_FROM_EMAIL` | same | Verified Resend from address, e.g. `Collective Proof <reminders@yourdomain>` |
 | `CRON_SECRET` | same | Bearer token for `/api/cron/reminders` |
 | `NEXT_PUBLIC_SITE_URL` | optional | Deep link host; defaults to localhost in testing |

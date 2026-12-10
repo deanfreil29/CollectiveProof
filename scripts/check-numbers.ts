@@ -27,6 +27,7 @@ const pressure = pressureSummary(
 assert.equal(pressure.averaged, true);
 assert.equal(pressure.text, "135/85");
 assert.equal(pressure.weeklyChange, "Systolic −12.9% · Diastolic +6.3%");
+assert.equal(pressure.weeklyDelta, "Systolic −20 · Diastolic +5 mmHg");
 
 const singlePressure = pressureSummary(
   [
@@ -39,6 +40,7 @@ const singlePressure = pressureSummary(
 assert.equal(singlePressure.averaged, false);
 assert.equal(singlePressure.text, "128/82");
 assert.equal(singlePressure.weeklyChange, null);
+assert.equal(singlePressure.weeklyDelta, null);
 
 const closeLabs = cholesterolSummary(
   [

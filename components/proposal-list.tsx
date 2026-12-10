@@ -19,7 +19,9 @@ export function ProposalList({
   needsSql: boolean;
   condition: "blood_pressure" | "cholesterol";
 }) {
-  const visible = proposals.filter((proposal) => proposal.condition === condition);
+  const visible = proposals.filter(
+    (proposal) => proposal.condition === condition || proposal.condition === "both",
+  );
 
   useEffect(() => {
     if (notes.length === 0) {

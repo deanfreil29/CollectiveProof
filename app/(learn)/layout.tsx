@@ -50,7 +50,7 @@ export default async function LearnLayout({ children }: { children: ReactNode })
   }
 
   if (!session.profile.onboarding_completed_at) {
-    redirect("/onboarding");
+    redirect("/start");
   }
 
   return (

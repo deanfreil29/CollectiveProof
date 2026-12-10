@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { DeskState, EventDecisions, ExperimentDecisions, ReviewDecisions } from "@/components/admin-desk";
 import { loadStaff } from "@/lib/admin/load";
-import { sourceLabel } from "@/lib/experiments/types";
+import { MANUAL_REVIEW_REASON, sourceLabel } from "@/lib/experiments/types";
 import { targetLabel } from "@/lib/missions/types";
 
 export const metadata: Metadata = { title: "Review queue" };
@@ -10,14 +11,24 @@ export const metadata: Metadata = { title: "Review queue" };
 type Experiment = {
   id: string;
   name: string;
+  slug: string;
   what: string;
   amount: string | null;
   days: number;
   target: string;
+  targets?: string[];
   source: string | null;
   lane: string | null;
   reason: string | null;
+  reasoning?: string | null;
+  sources?: { label?: string; url?: string | null }[];
+  conditions?: string[];
   proposer: string;
+};
+
+const conditionNames: Record<string, string> = {
+  blood_pressure: "Blood pressure",
+  cholesterol: "Cholesterol",
 };
 
 type EventRow = {
@@ -59,12 +70,42 @@ export default async function ReviewQueuePage() {
           <p>Proposed by {experiment.proposer}</p>
           <p>{experiment.what}</p>
           <p>
-            {experiment.amount} · {experiment.days} days · {targetLabel(experiment.target)} ·{" "}
+            {experiment.amount} · {experiment.days} days · {targetNames(experiment)} ·{" "}
             {sourceLabel(experiment.source ?? "personal")}
+            {experiment.conditions?.length
+              ? ` · ${experiment.conditions.map((slug) => conditionNames[slug] ?? slug).join(" and ")}`
+              : null}
           </p>
-          <p>
-            Automatic check: {experiment.lane ?? "yellow"}. {experiment.reason}
-          </p>
+          {experiment.reasoning ? (
+            <>
+              <h3>Why it should help</h3>
+              <p>{experiment.reasoning}</p>
+            </>
+          ) : null}
+          {experiment.sources?.length ? (
+            <>
+              <h3>Sources</h3>
+              <ul>
+                {experiment.sources.map((source, index) => (
+                  <li key={`${source.label ?? source.url}-${index}`}>
+                    {source.url ? (
+                      <a href={source.url} target="_blank" rel="noopener noreferrer">
+                        {source.label || source.url}
+                      </a>
+                    ) : (
+                      source.label
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+          {experiment.reason && experiment.reason !== MANUAL_REVIEW_REASON ? (
+            <p>Note: {experiment.reason}</p>
+          ) : null}
+          <Link href={`/missions/${experiment.slug}`} target="_blank">
+            Open the challenge page
+          </Link>
           <ExperimentDecisions id={experiment.id} />
         </article>
       ))}
@@ -91,6 +132,12 @@ export default async function ReviewQueuePage() {
       ))}
     </div>
   );
+}
+
+function targetNames(experiment: Experiment) {
+  const raw = experiment.targets?.length ? experiment.targets : [experiment.target];
+  const names = raw.map((target) => targetLabel(target));
+  return names.filter((name, index) => names.indexOf(name) === index).join(", ");
 }
 
 function asRows<T>(value: unknown) {

@@ -7,6 +7,10 @@ import {
 } from "@/lib/seasons/types";
 
 export function DraftNote({ label }: { label: string }) {
+  if (/draft, needs review/i.test(label)) {
+    return null;
+  }
+
   return (
     <p className="draft-note">
       <strong>{label}</strong>

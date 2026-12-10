@@ -46,6 +46,14 @@ export function missionDay(startedAt: string, duration: number, today = new Date
   return Math.min(duration, Math.max(1, elapsed + 1));
 }
 
+export function challengeWindowOver(startedAt: string, duration: number, today = new Date()) {
+  const elapsed = Math.round(
+    (localMidnight(today).getTime() - localMidnight(startedAt).getTime()) / 86400000,
+  );
+
+  return elapsed >= Math.max(1, duration);
+}
+
 export function checkedToday(logDates: string[], today = calendarDay(new Date())) {
   return logDates.some((date) => calendarDay(date) === today);
 }

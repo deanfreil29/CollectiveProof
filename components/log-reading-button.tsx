@@ -1,13 +1,17 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, type RefObject } from "react";
 
+import { ReadingHistoryPanel } from "@/components/reading-history";
 import { ReadingForm, type ShareChallenge } from "@/components/reading-form";
+import type { HistoryReading } from "@/lib/readings/history";
 
 export function LogReadingButton({
   condition,
   unitPreference,
   challenges,
+  readings,
+  buttonRef,
   label = "+ Log reading",
   title = "Log reading",
   detail,
@@ -17,6 +21,8 @@ export function LogReadingButton({
   condition: "blood_pressure" | "cholesterol";
   unitPreference: "mg_dl" | "mmol_l";
   challenges: ShareChallenge[];
+  readings?: HistoryReading[];
+  buttonRef?: RefObject<HTMLButtonElement | null>;
   label?: string;
   title?: string;
   detail?: string;
@@ -26,8 +32,10 @@ export function LogReadingButton({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [formKey, setFormKey] = useState(0);
+  const [shown, setShown] = useState(condition);
 
   function show() {
+    setShown(condition);
     setFormKey((key) => key + 1);
     dialogRef.current?.showModal();
     dialogRef.current?.querySelector<HTMLButtonElement>(".history-close")?.focus();
@@ -39,12 +47,12 @@ export function LogReadingButton({
 
   return (
     <>
-      <button type="button" className={buttonClass} onClick={show}>
+      <button ref={buttonRef} type="button" className={buttonClass} onClick={show}>
         {label}
       </button>
       <dialog
         ref={dialogRef}
-        className="update-dialog"
+        className={readings ? "update-dialog log-history-dialog" : "update-dialog"}
         aria-labelledby={titleId}
         onClick={(event) => {
           if (event.target === event.currentTarget) {
@@ -69,7 +77,9 @@ export function LogReadingButton({
           embedded
           showHeading={false}
           successCopy={confirmCopy}
+          onModeChange={setShown}
         />
+        {readings ? <ReadingHistoryPanel condition={shown} readings={readings} /> : null}
       </dialog>
     </>
   );

@@ -491,3 +491,22 @@ Calendar seasons are the later file. Re-running it does not change `season_confi
 [20261127170000_seasons_s1.sql](../supabase/migrations/20261127170000_seasons_s1.sql)
 
 [20261130190000_calendar_seasons.sql](../supabase/migrations/20261130190000_calendar_seasons.sql)
+
+[20261204080000_seasons_full.sql](../supabase/migrations/20261204080000_seasons_full.sql) needs `20261204040000_apob_readings.sql` first. It is safe to re-run. Its `season_config` inserts never overwrite edited keys. The first run moves calendar seasons that still have the old default dates onto the 12-week dates below.
+
+## Addendum, December 2026
+
+These decisions replace the matching parts of the sections above.
+
+- **Length.** A season starts on the first day of a calendar quarter and runs 12 weeks (84 days). Winter 2027 runs January 1 to March 25. Registration opens 28 days before the start and closes when the season starts.
+- **Retest window.** It runs from 13 days before the season ends through the last day of the quarter (March 12 to March 31 for Winter 2027). A linked finish lab counts. Otherwise the latest reading of the same marker inside the window counts automatically. Official results post on the first day of the next quarter.
+- **Conditions.** A member can enter blood pressure, cholesterol, or both. Each condition gets its own entry, bib number and board.
+- **Cholesterol marker.** The member picks LDL or ApoB at sign-up and finishes with the same marker. ApoB is entered in mg/dL only. ApoB finish tiers are in `apob_finish_tiers`.
+- **Blood pressure.** The starting number is the average of home readings in the 7 days before the start. The final number is the average of the last 7 days of the season. Each needs readings on at least `bp_min_reading_days` different days. Sign-up asks for a recent reading. A very high one needs the member to confirm a doctor visit, and a high one needs the member to confirm their doctor knows (`copy_bp_red_flag`, `copy_bp_doctor_knows`).
+- **Cohorts.** People are grouped by their starting number, using the bands in `cholesterol_cohorts` and `bp_cohorts`. A cohort gets its own board once it has `min_division_size` entries.
+- **Ranking.** Reaching a finish target ranks first, then percent drop. Before the retest window, the latest reading shows live standings.
+- **Awards.** Biggest blood pressure drop and biggest cholesterol drop, for the whole season and for each cohort. They rank by percent so nobody's numbers are shown.
+- **Season Proof points.** The Proof Board score counting only activity between the season start and end, filterable by cohort.
+- **Reminders.** The hourly cron emails when the starting BP week opens, when the season starts, when the retest window opens, about 4 days before it closes (both skipped once a finish lab is in), when the final BP week opens, and when results post. Each email is sent once per entry (`season_notice_sends`). The season page and dashboard show the same dates.
+- **Routes.** `/seasons/[slug]` shows the member's entries, the finish form during the retest window, the timeline, and the boards. `/admin/seasons` shows entry counts and cholesterol drops that need an outlier check.
+- **Leaving.** Before official results, a member can leave. That deletes their entries for that season, including the bib, the linked season labs, and the private medication answers. Readings in the personal log stay. They can sign up again while registration is open. `leave_season` is in `20261206163500_leave_season.sql`.

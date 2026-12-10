@@ -5,6 +5,7 @@ const METRICS = new Set([
   "hdl",
   "triglycerides",
   "total_cholesterol",
+  "apob",
 ]);
 
 const UNITS = new Set(["mmhg", "mg_dl", "mmol_l"]);

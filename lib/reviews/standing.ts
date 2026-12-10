@@ -16,8 +16,8 @@ export function standingGoals(standing: ProofStanding): StandingGoal[] {
     { key: "ldl70", earned: standing.ldl70, label: "LDL < 70" },
     { key: "ldl55", earned: standing.ldl55, label: "LDL < 55" },
     { key: "apob100", earned: standing.apob100, label: "ApoB < 100" },
-    { key: "apob70", earned: standing.apob70, label: "ApoB < 70" },
-    { key: "apob55", earned: standing.apob55, label: "ApoB < 55" },
+    { key: "apob80", earned: standing.apob80, label: "ApoB < 80" },
+    { key: "apob65", earned: standing.apob65, label: "ApoB < 65" },
   ];
 }
 
@@ -46,14 +46,9 @@ export function parseStanding(value: unknown): ProofStanding | null {
     (row.rank !== null && rank === null) ||
     typeof row.bp140 !== "boolean" ||
     typeof row.bp130 !== "boolean" ||
-    typeof row.bp120 !== "boolean" ||
-    typeof row.tg150 !== "boolean" ||
     typeof row.ldl100 !== "boolean" ||
     typeof row.ldl70 !== "boolean" ||
-    typeof row.ldl55 !== "boolean" ||
-    typeof row.apob100 !== "boolean" ||
-    typeof row.apob70 !== "boolean" ||
-    typeof row.apob55 !== "boolean"
+    typeof row.ldl55 !== "boolean"
   ) {
     return null;
   }
@@ -66,13 +61,19 @@ export function parseStanding(value: unknown): ProofStanding | null {
     return null;
   }
 
+  const tg150 = row.tg150 === true;
+  const bp120 = row.bp120 === true;
+  const apob100 = row.apob100 === true;
+  const apob80 = row.apob80 === true || row.apob70 === true;
+  const apob65 = row.apob65 === true || row.apob55 === true;
+
   if (
     (row.bp130 && !row.bp140) ||
-    (row.bp120 && (!row.bp130 || !row.bp140)) ||
+    (bp120 && (!row.bp130 || !row.bp140)) ||
     (row.ldl55 && (!row.ldl70 || !row.ldl100)) ||
     (row.ldl70 && !row.ldl100) ||
-    (row.apob55 && (!row.apob70 || !row.apob100)) ||
-    (row.apob70 && !row.apob100)
+    (apob65 && !apob80) ||
+    (apob80 && !apob100)
   ) {
     return null;
   }
@@ -84,14 +85,14 @@ export function parseStanding(value: unknown): ProofStanding | null {
     completed,
     bp140: row.bp140,
     bp130: row.bp130,
-    bp120: row.bp120,
-    tg150: row.tg150,
+    bp120,
+    tg150,
     ldl100: row.ldl100,
     ldl70: row.ldl70,
     ldl55: row.ldl55,
-    apob100: row.apob100,
-    apob70: row.apob70,
-    apob55: row.apob55,
+    apob100,
+    apob80,
+    apob65,
   };
 }
 

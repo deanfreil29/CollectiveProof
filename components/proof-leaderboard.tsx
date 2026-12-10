@@ -1,3 +1,4 @@
+import { StandingBadges, type BadgeState } from "@/components/standing-badges";
 import { type LeaderRow } from "@/lib/reviews/types";
 import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 
@@ -30,11 +31,10 @@ export function ProofLeaderboard({
               <span className="leader-person">
                 <strong>{row.username}</strong>
                 <span>
-                  {row.score} points · {row.completion}% complete · {row.challenges}{" "}
-                  {row.challenges === 1 ? "challenge" : "challenges"}
+                  {row.score} {row.score === 1 ? "point" : "points"}
                   {row.extraDays > 0 ? ` · ${row.extraDays} extra ${row.extraDays === 1 ? "day" : "days"}` : ""}
                 </span>
-                <span className="leader-marks">{marks(row).join(" · ") || "No benchmark yet"}</span>
+                <StandingBadges badges={badges(row)} label={`${row.username} badges`} />
               </span>
             </li>
           ))}
@@ -44,22 +44,17 @@ export function ProofLeaderboard({
   );
 }
 
-function marks(row: LeaderRow) {
-  const marks: string[] = [];
-
-  if (row.bp === "130") {
-    marks.push("BP < 130/80");
-  } else if (row.bp === "140") {
-    marks.push("BP < 140/90");
-  }
-
-  if (row.ldl === "55") {
-    marks.push("LDL < 55");
-  } else if (row.ldl === "70") {
-    marks.push("LDL < 70");
-  } else if (row.ldl === "100") {
-    marks.push("LDL < 100");
-  }
-
-  return marks;
+function badges(row: LeaderRow): BadgeState {
+  return {
+    bp140: row.bp === "140" || row.bp === "130",
+    bp130: row.bp === "130",
+    ldl100: row.ldl === "100" || row.ldl === "70" || row.ldl === "55",
+    ldl70: row.ldl === "70" || row.ldl === "55",
+    ldl55: row.ldl === "55",
+    tg150: row.tg150,
+    apob100: row.apob100,
+    apob80: row.apob80,
+    apob65: row.apob65,
+    completed: row.completed,
+  };
 }

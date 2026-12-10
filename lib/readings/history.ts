@@ -3,12 +3,13 @@ export type HistoryReading = {
   value: number | string;
   unit: string;
   measured_at?: string;
+  keep_private?: boolean | null;
 };
 
 export type HistoryCondition = "blood_pressure" | "cholesterol";
 
 const pressureMetrics = ["systolic", "diastolic"] as const;
-const lipidMetrics = ["ldl", "hdl", "triglycerides", "total_cholesterol"] as const;
+const lipidMetrics = ["ldl", "hdl", "triglycerides", "total_cholesterol", "apob"] as const;
 
 export const historyLabels: Record<string, string> = {
   systolic: "Systolic",
@@ -17,6 +18,7 @@ export const historyLabels: Record<string, string> = {
   hdl: "HDL",
   triglycerides: "Triglycerides",
   total_cholesterol: "Total cholesterol",
+  apob: "ApoB",
 };
 
 export function historyMetrics(condition: HistoryCondition) {
@@ -37,11 +39,12 @@ export type HistoryEntry = {
   measuredAt: string;
   time: number;
   values: Partial<Record<string, { value: number; unit: string }>>;
+  privacy: "Private" | "Shared";
 };
 
 export function historyEntries(readings: HistoryReading[], condition: HistoryCondition): HistoryEntry[] {
   const allowed = new Set<string>(historyMetrics(condition));
-  const groups = new Map<string, HistoryEntry["values"]>();
+  const groups = new Map<string, Pick<HistoryEntry, "values" | "privacy">>();
 
   for (const row of readings) {
     if (!row.measured_at || !allowed.has(row.metric)) {
@@ -54,24 +57,28 @@ export function historyEntries(readings: HistoryReading[], condition: HistoryCon
       continue;
     }
 
-    const values = groups.get(row.measured_at) ?? {};
+    const group = groups.get(row.measured_at) ?? { values: {}, privacy: "Shared" as const };
 
-    if (!values[row.metric]) {
-      values[row.metric] = { value, unit: row.unit };
+    if (!group.values[row.metric]) {
+      group.values[row.metric] = { value, unit: row.unit };
     }
 
-    groups.set(row.measured_at, values);
+    if (row.keep_private === true) {
+      group.privacy = "Private";
+    }
+
+    groups.set(row.measured_at, group);
   }
 
   return [...groups.entries()]
-    .flatMap(([measuredAt, values]) => {
+    .flatMap(([measuredAt, group]) => {
       const time = Date.parse(measuredAt);
 
       if (!Number.isFinite(time)) {
         return [];
       }
 
-      return [{ measuredAt, time, values }];
+      return [{ measuredAt, time, values: group.values, privacy: group.privacy }];
     })
     .sort((a, b) => b.time - a.time);
 }
@@ -82,7 +89,12 @@ export function chartScale(entries: HistoryEntry[], condition: HistoryCondition)
   }
 
   const units = new Set(
-    entries.flatMap((entry) => Object.values(entry.values).map((item) => item?.unit).filter(Boolean)),
+    entries.flatMap((entry) =>
+      Object.entries(entry.values)
+        .filter(([metric]) => metric !== "apob")
+        .map(([, item]) => item?.unit)
+        .filter(Boolean),
+    ),
   );
 
   return units.size === 1 && units.has("mmol_l") ? "mmol/L" : "mg/dL";
@@ -94,6 +106,10 @@ export function chartNumber(
   unit: string,
   scale: "mmHg" | "mg/dL" | "mmol/L",
 ) {
+  if (metric === "apob") {
+    return value;
+  }
+
   if (scale === "mg/dL" && unit === "mmol_l") {
     return value * (metric === "triglycerides" ? 88.57396 : 38.66976);
   }

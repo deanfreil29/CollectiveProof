@@ -1,4 +1,5 @@
 import { missingPhase4Sql } from "@/lib/experiments/call";
+import { emailProposalDecision } from "@/lib/experiments/notify";
 import { PHASE4_SQL_MESSAGE } from "@/lib/experiments/types";
 import { LEARN_SQL_MESSAGE } from "@/lib/learn/types";
 import { adminSetupNotice } from "@/lib/setup/notice";
@@ -41,6 +42,10 @@ export async function POST(request: Request) {
 
   if (!result.ok) {
     return jsonNoStore({ ok: false, message: result.message || "Something went wrong. Try again." }, 400, cacheHeaders);
+  }
+
+  if (call.name === "staff_experiment") {
+    await emailProposalDecision(text(record.id), text(record.decision));
   }
 
   return jsonNoStore({ ok: true }, 200, cacheHeaders);

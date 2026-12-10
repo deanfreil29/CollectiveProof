@@ -1,0 +1,106 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { LegalPage } from "@/components/legal-page";
+import { LEGAL_EMAIL, PRODUCT_NAME } from "@/lib/legal";
+
+export const metadata: Metadata = {
+  title: "Privacy policy",
+  description: `How ${PRODUCT_NAME} collects, uses, and shares information.`,
+};
+
+export default function PrivacyPage() {
+  return (
+    <LegalPage title="Privacy policy">
+      <p>
+        This policy describes how GatherWith LLC handles information when you use {PRODUCT_NAME}. It
+        covers the website and the installed home-screen app.
+      </p>
+
+      <h2>Who can use {PRODUCT_NAME}</h2>
+      <p>
+        {PRODUCT_NAME} is for adults 18 and older. We ask for a date of birth at signup to check that.
+        We do not knowingly collect information from anyone under 18. If you believe a minor has an
+        account, email <a href={`mailto:${LEGAL_EMAIL}`}>{LEGAL_EMAIL}</a> and we will close it.
+      </p>
+
+      <h2>Information you give us</h2>
+      <ul className="article-points">
+        <li>Account details: username, email address, password, and date of birth.</li>
+        <li>Profile choices: whether you are working on blood pressure, cholesterol, or both, your unit preference, and a reminder time if you set one.</li>
+        <li>Numbers you log, such as blood pressure, cholesterol results (LDL, HDL, triglycerides, total cholesterol, and ApoB), the date and time, and whether that entry is private or shared.</li>
+        <li>Challenge activity: challenges you join, days you mark done or skip, race or walk dates, and a personal plan you write for yourself.</li>
+        <li>Season details: starting and finish numbers, the kinds of blood pressure or cholesterol treatment you select, a personal goal, and whether you keep that season entry off the public board.</li>
+        <li>Notes, reviews, and experiment proposals you write, and email you send us.</li>
+      </ul>
+
+      <h2>Information collected while you use the product</h2>
+      <p>
+        A login cookie keeps you signed in. Our host may keep ordinary technical logs, such as the
+        time of a request, needed to run and protect the service. We do not sell browsing history.
+      </p>
+
+      <h2>How we use information</h2>
+      <ul className="article-points">
+        <li>To show you your own numbers, challenges, seasons, and reminders.</li>
+        <li>To run community totals, rankings, and season boards when you have chosen to share, or when a season entry is public.</li>
+        <li>To hold a written review for a person to check when the text may tell someone to change a prescription.</li>
+        <li>To send email you asked for or that the product sends, such as a reminder, a season notice, or a note about an experiment proposal.</li>
+        <li>To answer you, keep the service secure, and investigate misuse.</li>
+      </ul>
+
+      <h2>What other people can see</h2>
+      <p>
+        Your readings stay visible to you. When you log a reading you choose one of two options. Share
+        means the reading can be used for community outcome totals, science challenges, and ranking.
+        Keep private means that reading is not used that way and is only for you. The proof board ranks
+        points and badges. It does not publish your lab values under your name.
+      </p>
+      <p>
+        A season entry is public by default. Other entrants can see your username and how you are doing
+        in that season. You can keep the entry off the public board. Your readings, personal goal, and
+        medication answers stay private either way.
+      </p>
+      <p>
+        Notes and reviews you post can be read by other members. A review that may tell someone to
+        change a prescription can be held back from the public page until a reviewer looks at it.
+      </p>
+
+      <h2>Service providers</h2>
+      <p>We use other companies to run {PRODUCT_NAME}. They process information for us:</p>
+      <ul className="article-points">
+        <li>Supabase stores accounts and the database.</li>
+        <li>Cloudflare hosts the app and delivers it over HTTPS.</li>
+        <li>Resend sends email.</li>
+        <li>
+          Anthropic screens the text of a written review for advice to change a prescription. That
+          check receives the review text. It does not receive your blood pressure or cholesterol
+          numbers.
+        </li>
+      </ul>
+      <p>We do not sell your personal information or your health numbers.</p>
+
+      <h2>How long we keep information</h2>
+      <p>
+        We keep account and health information while your account is open, and for as long as we need
+        it to operate the product, keep a record of a season, resolve a dispute, or meet a legal duty.
+        Email <a href={`mailto:${LEGAL_EMAIL}`}>{LEGAL_EMAIL}</a> to ask us to delete your account.
+      </p>
+
+      <h2>Security</h2>
+      <p>
+        We limit access so you see your own readings, and the connection to the app is encrypted in
+        transit. No storage or transmission method is perfect. {PRODUCT_NAME} is a tracking and
+        community product. It is not a medical-records system, and GatherWith LLC does not offer it as
+        a HIPAA-covered service.
+      </p>
+
+      <h2>Changes</h2>
+      <p>
+        If this policy changes, we will post the new version on this page with a new effective date.
+        The <Link href="/terms">Terms and medical disclaimer</Link> explain the rules for using{" "}
+        {PRODUCT_NAME}.
+      </p>
+    </LegalPage>
+  );
+}

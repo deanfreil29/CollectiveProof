@@ -29,11 +29,14 @@ export async function POST(request: Request) {
     return Response.json({ ok: false, message: "Enter a number to save." }, { status: 400 });
   }
 
-  const enrollmentIds = Array.isArray(record.enrollmentIds)
-    ? record.enrollmentIds.filter((id): id is string => typeof id === "string" && uuidPattern.test(id))
-    : typeof record.enrollmentId === "string" && uuidPattern.test(record.enrollmentId)
-      ? [record.enrollmentId]
-      : [];
+  const keepPrivate = record.keepPrivate === true;
+  const enrollmentIds = keepPrivate
+    ? []
+    : Array.isArray(record.enrollmentIds)
+      ? record.enrollmentIds.filter((id): id is string => typeof id === "string" && uuidPattern.test(id))
+      : typeof record.enrollmentId === "string" && uuidPattern.test(record.enrollmentId)
+        ? [record.enrollmentId]
+        : [];
 
   const { supabase, cacheHeaders } = await createClient();
   const {
@@ -42,6 +45,20 @@ export async function POST(request: Request) {
 
   if (!user) {
     return jsonNoStore({ ok: false, message: "Sign in to continue." }, 401, cacheHeaders);
+  }
+
+  const logged = await supabase.rpc("save_logged_readings", {
+    p_readings: record.readings,
+    p_confirm_unusual: record.confirmUnusual === true,
+    p_keep_private: keepPrivate,
+  });
+
+  if (!logged.error) {
+    return readingResponse((logged.data ?? {}) as ReadingResult, cacheHeaders);
+  }
+
+  if (!missingLoggedReadings(logged.error)) {
+    return jsonNoStore({ ok: false, message: "Something went wrong. Try again." }, 500, cacheHeaders);
   }
 
   const shared = await supabase.rpc("save_shared_readings", {
@@ -148,6 +165,14 @@ export async function DELETE(request: Request) {
 
 function missingDeleteReadings(error: { code?: string; message?: string }) {
   return error.code === "PGRST202" || /delete_readings|Could not find the function/i.test(error.message ?? "");
+}
+
+function missingLoggedReadings(error: { code?: string; message?: string; details?: string; hint?: string }) {
+  const detail = `${error.message ?? ""} ${error.details ?? ""} ${error.hint ?? ""}`;
+  return (
+    (error.code === "PGRST202" || error.code === "42883" || /Could not find the function/i.test(detail)) &&
+    /save_logged_readings/i.test(detail)
+  );
 }
 
 function missingSharedReadings(error: { code?: string; message?: string }) {

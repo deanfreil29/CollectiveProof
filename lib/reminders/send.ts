@@ -1,6 +1,7 @@
 import "server-only";
 
-import { reminderFromAddress, reminderMailReady, siteOrigin } from "@/lib/reminders/config";
+import { escapeHtml, sendEmail } from "@/lib/email/send";
+import { siteOrigin } from "@/lib/reminders/config";
 
 export type ReminderTarget = {
   memberId: string;
@@ -12,12 +13,6 @@ export type ReminderTarget = {
 };
 
 export async function sendReminderEmail(target: ReminderTarget) {
-  if (!reminderMailReady()) {
-    return { ok: false as const, skipped: true as const, message: "Email is not configured." };
-  }
-
-  const key = process.env.RESEND_API_KEY!.trim();
-  const from = reminderFromAddress();
   const href = target.missionSlug
     ? `${siteOrigin()}/missions/${target.missionSlug}`
     : `${siteOrigin()}/missions`;
@@ -38,37 +33,5 @@ export async function sendReminderEmail(target: ReminderTarget) {
     <p style="font-size:14px;color:#555">You can change or turn off this reminder in the app.</p>
   `;
 
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${key}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from,
-      to: [target.email],
-      subject,
-      text,
-      html,
-    }),
-  });
-
-  if (!response.ok) {
-    const detail = await response.text();
-    return {
-      ok: false as const,
-      skipped: false as const,
-      message: detail.slice(0, 300) || "Resend rejected the email.",
-    };
-  }
-
-  return { ok: true as const, skipped: false as const };
-}
-
-function escapeHtml(value: string) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+  return sendEmail({ to: [target.email], subject, text, html });
 }

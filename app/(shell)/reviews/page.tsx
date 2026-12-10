@@ -2,18 +2,23 @@ import type { Metadata } from "next";
 
 import { AccountGate } from "@/components/account-gate";
 import { ProofLeaderboard } from "@/components/proof-leaderboard";
-import { ProofWins } from "@/components/proof-wins";
 import { ReviewBoard } from "@/components/review-board";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
-import { loadRecentProofWins } from "@/lib/engagement/load";
-import { loadProofLeaders, loadReviewCatalog } from "@/lib/reviews/load";
+import { homeChallengeCopy } from "@/lib/missions/home-card";
+import { loadMissionHome } from "@/lib/missions/load";
+import { loadMissionDirectReviews, loadProofLeaders, loadReviewCatalog } from "@/lib/reviews/load";
 import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 
 export const metadata: Metadata = { title: "Proof Board" };
 
-export default async function ReviewsPage() {
+export default async function ReviewsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ review?: string }>;
+}) {
   const session = await getSessionState();
+  const query = await searchParams;
 
   if (session.status === "anonymous") {
     return (
@@ -26,14 +31,28 @@ export default async function ReviewsPage() {
   }
 
   const focus = session.status === "ready" ? session.profile.focus : null;
-  const [catalog, leaders, wins] = await Promise.all([
+  const unitPreference = session.status === "ready" ? session.profile.unit_preference : "mg_dl";
+  const reviewId = typeof query.review === "string" ? query.review : null;
+  const home = session.status === "ready" ? await loadMissionHome() : { enrollments: [] };
+  const finished = home.enrollments
+    .filter((mission) => homeChallengeCopy(mission).done)
+    .map((mission) => ({
+      enrollmentId: mission.id,
+      missionId: mission.missionId,
+      slug: mission.slug,
+      name: mission.name,
+      target: mission.target,
+      conditions: mission.conditions,
+    }));
+  const open = finished.find((mission) => mission.enrollmentId === reviewId) ?? null;
+  const mine = open ? (await loadMissionDirectReviews(open.missionId)).mine : null;
+  const [catalog, leaders] = await Promise.all([
     loadReviewCatalog(),
     loadProofLeaders().catch(() => ({
       needsSql: false as const,
       failed: true as const,
       rows: [],
     })),
-    loadRecentProofWins(),
   ]);
 
   if (catalog.needsSql) {
@@ -45,13 +64,19 @@ export default async function ReviewsPage() {
   }
 
   return (
-    <div className="stack">
+    <div className="stack proof-page">
       <div className="proof-layout">
         <div className="stack">
-          <ProofWins wins={wins.wins} needsSql={wins.needsSql} failed={wins.failed} />
           <ProofLeaderboard rows={leaders.rows} needsSql={leaders.needsSql} failed={leaders.failed} />
         </div>
-        <ReviewBoard focus={focus} items={catalog.items} />
+        <ReviewBoard
+          focus={focus}
+          items={catalog.items}
+          finished={finished}
+          reviewId={open?.enrollmentId ?? null}
+          unitPreference={unitPreference}
+          existing={mine}
+        />
       </div>
       <MedicalDisclaimer />
     </div>

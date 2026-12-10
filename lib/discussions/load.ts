@@ -10,7 +10,7 @@ export function missingDiscussionSql(error: RpcError | null) {
     return false;
   }
 
-  return error.code === "PGRST202" || /list_challenge_posts|Could not find the function/i.test(error.message ?? "");
+  return error.code === "PGRST202" || /list_challenge_posts|save_challenge_post|toggle_challenge_post_helpful|set_challenge_post_vote|update_challenge_post|delete_challenge_post|report_challenge_post|Could not find the function/i.test(error.message ?? "");
 }
 
 export async function loadChallengePosts(missionId: string) {
@@ -56,6 +56,11 @@ function asPosts(value: unknown): ChallengePost[] {
         username: row.username,
         helpful: Number(row.helpful) || 0,
         voted: row.voted === true,
+        up: Number(row.up ?? row.helpful) || 0,
+        down: Number(row.down) || 0,
+        vote: row.vote === 1 ? 1 : row.vote === -1 ? -1 : row.voted === true ? 1 : 0,
+        mine: row.mine === true,
+        reported: row.reported === true,
       },
     ];
   });

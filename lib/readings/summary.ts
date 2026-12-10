@@ -7,11 +7,12 @@ export type SummaryReading = {
   value: number | string;
   unit: string;
   measured_at?: string;
+  keep_private?: boolean | null;
 };
 
 export type LipidUnit = "mg_dl" | "mmol_l";
 
-const lipidMetrics = ["ldl", "hdl", "triglycerides", "total_cholesterol"] as const;
+const lipidMetrics = ["ldl", "hdl", "triglycerides", "total_cholesterol", "apob"] as const;
 
 export function formatReadingNumber(value: number) {
   const rounded = Math.round(value * 10) / 10;
@@ -85,10 +86,21 @@ function changeText(recent: number, previous: number, label: string) {
   return `${label} ${text}`;
 }
 
+function deltaText(recent: number, previous: number, label: string) {
+  if (!Number.isFinite(recent) || !Number.isFinite(previous)) {
+    return null;
+  }
+
+  const delta = Math.round((recent - previous) * 10) / 10;
+  const sign = delta > 0 ? "+" : delta < 0 ? "−" : "";
+  return `${label} ${sign}${formatReadingNumber(Math.abs(delta))}`;
+}
+
 export type PressureSummary = {
   averaged: boolean;
   text: string | null;
   weeklyChange: string | null;
+  weeklyDelta: string | null;
 };
 
 export function pressureSummary(readings: SummaryReading[], now: number): PressureSummary {
@@ -108,11 +120,16 @@ export function pressureSummary(readings: SummaryReading[], now: number): Pressu
     recentSystolic !== null && pastSystolic !== null ? changeText(recentSystolic, pastSystolic, "Systolic") : null,
     recentDiastolic !== null && pastDiastolic !== null ? changeText(recentDiastolic, pastDiastolic, "Diastolic") : null,
   ].filter((line): line is string => line !== null);
+  const deltas = [
+    recentSystolic !== null && pastSystolic !== null ? deltaText(recentSystolic, pastSystolic, "Systolic") : null,
+    recentDiastolic !== null && pastDiastolic !== null ? deltaText(recentDiastolic, pastDiastolic, "Diastolic") : null,
+  ].filter((line): line is string => line !== null);
 
   return {
     averaged,
     text,
     weeklyChange: changes.length > 0 ? changes.join(" · ") : null,
+    weeklyDelta: deltas.length > 0 ? `${deltas.join(" · ")} mmHg` : null,
   };
 }
 
@@ -149,7 +166,7 @@ export function cholesterolSummary(readings: SummaryReading[], preference: Lipid
       {
         metric,
         value: formatReadingNumber(displayLipid(metric, value, latest.unit, preference)),
-        unit: unitLabel(preference),
+        unit: unitLabel(metric === "apob" ? "mg_dl" : preference),
       },
     ];
   });

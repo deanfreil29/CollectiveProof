@@ -41,7 +41,7 @@ export function SeasonHome({
           <strong>{season.flair}</strong>
           <span>{season.detail}</span>
           {season.enrolled && season.enrolled > 1 ? (
-            <span className="belonging-note">{season.enrolled} people in this cohort</span>
+            <span className="belonging-note">{season.enrolled} people in this season</span>
           ) : null}
           {season.daysLeft !== null ? (
             <span className="stat-note">

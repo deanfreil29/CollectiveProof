@@ -198,7 +198,7 @@ export async function POST(request: Request) {
     );
   }
 
-  return finish(request, form, 200, { ok: true, destination: "/onboarding" }, cacheHeaders);
+  return finish(request, form, 200, { ok: true, destination: "/start" }, cacheHeaders);
 }
 
 export function GET() {
