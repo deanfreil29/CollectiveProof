@@ -67,10 +67,11 @@ export type ProofStanding = {
   completed: number;
   bp140: boolean;
   bp130: boolean;
+  bp120: boolean;
+  tg150: boolean;
   ldl100: boolean;
   ldl70: boolean;
   ldl55: boolean;
-  tg150: boolean;
   apob100: boolean;
   apob80: boolean;
   apob65: boolean;

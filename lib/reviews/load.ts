@@ -3,7 +3,8 @@ import "server-only";
 import { challengeName, isRetiredChallenge } from "@/lib/missions/names";
 import { asMemberOutcome } from "@/lib/reviews/outcome";
 import { asScienceOutcome } from "@/lib/reviews/present";
-import type { LeaderRow, ProofStanding, PublicReview, ReviewKind, ReviewListItem, ReviewPageData, Scorecard, ScoreStats } from "@/lib/reviews/types";
+import { parseStanding } from "@/lib/reviews/standing";
+import type { LeaderRow, PublicReview, ReviewKind, ReviewListItem, ReviewPageData, Scorecard, ScoreStats } from "@/lib/reviews/types";
 import { createClient } from "@/lib/supabase/server";
 
 type RpcError = { code?: string; message?: string };
@@ -283,7 +284,7 @@ export async function loadMyStanding() {
     return { needsSql: false as const, failed: true as const, standing: null };
   }
 
-  const standing = asStanding(data);
+  const standing = parseStanding(data);
 
   if (!standing) {
     return { needsSql: false as const, failed: true as const, standing: null };
@@ -331,77 +332,6 @@ function asLeaders(value: unknown): LeaderRow[] {
   });
 }
 
-function asStanding(value: unknown): ProofStanding | null {
-  const parsed = typeof value === "string" ? safeJson(value) : value;
-
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-    return null;
-  }
-
-  const row = parsed as Record<string, unknown>;
-
-  if (row.ok !== true) {
-    return null;
-  }
-
-  const score = whole(row.score, 0, 240);
-  const total = whole(row.total, 0, 1000000);
-  const completed = whole(row.completed, 0, 100000);
-  const rank = row.rank === null ? null : whole(row.rank, 1, 1000000);
-
-  if (
-    score === null ||
-    total === null ||
-    completed === null ||
-    (row.rank !== null && rank === null) ||
-    typeof row.bp140 !== "boolean" ||
-    typeof row.bp130 !== "boolean" ||
-    typeof row.ldl100 !== "boolean" ||
-    typeof row.ldl70 !== "boolean" ||
-    typeof row.ldl55 !== "boolean"
-  ) {
-    return null;
-  }
-
-  if (score === 0 && rank !== null) {
-    return null;
-  }
-
-  if (score > 0 && (rank === null || total < 1 || rank > total)) {
-    return null;
-  }
-
-  if ((row.bp130 && !row.bp140) || (row.ldl55 && (!row.ldl70 || !row.ldl100)) || (row.ldl70 && !row.ldl100)) {
-    return null;
-  }
-
-  // A project still on the older my_proof_standing() omits these keys; treat them as unearned.
-  const tg150 = row.tg150 === true;
-  const apob100 = row.apob100 === true;
-  const apob80 = row.apob80 === true;
-  const apob65 = row.apob65 === true;
-
-  if ((apob65 && !apob80) || (apob80 && !apob100)) {
-    return null;
-  }
-
-  return {
-    rank,
-    total,
-    score,
-    completed,
-    bp140: row.bp140,
-    bp130: row.bp130,
-    ldl100: row.ldl100,
-    ldl70: row.ldl70,
-    ldl55: row.ldl55,
-    tg150,
-    apob100,
-    apob80,
-    apob65,
-  };
-}
-
 function safeJson(value: string) {
   try {
     return JSON.parse(value) as unknown;
@@ -424,12 +354,3 @@ function finite(value: unknown, low: number, high: number) {
   return number;
 }
 
-function whole(value: unknown, low: number, high: number) {
-  const number = finite(value, low, high);
-
-  if (number === null || !Number.isInteger(number)) {
-    return null;
-  }
-
-  return number;
-}
