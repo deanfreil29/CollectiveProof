@@ -8,6 +8,8 @@ import { AppFrame } from "@/components/app-frame";
 import { MissingProfile, SetupScreen, SuspendedScreen, UnavailableScreen } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   robots:
     process.env.NEXT_PUBLIC_APP_ENV === "live"

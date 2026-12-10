@@ -15,7 +15,10 @@ export default async function LearnPage() {
   const staff =
     session.status === "ready" && (session.profile.role === "admin" || session.profile.role === "moderator");
   const focus = session.status === "ready" ? session.profile.focus : null;
-  const loaded = await loadLearnArticles(staff);
+  const loaded =
+    session.status === "unconfigured"
+      ? { articles: [], failed: false }
+      : await loadLearnArticles(staff);
 
   return (
     <div className="stack learn-page">
