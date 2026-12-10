@@ -1,6 +1,6 @@
 import { parseOnboardingBody } from "@/lib/auth/onboarding-input";
 import { jsonNoStore } from "@/lib/http/respond";
-import { missingServerEnv } from "@/lib/supabase/admin-env";
+import { missingEnvMessage, missingServerEnv } from "@/lib/supabase/admin-env";
 import { createClient } from "@/lib/supabase/server";
 
 type Assessment = {
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     return jsonNoStore(
       {
         ok: false,
-        message: `Add ${missing.join(", ")} to .env.local in the cp-app folder, then restart the app.`,
+        message: missingEnvMessage(missing),
       },
       503,
     );

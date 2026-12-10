@@ -22,13 +22,20 @@ const RUNTIME_KEYS = [
 ] as const;
 
 function applyEnv(env: WorkerEnv) {
+  const copied: Record<string, string> = {
+    ...((globalThis as { __CP_RUNTIME_ENV?: Record<string, string> }).__CP_RUNTIME_ENV ?? {}),
+  };
+
   // Worker bindings are not enumerable. Object.entries(env) is empty, so copy by name.
   for (const key of RUNTIME_KEYS) {
-    const value = env[key];
-    if (typeof value === "string" && value) {
-      process.env[key] = value;
+    const value = Reflect.get(env, key);
+    if (typeof value === "string" && value.trim()) {
+      copied[key] = value.trim();
+      process.env[key] = value.trim();
     }
   }
+
+  (globalThis as { __CP_RUNTIME_ENV?: Record<string, string> }).__CP_RUNTIME_ENV = copied;
 }
 
 export default {

@@ -41,7 +41,7 @@ This app is a Next.js Worker via OpenNext, not a static Pages site.
 1. Push this repo to GitHub (`deanfreil29/CollectiveProof`).
 2. In Cloudflare: Workers & Pages → Create → Import a git repository → connect that repo.
 3. Production branch: `main`. Worker name in the dashboard must stay `collectiveproofapp` (same as `wrangler.jsonc`).
-4. Build command: `npx opennextjs-cloudflare build`
+4. Build command: `node scripts/cf-build.mjs`
 5. Deploy command: `npx opennextjs-cloudflare deploy -- --keep-vars`
 6. Set **Build** variables and **Runtime** variables (same names in both places). `NEXT_PUBLIC_*` must exist at build time.
 
