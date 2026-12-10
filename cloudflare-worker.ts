@@ -7,13 +7,25 @@ type WorkerEnv = Record<string, unknown> & {
   NEXT_PUBLIC_SITE_URL?: string;
 };
 
-function applyEnv(env: unknown) {
-  if (!env || typeof env !== "object") {
-    return;
-  }
+const RUNTIME_KEYS = [
+  "ADMIN_NOTIFY_EMAIL",
+  "ANTHROPIC_API_KEY",
+  "ANTHROPIC_MODEL",
+  "CRON_SECRET",
+  "NEXT_PUBLIC_APP_ENV",
+  "NEXT_PUBLIC_SITE_URL",
+  "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+  "NEXT_PUBLIC_SUPABASE_URL",
+  "REMINDER_FROM_EMAIL",
+  "RESEND_API_KEY",
+  "SUPABASE_SERVICE_ROLE_KEY",
+] as const;
 
-  for (const [key, value] of Object.entries(env as Record<string, unknown>)) {
-    if (typeof value === "string") {
+function applyEnv(env: WorkerEnv) {
+  // Worker bindings are not enumerable. Object.entries(env) is empty, so copy by name.
+  for (const key of RUNTIME_KEYS) {
+    const value = env[key];
+    if (typeof value === "string" && value) {
       process.env[key] = value;
     }
   }
