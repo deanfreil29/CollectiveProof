@@ -35,7 +35,7 @@ function StandingBody({ standing }: { standing: ProofStanding }) {
         </span>
       </p>
       {standing.rank === null ? <p className="standing-meta">{rankedMembers(standing.total)}</p> : null}
-      <StandingBadges badges={standing} />
+      <StandingBadges badges={standing} layout="grid" />
       <Link className="standing-link" href="/reviews">
         Proof Board
         <LinkArrow />

@@ -2019,7 +2019,7 @@ button:disabled {
   list-style: none;
 }
 
-.standing-badges li {
+.standing-badges:not(.standing-badges-grid) li {
   border: 1px solid #d8d0c8;
   border-radius: 999px;
   background: #f5f1ec;
@@ -2028,14 +2028,59 @@ button:disabled {
   font-size: 0.8rem;
   font-weight: 700;
   line-height: 1.3;
-  opacity: 0.4;
 }
 
-.standing-badges li.is-earned {
+.standing-badges:not(.standing-badges-grid) li.is-earned {
   border-color: #5c6756;
   background: #5c6756;
   color: #fffcfb;
-  opacity: 1;
+}
+
+.standing-badges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.2rem, 1fr));
+  gap: 0.45rem;
+}
+
+.standing-badges-grid .standing-badge {
+  display: flex;
+  min-height: 3.7rem;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.2rem;
+  border: 1px solid #d8d0c8;
+  border-radius: 18px;
+  background: #f5f1ec;
+  color: #4f4a45;
+  padding: 0.5rem 0.68rem;
+}
+
+.standing-badges-grid .standing-badge-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.standing-badges-grid .standing-badge-state {
+  color: #605850;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+
+.standing-badges-grid .standing-badge.is-earned {
+  border-color: #5c6756;
+  background: #5c6756;
+  color: #fffcfb;
+}
+
+.standing-badges-grid .standing-badge.is-earned .standing-badge-state {
+  color: #edf4e9;
+}
+
+.standing-badges-grid .standing-badge-summary {
+  grid-column: 1 / -1;
 }
 
 .standing-link {
