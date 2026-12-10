@@ -134,7 +134,7 @@ export async function POST(request: Request) {
     return fail(request, form, "suspended", 403, cacheHeaders);
   }
 
-  const destination = profile?.onboarding_completed_at ? nextPath || "/missions" : "/onboarding";
+  const destination = profile?.onboarding_completed_at ? nextPath || "/missions" : "/start";
 
   if (form) {
     return redirectNoStore(request, destination, cacheHeaders);

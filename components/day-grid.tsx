@@ -1,9 +1,11 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useRef, useState, type ReactNode } from "react";
 
 import { MAX_SKIPS } from "@/lib/missions/marks";
+import { MARK_PAST_DAY_SQL_MESSAGE, UNDO_SKIP_SQL_MESSAGE } from "@/lib/missions/types";
 import { challengeDays } from "@/lib/missions/progress";
-
-const RETEST_COPY = "6-week mark. Consider repeat lipid panel";
 
 export function DayGrid({
   startedAt,
@@ -11,28 +13,132 @@ export function DayGrid({
   logDates = [],
   skipDates = [],
   alsoDone = [],
-  retestDay = null,
   title,
   startFormId,
+  plan,
   actions,
+  enrollmentId,
+  active = false,
 }: {
   startedAt?: string;
   duration: number;
   logDates?: string[];
   skipDates?: string[];
   alsoDone?: string[];
-  retestDay?: number | null;
   title: string;
   startFormId?: string;
+  plan?: ReactNode;
   actions?: ReactNode;
+  enrollmentId?: string;
+  active?: boolean;
 }) {
+  const router = useRouter();
+  const pendingRef = useRef(false);
+  const [pendingKey, setPendingKey] = useState<string | null>(null);
+  const [localDone, setLocalDone] = useState<string[]>([]);
+  const [localUndone, setLocalUndone] = useState<string[]>([]);
+  const [localUnskipped, setLocalUnskipped] = useState<string[]>([]);
+  const [toggleError, setToggleError] = useState("");
+  const effectiveLogs = Array.from(
+    new Set([...logDates, ...alsoDone, ...localDone].filter((date) => !localUndone.includes(date))),
+  );
+  const effectiveSkips = skipDates.filter((date) => !localUnskipped.includes(date));
   const days = startedAt
-    ? challengeDays(startedAt, duration, logDates, new Date(), alsoDone, skipDates).map((day) => ({ ...day, start: false }))
+    ? challengeDays(startedAt, duration, effectiveLogs, new Date(), [], effectiveSkips).map((day) => ({
+        ...day,
+        start: false,
+      }))
     : previewDays(duration, Boolean(startFormId));
   const done = days.filter((day) => day.logged).length;
   const current = days.find((day) => day.today)?.day ?? days.filter((day) => !day.future && !day.start).length;
   const percent = Math.round((Math.min(current, duration) / duration) * 100);
   const streak = startedAt ? streakCount(days) : 0;
+
+  async function toggleDay(dayKey: string) {
+    if (!enrollmentId || !active || pendingRef.current) {
+      return;
+    }
+
+    pendingRef.current = true;
+    setPendingKey(dayKey);
+    setToggleError("");
+
+    try {
+      const response = await fetch("/api/missions/done", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enrollmentId, today: dayKey }),
+      });
+      const body = (await response.json()) as { ok?: boolean; message?: string; done?: boolean };
+
+      if (!response.ok || !body.ok) {
+        setToggleError(
+          body.message === "That date does not look right." && process.env.NEXT_PUBLIC_APP_ENV !== "live"
+            ? MARK_PAST_DAY_SQL_MESSAGE
+            : body.message || "Something went wrong. Try again.",
+        );
+        return;
+      }
+
+      const nowDone = body.done !== false;
+
+      if (nowDone) {
+        setLocalDone((currentDone) => Array.from(new Set([...currentDone, dayKey])));
+        setLocalUndone((currentUndone) => currentUndone.filter((date) => date !== dayKey));
+      } else {
+        setLocalUndone((currentUndone) => Array.from(new Set([...currentUndone, dayKey])));
+        setLocalDone((currentDone) => currentDone.filter((date) => date !== dayKey));
+      }
+
+      router.refresh();
+    } finally {
+      pendingRef.current = false;
+      setPendingKey(null);
+    }
+  }
+
+  async function undoSkip(dayKey: string) {
+    if (!enrollmentId || !active || pendingRef.current) {
+      return;
+    }
+
+    pendingRef.current = true;
+    setPendingKey(dayKey);
+    setToggleError("");
+
+    try {
+      const response = await fetch("/api/missions/skip", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enrollmentId, today: dayKey }),
+      });
+      const body = (await response.json()) as { ok?: boolean; message?: string; skipped?: boolean };
+
+      if (!response.ok || !body.ok) {
+        setToggleError(
+          body.message === "That date does not look right." && process.env.NEXT_PUBLIC_APP_ENV !== "live"
+            ? UNDO_SKIP_SQL_MESSAGE
+            : body.message || "That skip could not be removed. Try again.",
+        );
+        return;
+      }
+
+      if (body.skipped !== false) {
+        setToggleError(
+          process.env.NEXT_PUBLIC_APP_ENV !== "live"
+            ? UNDO_SKIP_SQL_MESSAGE
+            : "That skip could not be removed. Try again.",
+        );
+        return;
+      }
+
+      setLocalUnskipped((current) => Array.from(new Set([...current, dayKey])));
+      router.refresh();
+    } finally {
+      pendingRef.current = false;
+      setPendingKey(null);
+    }
+  }
 
   return (
     <section className="protocol-card day-board" aria-label="Days done">
@@ -54,7 +160,7 @@ export function DayGrid({
           ) : null}
           {startedAt ? (
             <span className="skip-pill">
-              {skipDates.length} of {MAX_SKIPS} skips
+              {effectiveSkips.length} of {MAX_SKIPS} skips
             </span>
           ) : null}
         </div>
@@ -64,20 +170,11 @@ export function DayGrid({
       </p>
       <ol className="day-grid">
         {days.map((day) => {
-          const retest = retestDay === day.day;
           const missed = !day.logged && !day.skipped && !day.future && !day.today && !day.start;
+          const canToggle = Boolean(active && enrollmentId && !day.start && !day.future);
 
           return (
-            <li
-              key={day.key}
-              className={[
-                "day-slot",
-                day.start ? "is-start" : "",
-                retest ? "has-retest" : "",
-              ]
-                .filter(Boolean)
-                .join(" ")}
-            >
+            <li key={day.key} className={["day-slot", day.start ? "is-start" : ""].filter(Boolean).join(" ")}>
               <div
                 className={[
                   "day-pill",
@@ -87,6 +184,7 @@ export function DayGrid({
                   day.start ? "start" : "",
                   day.skipped ? "skipped" : "",
                   missed ? "missed" : "",
+                  day.logged && day.today ? "on today" : "",
                 ]
                   .filter(Boolean)
                   .join(" ")}
@@ -97,40 +195,49 @@ export function DayGrid({
                     <span className="day-start-label">Start Challenge</span>
                   </button>
                 ) : null}
-                {day.start && startFormId ? null : (
+                {day.start && startFormId ? null : canToggle ? (
+                  <button
+                    type="button"
+                    className="day-toggle"
+                    onClick={() => void (day.skipped ? undoSkip(day.key) : toggleDay(day.key))}
+                    disabled={pendingKey !== null}
+                    aria-pressed={day.logged}
+                    aria-label={
+                      day.skipped
+                        ? `Day ${day.day}, skipped. Tap to undo the skip.`
+                        : day.logged
+                          ? `Day ${day.day}, done. Tap to unmark.`
+                          : day.today
+                            ? `Day ${day.day}, today. Tap to mark done.`
+                            : `Day ${day.day}, not marked. Tap to mark done.`
+                    }
+                  >
+                    <span aria-hidden="true" className="day-pill-face">
+                      {day.logged ? <CheckMark /> : null}
+                      <span className="day-pill-mark">{String(day.day).padStart(2, "0")}</span>
+                      {day.skipped ? <small>Skip</small> : null}
+                    </span>
+                  </button>
+                ) : (
                   <>
                     <span className="sr-only">
                       Day {day.day}
                       {day.logged ? ", done" : day.skipped ? ", skipped" : day.future ? ", later" : day.today ? ", today" : ", missed"}
                     </span>
                     <span aria-hidden="true" className="day-pill-face">
-                      {day.skipped ? (
-                        <span>Skipped</span>
-                      ) : missed ? (
-                        <span>Missed</span>
-                      ) : (
-                        <>
-                          <span className="day-pill-mark">
-                            {day.logged ? <CheckMark /> : null}
-                            {String(day.day).padStart(2, "0")}
-                          </span>
-                          {day.today ? <small>Today</small> : null}
-                        </>
-                      )}
+                      {day.logged ? <CheckMark /> : null}
+                      <span className="day-pill-mark">{String(day.day).padStart(2, "0")}</span>
+                      {day.skipped ? <small>Skip</small> : null}
                     </span>
                   </>
                 )}
               </div>
-              {retest ? (
-                <span className="day-retest-nudge" title={RETEST_COPY}>
-                  <span className="day-retest-nudge-mark" aria-hidden="true" />
-                  <span className="day-retest-nudge-copy">{RETEST_COPY}</span>
-                </span>
-              ) : null}
             </li>
           );
         })}
       </ol>
+      {toggleError ? <p className="form-error">{toggleError}</p> : null}
+      {plan}
       {actions ? <div className="day-board-actions">{actions}</div> : null}
     </section>
   );

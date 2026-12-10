@@ -32,8 +32,8 @@ assert.deepEqual(
     "LDL < 70",
     "LDL < 55",
     "ApoB < 100",
-    "ApoB < 70",
-    "ApoB < 55",
+    "ApoB < 80",
+    "ApoB < 65",
   ],
 );
 

@@ -1,0 +1,4 @@
+# Copy to .dev.vars if you run `npm run preview` (Workers runtime locally).
+# `npm run dev` still uses `.env.local`. Do not put secrets in this file.
+
+NEXTJS_ENV=development

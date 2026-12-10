@@ -21,11 +21,13 @@ export function ChallengeForum({
   posts,
   needsSql,
   failed,
+  username,
 }: {
   missionId: string;
   posts: ChallengePost[];
   needsSql: boolean;
   failed: boolean;
+  username: string;
 }) {
   const router = useRouter();
   const [items, setItems] = useState(posts);
@@ -36,6 +38,11 @@ export function ChallengeForum({
   const [pending, setPending] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [shown, setShown] = useState(pageSize);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [draft, setDraft] = useState("");
+  const [reporting, setReporting] = useState<string | null>(null);
+  const [reason, setReason] = useState("");
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
 
   useEffect(() => {
     setItems(posts);
@@ -93,16 +100,60 @@ export function ChallengeForum({
     }
   }
 
-  async function toggleHelpful(post: ChallengePost) {
-    setPending(`helpful:${post.id}`);
+  async function vote(post: ChallengePost, nextVote: -1 | 0 | 1) {
+    setPending(`vote:${post.id}`);
+    setMessage("");
 
     try {
       const response = await fetch("/api/missions/discussions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "helpful", postId: post.id }),
+        body: JSON.stringify({ action: "vote", postId: post.id, vote: nextVote }),
       });
-      const result = (await response.json()) as { ok?: boolean; message?: string; helpful?: number; voted?: boolean };
+      const result = (await response.json()) as {
+        ok?: boolean;
+        message?: string;
+        up?: number;
+        down?: number;
+        vote?: number;
+      };
+
+      if (!response.ok || result.ok === false) {
+        setMessage(result.message || "Something went wrong. Try again.");
+        return;
+      }
+
+      const voteValue = result.vote === 1 || result.vote === -1 ? result.vote : 0;
+      setItems((current) =>
+        current.map((item) =>
+          item.id === post.id
+            ? {
+                ...item,
+                up: result.up ?? item.up,
+                down: result.down ?? item.down,
+                vote: voteValue,
+                helpful: result.up ?? item.up,
+                voted: voteValue === 1,
+              }
+            : item,
+        ),
+      );
+    } finally {
+      setPending(null);
+    }
+  }
+
+  async function saveEdit(post: ChallengePost) {
+    setPending(`edit:${post.id}`);
+    setMessage("");
+
+    try {
+      const response = await fetch("/api/missions/discussions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "edit", postId: post.id, body: draft }),
+      });
+      const result = (await response.json()) as { ok?: boolean; message?: string; body?: string };
 
       if (!response.ok || result.ok === false) {
         setMessage(result.message || "Something went wrong. Try again.");
@@ -110,11 +161,64 @@ export function ChallengeForum({
       }
 
       setItems((current) =>
-        current.map((item) =>
-          item.id === post.id ? { ...item, helpful: result.helpful ?? item.helpful, voted: result.voted === true } : item,
-        ),
+        current.map((item) => (item.id === post.id ? { ...item, body: result.body || draft.trim() } : item)),
       );
-      router.refresh();
+      setEditing(null);
+      setDraft("");
+    } finally {
+      setPending(null);
+    }
+  }
+
+  async function remove(post: ChallengePost) {
+    setPending(`delete:${post.id}`);
+    setMessage("");
+
+    try {
+      const response = await fetch("/api/missions/discussions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "delete", postId: post.id }),
+      });
+      const result = (await response.json()) as { ok?: boolean; message?: string };
+
+      if (!response.ok || result.ok === false) {
+        setMessage(result.message || "Something went wrong. Try again.");
+        return;
+      }
+
+      setItems((current) => current.filter((item) => item.id !== post.id && item.parentId !== post.id));
+      setConfirmDelete(null);
+    } finally {
+      setPending(null);
+    }
+  }
+
+  async function report(post: ChallengePost) {
+    setPending(`report:${post.id}`);
+    setMessage("");
+
+    try {
+      const response = await fetch("/api/missions/discussions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "report", postId: post.id, reason }),
+      });
+      const result = (await response.json()) as { ok?: boolean; message?: string; hidden?: boolean };
+
+      if (!response.ok || result.ok === false) {
+        setMessage(result.message || "Something went wrong. Try again.");
+        return;
+      }
+
+      if (result.hidden) {
+        setItems((current) => current.filter((item) => item.id !== post.id && item.parentId !== post.id));
+      } else {
+        setItems((current) => current.map((item) => (item.id === post.id ? { ...item, reported: true } : item)));
+      }
+
+      setReporting(null);
+      setReason("");
     } finally {
       setPending(null);
     }
@@ -184,15 +288,71 @@ export function ChallengeForum({
 
           return (
             <article key={post.id} className="forum-post">
-              <PostBody post={post} pending={pending === `helpful:${post.id}`} onHelpful={() => void toggleHelpful(post)} />
+              <PostBody
+                post={post}
+                mine={post.mine || post.username === username}
+                pending={pending}
+                editing={editing === post.id}
+                draft={draft}
+                reporting={reporting === post.id}
+                reason={reason}
+                confirmDelete={confirmDelete === post.id}
+                onVote={(next) => void vote(post, next)}
+                onEdit={() => {
+                  setEditing(post.id);
+                  setDraft(post.body);
+                  setReporting(null);
+                  setConfirmDelete(null);
+                }}
+                onDraft={setDraft}
+                onSave={() => void saveEdit(post)}
+                onCancelEdit={() => setEditing(null)}
+                onAskDelete={() => setConfirmDelete(post.id)}
+                onCancelDelete={() => setConfirmDelete(null)}
+                onDelete={() => void remove(post)}
+                onAskReport={() => {
+                  setReporting(post.id);
+                  setReason("");
+                  setEditing(null);
+                }}
+                onReason={setReason}
+                onReport={() => void report(post)}
+                onCancelReport={() => setReporting(null)}
+              />
               {replies.length > 0 ? (
                 <div className="forum-replies">
                   {replies.map((item) => (
                     <PostBody
                       key={item.id}
                       post={item}
-                      pending={pending === `helpful:${item.id}`}
-                      onHelpful={() => void toggleHelpful(item)}
+                      mine={item.mine || item.username === username}
+                      pending={pending}
+                      editing={editing === item.id}
+                      draft={draft}
+                      reporting={reporting === item.id}
+                      reason={reason}
+                      confirmDelete={confirmDelete === item.id}
+                      onVote={(next) => void vote(item, next)}
+                      onEdit={() => {
+                        setEditing(item.id);
+                        setDraft(item.body);
+                        setReporting(null);
+                        setConfirmDelete(null);
+                      }}
+                      onDraft={setDraft}
+                      onSave={() => void saveEdit(item)}
+                      onCancelEdit={() => setEditing(null)}
+                      onAskDelete={() => setConfirmDelete(item.id)}
+                      onCancelDelete={() => setConfirmDelete(null)}
+                      onDelete={() => void remove(item)}
+                      onAskReport={() => {
+                        setReporting(item.id);
+                        setReason("");
+                        setEditing(null);
+                      }}
+                      onReason={setReason}
+                      onReport={() => void report(item)}
+                      onCancelReport={() => setReporting(null)}
                       reply
                     />
                   ))}
@@ -239,30 +399,157 @@ export function ChallengeForum({
 
 function PostBody({
   post,
+  mine,
   pending,
-  onHelpful,
+  editing,
+  draft,
+  reporting,
+  reason,
+  confirmDelete,
+  onVote,
+  onEdit,
+  onDraft,
+  onSave,
+  onCancelEdit,
+  onAskDelete,
+  onCancelDelete,
+  onDelete,
+  onAskReport,
+  onReason,
+  onReport,
+  onCancelReport,
   reply = false,
 }: {
   post: ChallengePost;
-  pending: boolean;
-  onHelpful: () => void;
+  mine: boolean;
+  pending: string | null;
+  editing: boolean;
+  draft: string;
+  reporting: boolean;
+  reason: string;
+  confirmDelete: boolean;
+  onVote: (vote: -1 | 0 | 1) => void;
+  onEdit: () => void;
+  onDraft: (value: string) => void;
+  onSave: () => void;
+  onCancelEdit: () => void;
+  onAskDelete: () => void;
+  onCancelDelete: () => void;
+  onDelete: () => void;
+  onAskReport: () => void;
+  onReason: (value: string) => void;
+  onReport: () => void;
+  onCancelReport: () => void;
   reply?: boolean;
 }) {
+  const busy = pending !== null && pending.endsWith(post.id);
+
   return (
     <div className={reply ? "forum-reply-body" : "forum-post-body"}>
       <div className="forum-person">
-        <span className="forum-avatar" aria-hidden="true">
-          {post.username.slice(0, 1).toUpperCase()}
-        </span>
-        <div>
-          <strong>{post.username}</strong>
-          <span title={postedAt.format(new Date(post.createdAt))}>{when(post.createdAt)}</span>
-        </div>
+        <strong>{post.username}</strong>
+        <span title={postedAt.format(new Date(post.createdAt))}>{when(post.createdAt)}</span>
       </div>
-      <p>{post.body}</p>
-      <button type="button" className={post.voted ? "forum-helpful on" : "forum-helpful"} disabled={pending} onClick={onHelpful}>
-        {post.helpful} helpful
-      </button>
+      {editing ? (
+        <form
+          className="forum-reply"
+          onSubmit={(event) => {
+            event.preventDefault();
+            onSave();
+          }}
+        >
+          <label>
+            <span className="sr-only">Edit note</span>
+            <textarea className="field" value={draft} maxLength={2000} required onChange={(event) => onDraft(event.target.value)} />
+          </label>
+          <div className="forum-compose-bar">
+            <button type="button" className="btn-quiet" onClick={onCancelEdit}>
+              Cancel
+            </button>
+            <button className="btn-primary" type="submit" disabled={pending === `edit:${post.id}`}>
+              {pending === `edit:${post.id}` ? "Saving…" : "Save"}
+            </button>
+          </div>
+        </form>
+      ) : (
+        <p>{post.body}</p>
+      )}
+      <div className="forum-actions">
+        {editing ? null : mine ? (
+          <>
+            <button type="button" onClick={onEdit} disabled={busy}>
+              Edit
+            </button>
+            {confirmDelete ? (
+              <>
+                <button type="button" onClick={onDelete} disabled={pending === `delete:${post.id}`}>
+                  {pending === `delete:${post.id}` ? "Deleting…" : "Delete this note"}
+                </button>
+                <button type="button" onClick={onCancelDelete}>
+                  Cancel
+                </button>
+              </>
+            ) : (
+              <button type="button" onClick={onAskDelete} disabled={busy}>
+                Delete
+              </button>
+            )}
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              className={post.vote === 1 ? "on" : ""}
+              aria-pressed={post.vote === 1}
+              disabled={busy}
+              onClick={() => onVote(post.vote === 1 ? 0 : 1)}
+            >
+              Up {post.up}
+            </button>
+            <button
+              type="button"
+              className={post.vote === -1 ? "on" : ""}
+              aria-pressed={post.vote === -1}
+              disabled={busy}
+              onClick={() => onVote(post.vote === -1 ? 0 : -1)}
+            >
+              Down {post.down}
+            </button>
+            {post.reported ? (
+              <span>Reported</span>
+            ) : reporting ? (
+              <form
+                className="forum-report"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  onReport();
+                }}
+              >
+                <label>
+                  <span className="sr-only">Why are you reporting this note?</span>
+                  <input
+                    className="field"
+                    value={reason}
+                    maxLength={280}
+                    placeholder="Why are you reporting this?"
+                    onChange={(event) => onReason(event.target.value)}
+                  />
+                </label>
+                <button type="submit" disabled={pending === `report:${post.id}`}>
+                  {pending === `report:${post.id}` ? "Sending…" : "Send report"}
+                </button>
+                <button type="button" onClick={onCancelReport}>
+                  Cancel
+                </button>
+              </form>
+            ) : (
+              <button type="button" onClick={onAskReport} disabled={busy}>
+                Report
+              </button>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }

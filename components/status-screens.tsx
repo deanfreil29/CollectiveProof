@@ -1,7 +1,9 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { LogoutButton } from "@/components/logout-button";
 import { SiteBar } from "@/components/site-bar";
+import { LEGAL_ENTITY } from "@/lib/legal";
 
 export function MedicalDisclaimer() {
   return (
@@ -10,6 +12,10 @@ export function MedicalDisclaimer() {
         Content or community-posed information should not be used as personal medical advice. Always
         consult your doctor prior to making any lifestyle changes or medical decisions.
       </p>
+      <nav className="disclaimer-links" aria-label="Policies">
+        <Link href="/privacy">Privacy Policy</Link>
+        <Link href="/terms">Medical Disclaimer</Link>
+      </nav>
       <div className="disclaimer-identity">
         <span className="disclaimer-mark" aria-hidden="true">
           <svg width="28" height="16" viewBox="0 0 42 24">
@@ -33,7 +39,7 @@ export function MedicalDisclaimer() {
             />
           </svg>
         </span>
-        <p className="disclaimer-org">Collective Proof, LLC</p>
+        <p className="disclaimer-org">{LEGAL_ENTITY}</p>
         <p className="disclaimer-place">San Diego, CA</p>
       </div>
     </footer>

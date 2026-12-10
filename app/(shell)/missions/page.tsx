@@ -50,7 +50,6 @@ export default async function MissionsPage({
               missions={catalog.missions}
               enrollments={[]}
               scores={reviews.items}
-              unitPreference="mg_dl"
             />
           </div>
         )}
@@ -75,14 +74,24 @@ export default async function MissionsPage({
   ]);
   const today = seasonToday();
   const cohortMap = Object.fromEntries(cohorts.cohorts.map((row) => [row.seasonId, row.enrolled]));
-  const seasonView = dashboardSeasonHome(seasons.seasons, seasons.entries, today, cohortMap);
+  const seasonView = dashboardSeasonHome(seasons.seasons, seasons.entries, today, cohortMap, {
+    bpBaselineDays: seasons.config.bpBaselineDays,
+    bpFinishDays: seasons.config.bpFinishDays,
+  });
   const nextSeason = seasons.failed ? null : nextSeasonCountdown(seasons.seasons, today);
-  const { data } = await supabase
+  const withPrivacy = await supabase
     .from("readings")
-    .select("metric, value, unit, measured_at")
+    .select("metric, value, unit, measured_at, keep_private")
     .order("measured_at", { ascending: false })
     .limit(200);
-  const readings = (data ?? []) as ReadingRow[];
+  const plain = withPrivacy.error
+    ? await supabase
+        .from("readings")
+        .select("metric, value, unit, measured_at")
+        .order("measured_at", { ascending: false })
+        .limit(200)
+    : null;
+  const readings = ((plain ? plain.data : withPrivacy.data) ?? []) as ReadingRow[];
 
   return (
     <div className="dash">
@@ -108,6 +117,8 @@ export default async function MissionsPage({
         needsSql={home.needsSql}
         initialView={initialView}
         asOf={new Date().toISOString()}
+        today={today}
+        username={session.profile.username}
         unitPreference={session.profile.unit_preference}
         localEvents={localEvents}
       />

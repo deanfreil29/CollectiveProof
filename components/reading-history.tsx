@@ -13,6 +13,7 @@ import {
   type HistoryCondition,
   type HistoryReading,
 } from "@/lib/readings/history";
+import { pressureSummary } from "@/lib/readings/summary";
 
 const seriesColors: Record<string, string> = {
   systolic: "#5f6b58",
@@ -21,6 +22,7 @@ const seriesColors: Record<string, string> = {
   hdl: "#7f8c78",
   triglycerides: "#b85c38",
   total_cholesterol: "#3e3a36",
+  apob: "#6b5876",
 };
 
 const dateFormat = new Intl.DateTimeFormat("en-US", {
@@ -48,31 +50,11 @@ export function ReadingHistory({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const entries = historyEntries(readings, condition);
-  const metrics = historyMetrics(condition);
-  const scale = chartScale(entries, condition);
-  const series = metrics
-    .map((metric) => ({
-      metric,
-      name: historyLabels[metric],
-      color: seriesColors[metric],
-      points: seriesPoints(entries, metric, scale),
-    }))
-    .filter((item) => item.points.length > 0);
   const ldlScale = chartScale(
     entries.filter((entry) => entry.values.ldl),
     "cholesterol",
   );
-  const chartSeries =
-    condition === "cholesterol"
-      ? [
-          {
-            metric: "ldl",
-            name: historyLabels.ldl,
-            color: seriesColors.ldl,
-            points: seriesPoints(entries, "ldl", ldlScale),
-          },
-        ].filter((item) => item.points.length > 0)
-      : series;
+  const pressure = condition === "blood_pressure" ? pressureSummary(readings, new Date(asOf).getTime()) : null;
   const sparkMetric = condition === "blood_pressure" ? "systolic" : "ldl";
   const sparkScale = condition === "blood_pressure" ? "mmHg" : ldlScale;
   const sparkPoints = recentPoints(entries, sparkMetric, sparkScale, asOf);
@@ -107,32 +89,44 @@ export function ReadingHistory({
     dialogRef.current?.close();
   }
 
-  const graphName = condition === "blood_pressure" ? "Systolic" : "LDL";
   const historyName = condition === "blood_pressure" ? "View blood pressure history" : "View LDL history";
+  const pressureCaption = sparkPoints.length > 0 ? "Last 14 days · mmHg" : "No blood pressure readings in the last 14 days";
+  const pressureLabel = pressure?.weeklyDelta
+    ? `${historyName}. ${pressure.weeklyDelta} versus last week. ${pressureCaption}`
+    : `${historyName}. ${pressureCaption}`;
   const sparkCaption =
     sparkPoints.length > 0
       ? `Last 14 days · ${sparkScale}`
-      : condition === "cholesterol"
-        ? "No LDL readings in the last 14 days"
-        : "No systolic readings in the last 14 days";
+      : "No LDL readings in the last 14 days";
   const sparkLabel = sparkChange
-    ? `${historyName}. ${graphName} ${sparkReading}, ${sparkChange.text}. ${sparkCaption}`
+    ? `${historyName}. LDL ${sparkReading}, ${sparkChange.text}. ${sparkCaption}`
     : sparkReading
-      ? `${historyName}. ${graphName} ${sparkReading}. ${sparkCaption}`
-      : `${historyName}. ${graphName}. ${sparkCaption}`;
+      ? `${historyName}. LDL ${sparkReading}. ${sparkCaption}`
+      : `${historyName}. LDL. ${sparkCaption}`;
 
   return (
     <>
-      <button type="button" className="spark-button" aria-label={sparkLabel} onClick={show}>
-        <span className="spark-name">{graphName}</span>
-        {sparkPoints.length > 0 ? (
-          <span className="spark-track">
-            <Sparkline points={sparkPoints} />
-            {sparkChange ? <span className={`spark-change is-${sparkChange.tone}`}>{sparkChange.text}</span> : null}
-          </span>
-        ) : null}
-        <span className="spark-caption">{sparkCaption}</span>
-      </button>
+      {condition === "blood_pressure" ? (
+        <button type="button" className="spark-button" aria-label={pressureLabel} onClick={show}>
+          {sparkPoints.length > 0 ? (
+            <span className="spark-track">
+              <Sparkline points={sparkPoints} />
+            </span>
+          ) : null}
+          <span className="spark-caption">{pressureCaption}</span>
+        </button>
+      ) : (
+        <button type="button" className="spark-button" aria-label={sparkLabel} onClick={show}>
+          <span className="spark-name">LDL</span>
+          {sparkPoints.length > 0 ? (
+            <span className="spark-track">
+              <Sparkline points={sparkPoints} />
+              {sparkChange ? <span className={`spark-change is-${sparkChange.tone}`}>{sparkChange.text}</span> : null}
+            </span>
+          ) : null}
+          <span className="spark-caption">{sparkCaption}</span>
+        </button>
+      )}
       <dialog
         ref={dialogRef}
         className="history-dialog"
@@ -149,12 +143,55 @@ export function ReadingHistory({
             Close
           </button>
         </div>
-        <LineChart
-          series={chartSeries}
-          scale={condition === "cholesterol" ? ldlScale : scale}
-          title={condition === "cholesterol" ? `LDL (${ldlScale})` : undefined}
-          empty={condition === "cholesterol" ? "No LDL readings to graph yet." : undefined}
-        />
+        <ReadingHistoryPanel condition={condition} readings={readings} />
+      </dialog>
+    </>
+  );
+}
+
+export function ReadingHistoryPanel({
+  condition,
+  readings,
+}: {
+  condition: HistoryCondition;
+  readings: HistoryReading[];
+}) {
+  const entries = historyEntries(readings, condition);
+  const metrics = historyMetrics(condition);
+  const scale = chartScale(entries, condition);
+  const series = metrics
+    .map((metric) => ({
+      metric,
+      name: historyLabels[metric],
+      color: seriesColors[metric],
+      points: seriesPoints(entries, metric, scale),
+    }))
+    .filter((item) => item.points.length > 0);
+  const ldlScale = chartScale(
+    entries.filter((entry) => entry.values.ldl),
+    "cholesterol",
+  );
+  const chartSeries =
+    condition === "cholesterol"
+      ? [
+          {
+            metric: "ldl",
+            name: historyLabels.ldl,
+            color: seriesColors.ldl,
+            points: seriesPoints(entries, "ldl", ldlScale),
+          },
+        ].filter((item) => item.points.length > 0)
+      : series;
+
+  return (
+    <div className="history-panel">
+      <LineChart
+        series={chartSeries}
+        scale={condition === "cholesterol" ? ldlScale : scale}
+        title={condition === "cholesterol" ? `LDL (${ldlScale})` : undefined}
+        empty={condition === "cholesterol" ? "No LDL readings to graph yet." : undefined}
+      />
+      {entries.length === 0 ? null : (
         <div className="history-table-wrap">
           <table className="history-table">
             <caption className="sr-only">Readings by date and time, Pacific Time</caption>
@@ -167,6 +204,7 @@ export function ReadingHistory({
                     {historyLabels[metric]}
                   </th>
                 ))}
+                <th scope="col">Sharing</th>
               </tr>
             </thead>
             <tbody>
@@ -179,13 +217,14 @@ export function ReadingHistory({
 
                     return <td key={metric}>{item ? `${formatShown(item.value)} ${unitLabel(item.unit)}` : "—"}</td>;
                   })}
+                  <td className="history-share">{entry.privacy}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      </dialog>
-    </>
+      )}
+    </div>
   );
 }
 

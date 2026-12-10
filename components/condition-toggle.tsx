@@ -2,7 +2,7 @@
 
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
 
-import { BloodPressureCuffIcon, BloodTestTubeIcon, SugarPileIcon } from "@/components/condition-icons";
+import { BloodPressureCuffIcon, BloodTestTubeIcon } from "@/components/condition-icons";
 
 type Condition = "blood_pressure" | "cholesterol";
 
@@ -74,7 +74,6 @@ export function ConditionToggle({
           );
         })}
       </div>
-      <ComingSoonConditionPill className="condition-tab" icon={<SugarPileIcon />} />
     </div>
   );
 }
@@ -143,7 +142,6 @@ export function ConditionFolder({
             );
           })}
         </div>
-        <ComingSoonConditionPill className="folder-tab is-coming-soon" icon={<SugarPileIcon />} />
       </div>
       <div
         id="condition-folder-panel"
@@ -154,23 +152,5 @@ export function ConditionFolder({
         {children}
       </div>
     </div>
-  );
-}
-
-function ComingSoonConditionPill({
-  className,
-  icon,
-}: {
-  className: string;
-  icon: ReactNode;
-}) {
-  return (
-    <span className={`${className} is-coming-soon`} aria-disabled="true" aria-label="Diabetes, coming soon">
-      <span className="coming-soon-badge" aria-hidden="true">
-        Coming soon
-      </span>
-      {icon}
-      <span>Diabetes</span>
-    </span>
   );
 }

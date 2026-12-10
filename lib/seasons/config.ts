@@ -58,7 +58,53 @@ export function emptySeasonConfig(): SeasonConfig {
     minimumAge: null,
     bpSystolic: null,
     bpDiastolic: null,
+    bpBaselineDays: null,
+    bpFinishDays: null,
+    bpMinDays: null,
+    ldlTargets: [],
+    apobTargets: [],
+    bpTargets: [],
   };
+}
+
+function lipidTargets(value: unknown, name: "LDL" | "ApoB") {
+  const row = record(value);
+
+  if (!row) {
+    return [];
+  }
+
+  const seen = new Set<number>();
+
+  return (["goalUnder", "optimalUnder", "eliteUnder"] as const).flatMap((field) => {
+    const under = readNumber(row, field);
+
+    if (under === null || seen.has(under)) {
+      return [];
+    }
+
+    seen.add(under);
+    return [{ id: `${name.toLowerCase()}-${under}`, label: `Under ${name} ${under}` }];
+  });
+}
+
+function bpTargets(value: unknown) {
+  const tiers = record(value)?.tiers;
+
+  if (!Array.isArray(tiers)) {
+    return [];
+  }
+
+  return tiers.flatMap((item, index) => {
+    const systolic = readNumber(item, "systolic");
+    const diastolic = readNumber(item, "diastolic");
+
+    if (systolic === null || diastolic === null) {
+      return [];
+    }
+
+    return [{ id: `bp-${index}-${systolic}-${diastolic}`, label: `Under ${systolic}/${diastolic}` }];
+  });
 }
 
 export function parseSeasonConfig(rows: { key: string; value: unknown }[]) {
@@ -82,5 +128,11 @@ export function parseSeasonConfig(rows: { key: string; value: unknown }[]) {
   config.minimumAge = readWholeNumber(byKey.get("minimum_age_years"), "value");
   config.bpSystolic = readNumber(byKey.get("bp_systolic_threshold_mmhg"), "value");
   config.bpDiastolic = readNumber(byKey.get("bp_diastolic_threshold_mmhg"), "value");
+  config.bpBaselineDays = readWholeNumber(byKey.get("bp_baseline_days"), "value");
+  config.bpFinishDays = readWholeNumber(byKey.get("bp_finish_days"), "value");
+  config.bpMinDays = readWholeNumber(byKey.get("bp_min_reading_days"), "value");
+  config.ldlTargets = lipidTargets(byKey.get("ldl_finish_tiers"), "LDL");
+  config.apobTargets = lipidTargets(byKey.get("apob_finish_tiers"), "ApoB");
+  config.bpTargets = bpTargets(byKey.get("bp_finish_tiers"));
   return config;
 }

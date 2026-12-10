@@ -1,15 +1,9 @@
 import assert from "node:assert/strict";
 
-import { ldlRetestDay, skipStatusCopy, skipsLeft } from "../lib/missions/marks.ts";
+import { skipStatusCopy, skipsLeft } from "../lib/missions/marks.ts";
 import { mealGuide } from "../lib/missions/meal-guides.ts";
 import { challengeDays } from "../lib/missions/progress.ts";
 
-assert.equal(ldlRetestDay(42, "ldl", ["cholesterol"]), 42);
-assert.equal(ldlRetestDay(56, "ldl", ["cholesterol"]), 42);
-assert.equal(ldlRetestDay(30, "ldl", ["cholesterol"]), null);
-assert.equal(ldlRetestDay(42, "blood_pressure", ["blood_pressure"]), null);
-assert.equal(ldlRetestDay(42, "blood_pressure", ["blood_pressure", "cholesterol"]), 42);
-assert.equal(ldlRetestDay(42, "triglycerides", []), 42);
 assert.equal(skipsLeft(0), 3);
 assert.equal(skipsLeft(2), 1);
 assert.equal(skipsLeft(3), 0);

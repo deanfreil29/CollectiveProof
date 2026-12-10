@@ -35,7 +35,10 @@ export default async function GetStartedPage() {
     typeof profile?.reminder_time === "string" ? profile.reminder_time.slice(0, 5) : null;
   const today = seasonToday();
   const cohortMap = Object.fromEntries(cohorts.cohorts.map((row) => [row.seasonId, row.enrolled]));
-  const seasonView = dashboardSeasonHome(seasons.seasons, seasons.entries, today, cohortMap);
+  const seasonView = dashboardSeasonHome(seasons.seasons, seasons.entries, today, cohortMap, {
+    bpBaselineDays: seasons.config.bpBaselineDays,
+    bpFinishDays: seasons.config.bpFinishDays,
+  });
   const active = home.enrollments.find((mission) => mission.status === "active") ?? null;
 
   if (home.needsSql) {

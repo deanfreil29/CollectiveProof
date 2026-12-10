@@ -13,7 +13,7 @@ export function ReviewThread({ reviews }: { reviews: PublicReview[] }) {
   return (
     <ul className="review-thread">
       {reviews.map((review) => (
-        <li key={review.id} className="card stack">
+        <li key={review.id} className="review-card stack">
           <ReviewCard review={review} />
         </li>
       ))}
@@ -54,9 +54,14 @@ function ReviewCard({ review }: { review: PublicReview }) {
 
   return (
     <>
-      <div className="badge-row">
+      <div className="review-card-head">
         <strong>{review.username}</strong>
-        <span>{review.stars} of 5 stars</span>
+        <span className="review-stars" aria-label={`${review.stars} of 5 stars`}>
+          {[1, 2, 3, 4, 5].map((value) => (
+            <span key={value} className={value <= review.stars ? "review-star is-on" : "review-star"} />
+          ))}
+          <span>{review.stars} of 5</span>
+        </span>
         {review.verified ? <span className="badge">Verified numbers</span> : null}
         {when ? <span className="stat-note">{when}</span> : null}
       </div>
