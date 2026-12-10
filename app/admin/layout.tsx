@@ -5,6 +5,8 @@ import { AdminNav } from "@/components/admin-desk";
 import { getSessionState, redirectFor } from "@/lib/auth/session";
 import { PHASE4_SQL_MESSAGE } from "@/lib/experiments/types";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const session = await getSessionState();
   redirectFor(session, "app");
