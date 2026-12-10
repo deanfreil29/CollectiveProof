@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+
 import { Landing } from "@/components/auth-shell";
 import { MissingProfile, UnavailableScreen } from "@/components/status-screens";
 import { getSessionState, redirectFor } from "@/lib/auth/session";
@@ -7,11 +9,14 @@ export default async function HomePage() {
   redirectFor(session, "public");
 
   if (session.status === "unconfigured") {
+    const host = (await headers()).get("host") ?? "";
+    const live = host === "collectiveproof.com" || host.endsWith(".collectiveproof.com");
+
     return (
       <Landing
         notice={
-          process.env.NEXT_PUBLIC_APP_ENV === "live"
-            ? `Set ${session.missing.join(", ")} on the Cloudflare Worker under Settings → Variables and secrets (Runtime), then deploy again.`
+          live
+            ? `The Worker is missing ${session.missing.join(", ")} at request time. On collectiveproofapp → Settings → Variables and Secrets, add them, click Deploy, then rebuild.`
             : `Add ${session.missing.join(", ")} to cp-app/.env.local, then restart the app.`
         }
       />
