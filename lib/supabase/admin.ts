@@ -2,11 +2,12 @@ import "server-only";
 
 import { createClient } from "@supabase/supabase-js";
 
+import { readRuntimeEnv } from "@/lib/supabase/admin-env";
 import { requirePublicEnv } from "@/lib/supabase/env";
 
 export function createAdminClient() {
   const { url } = requirePublicEnv();
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  const serviceKey = readRuntimeEnv("SUPABASE_SERVICE_ROLE_KEY");
 
   if (!serviceKey) {
     throw new Error("Supabase is not configured");
