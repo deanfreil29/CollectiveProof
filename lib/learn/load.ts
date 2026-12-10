@@ -3,6 +3,7 @@ import "server-only";
 import { resolveLearnSection } from "@/lib/learn/catalog";
 import { actionHref, actionLabel, hasDraftWording } from "@/lib/learn/present";
 import type { LearnArticle, LearnSource } from "@/lib/learn/types";
+import { readPublicEnv } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
 type ArticleRow = {
@@ -25,6 +26,10 @@ type ArticleRow = {
 };
 
 export async function loadLearnArticles(staff: boolean) {
+  if (!readPublicEnv()) {
+    return { articles: [] as LearnArticle[], failed: true };
+  }
+
   const { supabase } = await createClient();
   const { data, error } = await supabase
     .from("articles")
