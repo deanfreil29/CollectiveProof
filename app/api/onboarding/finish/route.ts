@@ -13,7 +13,7 @@ import {
 } from "@/lib/onboarding/catalog";
 import { jsonNoStore } from "@/lib/http/respond";
 import { postRpc } from "@/lib/missions/rpc";
-import { missingServerEnv } from "@/lib/supabase/admin-env";
+import { missingEnvMessage, missingServerEnv } from "@/lib/supabase/admin-env";
 import { createClient } from "@/lib/supabase/server";
 
 const ANSWERS_SQL = "cp-app/supabase/migrations/20261209180000_onboarding_answers.sql";
@@ -114,7 +114,7 @@ export async function POST(request: Request) {
 
   if (missing.length > 0) {
     return jsonNoStore(
-      { ok: false, message: `Add ${missing.join(", ")} to .env.local in the cp-app folder, then restart the app.` },
+      { ok: false, message: missingEnvMessage(missing) },
       503,
     );
   }

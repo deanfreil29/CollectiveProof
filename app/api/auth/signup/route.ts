@@ -4,7 +4,7 @@ import { signupErrorCode } from "@/lib/auth/feedback";
 import { parseSignup } from "@/lib/auth/validators";
 import { jsonNoStore, redirectNoStore } from "@/lib/http/respond";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { missingServerEnv } from "@/lib/supabase/admin-env";
+import { missingEnvMessage, missingServerEnv } from "@/lib/supabase/admin-env";
 import { createClient } from "@/lib/supabase/server";
 
 function migrationMessage(error: { code?: string; message?: string }) {
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
   const missing = missingServerEnv();
 
   if (missing.length > 0) {
-    const message = `Add ${missing.join(", ")} to .env.local in the cp-app folder, then restart the app.`;
+    const message = missingEnvMessage(missing);
     return finish(request, form, 503, { ok: false, message, code: "setup" });
   }
 

@@ -5,7 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 import { publicAuthMessage } from "@/lib/auth/public-error";
 import { parseResetIdentifier } from "@/lib/auth/reset-input";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { missingServerEnv } from "@/lib/supabase/admin-env";
+import { missingEnvMessage, missingServerEnv } from "@/lib/supabase/admin-env";
 import { requirePublicEnv } from "@/lib/supabase/env";
 
 export const PASSWORD_RESET_REDIRECT = "http://127.0.0.1:3000/reset-password";
@@ -41,7 +41,7 @@ async function emailForIdentifier(
     return {
       ok: false,
       code: "setup",
-      message: `Add ${missing.join(", ")} to .env.local in the cp-app folder, then restart the app.`,
+      message: missingEnvMessage(missing),
     };
   }
 
