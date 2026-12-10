@@ -2028,12 +2028,14 @@ button:disabled {
   font-size: 0.8rem;
   font-weight: 700;
   line-height: 1.3;
+  opacity: 0.4;
 }
 
 .standing-badges:not(.standing-badges-grid) li.is-earned {
   border-color: #5c6756;
   background: #5c6756;
   color: #fffcfb;
+  opacity: 1;
 }
 
 .standing-badges-grid {

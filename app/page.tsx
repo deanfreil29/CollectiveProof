@@ -9,7 +9,11 @@ export default async function HomePage() {
   if (session.status === "unconfigured") {
     return (
       <Landing
-        notice={`Add ${session.missing.join(", ")} to cp-app/.env.local, then restart the app.`}
+        notice={
+          process.env.NEXT_PUBLIC_APP_ENV === "live"
+            ? `Set ${session.missing.join(", ")} on the Cloudflare Worker under Settings → Variables and secrets (Runtime), then deploy again.`
+            : `Add ${session.missing.join(", ")} to cp-app/.env.local, then restart the app.`
+        }
       />
     );
   }
