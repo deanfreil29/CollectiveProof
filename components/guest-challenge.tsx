@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { AccountGate } from "@/components/account-gate";
+import { ChallengeForum } from "@/components/challenge-forum";
 import { GuestPagesSqlPaste } from "@/components/sql-paste";
 import { ChallengeBriefView } from "@/components/challenge-brief";
 import { DailyInstructionsView } from "@/components/daily-instructions";
@@ -15,7 +16,10 @@ import { challengeBrief } from "@/lib/missions/briefs";
 import { dailyInstructionsFrom } from "@/lib/missions/daily-instructions";
 import { mealGuide } from "@/lib/missions/meal-guides";
 import { milestonePlanFor } from "@/lib/missions/milestones";
+import { loadPublicChallengePosts } from "@/lib/discussions/load";
+import { GUEST_NOTES_SQL_MESSAGE } from "@/lib/discussions/types";
 import { loadGuestMission } from "@/lib/missions/public";
+import { adminSetupNotice } from "@/lib/setup/notice";
 import { hasMemberReportedChange } from "@/lib/missions/science-change";
 import { sourceLabel } from "@/lib/experiments/types";
 import { emptyScore, gaugesFor, outcomeNote } from "@/lib/reviews/present";
@@ -67,6 +71,7 @@ export async function GuestChallenge({ slug }: { slug: string }) {
   const photo = challengePhoto(mission.slug);
   const pending = daily ? null : pendingInstructions(scriptParagraphs, steps);
   const milestones = milestonePlanFor({ slug: mission.slug, name: mission.name });
+  const discussion = await loadPublicChallengePosts(mission.id);
 
   return (
     <div className="challenge-page">
@@ -108,17 +113,31 @@ export async function GuestChallenge({ slug }: { slug: string }) {
             <p>{warning}</p>
           </section>
         ) : null}
-        {milestones ? (
-          <MilestoneBoard plan={milestones} />
-        ) : (
-          <DayGrid duration={mission.days} title={`${mission.days}-Day Challenge`} />
-        )}
-        <AccountGate
-          heading="h2"
-          title="Create an account to start"
-          detail="Starting a challenge, check-in, reading logs, and skips need an account."
-          next={`/missions/${mission.slug}`}
-        />
+        <div className="challenge-columns">
+          <div className="challenge-main">
+            {milestones ? (
+              <MilestoneBoard plan={milestones} />
+            ) : (
+              <DayGrid duration={mission.days} title={`${mission.days}-Day Challenge`} />
+            )}
+            <AccountGate
+              heading="h2"
+              title="Create an account to start"
+              detail="Starting a challenge, check-in, reading logs, and skips need an account."
+              next={`/missions/${mission.slug}`}
+            />
+          </div>
+          <ChallengeForum
+            missionId={mission.id}
+            posts={discussion.posts}
+            needsSql={discussion.needsSql}
+            failed={discussion.failed}
+            username=""
+            guest
+            next={`/missions/${mission.slug}`}
+            sqlMessage={adminSetupNotice(GUEST_NOTES_SQL_MESSAGE)}
+          />
+        </div>
       </div>
       <MedicalDisclaimer />
     </div>

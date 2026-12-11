@@ -7,8 +7,10 @@ import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
 import { loadSeasonCohorts } from "@/lib/engagement/load";
 import { loadMissionHome } from "@/lib/missions/load";
+import { emptySeasonConfig } from "@/lib/seasons/config";
 import { loadSeasonBundle } from "@/lib/seasons/load";
 import { dashboardSeasonHome, seasonToday } from "@/lib/seasons/rules";
+import { SEASONS_VISIBLE } from "@/lib/seasons/visible";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Get started" };
@@ -33,8 +35,19 @@ export default async function GetStartedPage() {
   const [{ supabase }, home, seasons, cohorts] = await Promise.all([
     createClient(),
     loadMissionHome(),
-    loadSeasonBundle(),
-    loadSeasonCohorts(),
+    SEASONS_VISIBLE
+      ? loadSeasonBundle()
+      : Promise.resolve({
+          needsSql: false as const,
+          needsCalendarSql: false,
+          failed: false as const,
+          seasons: [],
+          entries: [],
+          config: emptySeasonConfig(),
+        }),
+    SEASONS_VISIBLE
+      ? loadSeasonCohorts()
+      : Promise.resolve({ needsSql: false, failed: false, cohorts: [], message: null }),
   ]);
   const { data: profile } = await supabase.from("profiles").select("reminder_time").maybeSingle();
   const reminder =

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
@@ -22,12 +23,18 @@ export function ChallengeForum({
   needsSql,
   failed,
   username,
+  guest = false,
+  next,
+  sqlMessage,
 }: {
   missionId: string;
   posts: ChallengePost[];
   needsSql: boolean;
   failed: boolean;
   username: string;
+  guest?: boolean;
+  next?: string;
+  sqlMessage?: string;
 }) {
   const router = useRouter();
   const [items, setItems] = useState(posts);
@@ -250,9 +257,11 @@ export function ChallengeForum({
           type="search"
         />
       </label>
-      {needsSql ? <p className="forum-status">{MEMBER_UNAVAILABLE}</p> : null}
+      {needsSql ? <p className="forum-status">{sqlMessage || MEMBER_UNAVAILABLE}</p> : null}
       {failed ? <p className="forum-status">Notes could not be loaded. Refresh and try again.</p> : null}
-      {needsSql ? null : (
+      {guest ? (
+        <GuestNoteGate next={next} />
+      ) : needsSql ? null : (
         <form
           className="forum-compose"
           onSubmit={(event) => {
@@ -290,14 +299,15 @@ export function ChallengeForum({
             <article key={post.id} className="forum-post">
               <PostBody
                 post={post}
-                mine={post.mine || post.username === username}
+                mine={!guest && (post.mine || post.username === username)}
+                guest={guest}
                 pending={pending}
                 editing={editing === post.id}
                 draft={draft}
                 reporting={reporting === post.id}
                 reason={reason}
                 confirmDelete={confirmDelete === post.id}
-                onVote={(next) => void vote(post, next)}
+                onVote={(nextVote) => void vote(post, nextVote)}
                 onEdit={() => {
                   setEditing(post.id);
                   setDraft(post.body);
@@ -325,14 +335,15 @@ export function ChallengeForum({
                     <PostBody
                       key={item.id}
                       post={item}
-                      mine={item.mine || item.username === username}
+                      mine={!guest && (item.mine || item.username === username)}
+                      guest={guest}
                       pending={pending}
                       editing={editing === item.id}
                       draft={draft}
                       reporting={reporting === item.id}
                       reason={reason}
                       confirmDelete={confirmDelete === item.id}
-                      onVote={(next) => void vote(item, next)}
+                      onVote={(nextVote) => void vote(item, nextVote)}
                       onEdit={() => {
                         setEditing(item.id);
                         setDraft(item.body);
@@ -358,7 +369,7 @@ export function ChallengeForum({
                   ))}
                 </div>
               ) : null}
-              {replyTo === post.id ? (
+              {guest ? null : replyTo === post.id ? (
                 <form
                   className="forum-reply"
                   onSubmit={(event) => {
@@ -400,6 +411,7 @@ export function ChallengeForum({
 function PostBody({
   post,
   mine,
+  guest = false,
   pending,
   editing,
   draft,
@@ -422,6 +434,7 @@ function PostBody({
 }: {
   post: ChallengePost;
   mine: boolean;
+  guest?: boolean;
   pending: string | null;
   editing: boolean;
   draft: string;
@@ -474,6 +487,11 @@ function PostBody({
       ) : (
         <p>{post.body}</p>
       )}
+      {guest ? (
+        <p className="forum-counts">
+          Up {post.up} · Down {post.down}
+        </p>
+      ) : (
       <div className="forum-actions">
         {editing ? null : mine ? (
           <>
@@ -549,6 +567,26 @@ function PostBody({
             )}
           </>
         )}
+      </div>
+      )}
+    </div>
+  );
+}
+
+function GuestNoteGate({ next }: { next?: string }) {
+  const login = next ? `/login?next=${encodeURIComponent(next)}` : "/login";
+  const signup = next ? `/signup?next=${encodeURIComponent(next)}` : "/signup";
+
+  return (
+    <div className="forum-compose forum-guest-compose">
+      <p>Create an account to add a note or reply.</p>
+      <div className="forum-compose-bar">
+        <Link className="btn-primary" href={signup}>
+          Create account
+        </Link>
+        <Link className="btn-secondary" href={login}>
+          Log in
+        </Link>
       </div>
     </div>
   );

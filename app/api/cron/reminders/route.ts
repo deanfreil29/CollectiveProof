@@ -1,6 +1,7 @@
 import { reminderCronSecret, reminderNeeds } from "@/lib/reminders/config";
 import { runDueReminders } from "@/lib/reminders/run";
 import { runSeasonNotices } from "@/lib/seasons/notify";
+import { SEASONS_VISIBLE } from "@/lib/seasons/visible";
 import { jsonNoStore } from "@/lib/http/respond";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +16,9 @@ async function handle(request: Request) {
   }
 
   const result = await runDueReminders();
-  const seasons = await runSeasonNotices();
+  const seasons = SEASONS_VISIBLE
+    ? await runSeasonNotices()
+    : { ok: true, message: "Seasons are hidden.", sent: 0, failed: 0 };
   const status = result.ok ? 200 : result.configured ? 503 : 503;
   return jsonNoStore(
     {

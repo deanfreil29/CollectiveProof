@@ -42,6 +42,7 @@ export type ReviewListItem = {
   target: string;
   drugClass: string | null;
   score: Scorecard;
+  href?: string;
 };
 
 export type LeaderRow = {
@@ -134,8 +135,8 @@ export const LEADERBOARD_PRIVACY_SQL_FILE =
 export const LEADERBOARD_PRIVACY_SQL_MESSAGE =
   "Leaderboard opt-out needs one SQL file. Paste the whole file cp-app/supabase/migrations/20261210210000_leaderboard_privacy.sql into the testing project (id starts with mwxc and ends with kiyv). If the editor shows [1 line collapsed], click the arrow beside the line numbers so the script opens. Click Run with nothing highlighted, then refresh. Safe to re-run. Members who opt out stay off the named Proof Board. Shared readings still count in community outcome totals.";
 
-export function reviewHref(item: { kind: ReviewKind; slug: string }) {
-  return `/reviews/${item.kind}/${item.slug}`;
+export function reviewHref(item: { kind: ReviewKind; slug: string; href?: string }) {
+  return item.href ?? `/reviews/${item.kind}/${item.slug}`;
 }
 
 export function categoryLabel(category: string, type: string) {
@@ -143,12 +144,16 @@ export function categoryLabel(category: string, type: string) {
     return "Community";
   }
 
+  if (category === "diet") {
+    return "Diet";
+  }
+
   if (category === "supplement") {
     return "Supplement";
   }
 
   if (category === "med") {
-    return "Med";
+    return "Medications";
   }
 
   if (category === "procedure") {

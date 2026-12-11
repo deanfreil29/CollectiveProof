@@ -4,17 +4,24 @@ import type { User } from "@supabase/supabase-js";
 
 import { jsonNoStore } from "@/lib/http/respond";
 import { missingSeasonFullSql, missingSeasonSql, SEASONS_FULL_SQL_MESSAGE } from "@/lib/seasons/types";
+import { SEASONS_VISIBLE } from "@/lib/seasons/visible";
+import { MEMBER_UNAVAILABLE, adminSetupNotice } from "@/lib/setup/notice";
+import { createClient } from "@/lib/supabase/server";
+
+const STAFF_SEASON_RPCS = new Set(["create_season", "staff_clear_season_outlier"]);
 
 const LEAVE_SEASON_SQL_MESSAGE =
   "Leaving a season needs one more SQL file. Paste the whole file cp-app/supabase/migrations/20261206163500_leave_season.sql into the testing project (id starts with mwxc and ends with kiyv), click Run with nothing highlighted, then try again. Safe to re-run.";
-import { MEMBER_UNAVAILABLE, adminSetupNotice } from "@/lib/setup/notice";
-import { createClient } from "@/lib/supabase/server";
 
 export async function callSeason(
   name: string,
   args: Record<string, unknown>,
   onSuccess?: (body: Record<string, unknown>, user: User) => Promise<Record<string, unknown> | void>,
 ) {
+  if (!SEASONS_VISIBLE && !STAFF_SEASON_RPCS.has(name)) {
+    return jsonNoStore({ ok: false, message: "Not found." }, 404);
+  }
+
   const { supabase, cacheHeaders } = await createClient();
   const {
     data: { user },
@@ -132,6 +139,10 @@ const SEASON_PRIVACY_SQL_MESSAGE =
 
 /** Returns an error response when a private season entry cannot be saved. Null means public, or the private flag is stored. */
 export async function saveSeasonPrivacy(slug: string, keepPrivate: boolean) {
+  if (!SEASONS_VISIBLE) {
+    return jsonNoStore({ ok: false, message: "Not found." }, 404);
+  }
+
   if (!keepPrivate) return null;
 
   const { supabase, cacheHeaders } = await createClient();

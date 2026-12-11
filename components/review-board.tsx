@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { OtcBottleIcon, RxBottleIcon } from "@/components/bottle-art";
 import { ChallengeReviewForm } from "@/components/challenge-review-form";
 import { ConditionToggle } from "@/components/condition-toggle";
+import { challengePhoto, MissionArt } from "@/components/mission-art";
 import { MiniGauges } from "@/components/score-gauges";
 import { ReviewChallenge } from "@/components/review-challenge";
 import { publishScienceScore } from "@/lib/missions/science-grades";
@@ -15,6 +17,7 @@ import { categoryLabel, reviewHref, type ReviewListItem } from "@/lib/reviews/ty
 const categories = [
   { id: "all", label: "All" },
   { id: "lifestyle", label: "Lifestyle" },
+  { id: "diet", label: "Diet" },
   { id: "supplement", label: "Supplements" },
   { id: "med", label: "Meds" },
   { id: "procedure", label: "Procedures" },
@@ -120,43 +123,8 @@ export function ReviewBoard({
         <div>
           <h1 className="page-title">Proof Board</h1>
           <p className="page-kicker">
-            Numbered from the strongest science grade.
+            Review and rate science or community-backed challenges and therapeutics.
           </p>
-        </div>
-        <div className="review-tools">
-          <div className="catalog-sort-menu" ref={sortRef}>
-            <button
-              type="button"
-              className="catalog-sort-button"
-              aria-expanded={sortOpen}
-              aria-controls="review-sort-menu"
-              onClick={() => setSortOpen((open) => !open)}
-            >
-              <span>Sort</span>
-              <span className="catalog-sort-current">{sortLabel}</span>
-              <ChevronIcon />
-            </button>
-            {sortOpen ? (
-              <div id="review-sort-menu" className="catalog-sort-pop" role="menu" aria-label="Sort proof board">
-                {sortOptions.map((option) => (
-                  <button
-                    key={option.id}
-                    type="button"
-                    className="catalog-sort-option"
-                    role="menuitemradio"
-                    aria-checked={sort === option.id}
-                    onClick={() => {
-                      setSort(option.id);
-                      setSortOpen(false);
-                    }}
-                  >
-                    <span>{option.label}</span>
-                    {sort === option.id ? <CheckIcon /> : null}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-          </div>
         </div>
       </div>
 
@@ -212,37 +180,89 @@ export function ReviewBoard({
       )}
 
       <section className="stack" aria-labelledby="top-reviewed">
-        <h2 id="top-reviewed">Ranked challenges</h2>
+        <div className="review-ranked-head">
+          <h2 id="top-reviewed">Ranked challenges</h2>
+          <div className="review-tools">
+            <div className="catalog-sort-menu" ref={sortRef}>
+              <button
+                type="button"
+                className="catalog-sort-button"
+                aria-expanded={sortOpen}
+                aria-controls="review-sort-menu"
+                onClick={() => setSortOpen((open) => !open)}
+              >
+                <span>Sort</span>
+                <span className="catalog-sort-current">{sortLabel}</span>
+                <ChevronIcon />
+              </button>
+              {sortOpen ? (
+                <div id="review-sort-menu" className="catalog-sort-pop" role="menu" aria-label="Sort proof board">
+                  {sortOptions.map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      className="catalog-sort-option"
+                      role="menuitemradio"
+                      aria-checked={sort === option.id}
+                      onClick={() => {
+                        setSort(option.id);
+                        setSortOpen(false);
+                      }}
+                    >
+                      <span>{option.label}</span>
+                      {sort === option.id ? <CheckIcon /> : null}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </div>
         {visible.length === 0 ? (
           <p className="card">{emptyCopy(category)}</p>
         ) : (
           <div className="review-scroll">
             <div className="review-head" aria-hidden="true">
-              <span>#</span>
-              <span>Challenge</span>
+              <span className="review-head-rank" />
+              <span className="review-head-photo" />
+              <span>Challenge / Therapeutic</span>
               <span>Science grade</span>
               <span>Science outcome</span>
               <span>Community grade</span>
               <span>Community outcome</span>
             </div>
             <ul className="review-list">
-              {visible.map((item, index) => (
-                <li key={`${item.kind}-${item.id}`}>
-                  <Link className="review-row" href={reviewHref(item)}>
-                    <span className="proof-rank">{index + 1}</span>
-                    <span className="review-name">
-                      <strong>{item.name}</strong>
-                      <span className="badge-row">
-                        <span className={item.type === "community" ? "badge badge-community" : "badge"}>
-                          {categoryLabel(item.category, item.type)}
-                        </span>
-                        {item.drugClass ? <span className="badge">{item.drugClass}</span> : null}
+              {visible.map((item, index) => {
+                const photo = item.category === "med" || item.category === "supplement" ? null : challengePhoto(item.slug);
+
+                return (
+                  <li key={`${item.kind}-${item.slug}`}>
+                    <Link className="review-row" href={reviewHref(item)}>
+                      <span className="proof-rank">{index + 1}</span>
+                      <span className="review-photo" aria-hidden="true">
+                        {item.category === "med" ? (
+                          <RxBottleIcon />
+                        ) : item.category === "supplement" ? (
+                          <OtcBottleIcon />
+                        ) : photo ? (
+                          <img src={photo.src} alt="" />
+                        ) : (
+                          <MissionArt slug={item.slug} />
+                        )}
                       </span>
-                    </span>
-                    <MiniGauges gauges={gaugesFor(item, true)} />
-                  </Link>
-                </li>
-              ))}
+                      <span className="review-name">
+                        <strong>{item.name}</strong>
+                        <span className="badge-row">
+                          <span className={item.type === "community" ? "badge badge-community" : "badge"}>
+                            {categoryLabel(item.category, item.type)}
+                          </span>
+                        </span>
+                      </span>
+                      <MiniGauges gauges={gaugesFor(item, true)} />
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         )}

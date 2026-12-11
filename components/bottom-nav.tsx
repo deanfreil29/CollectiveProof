@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 
 import { BookIcon, ChallengeIcon, DashboardIcon, ProofBoardIcon, SeasonIcon } from "@/components/icons";
+import { SEASONS_VISIBLE } from "@/lib/seasons/visible";
 
 const tabs = [
   { href: "/missions", label: "Dashboard", icon: DashboardIcon, id: "dashboard" },
@@ -11,7 +12,7 @@ const tabs = [
   { href: "/seasons", label: "Seasons", icon: SeasonIcon, id: "seasons" },
   { href: "/reviews", label: "Proof Board", icon: ProofBoardIcon, id: "reviews" },
   { href: "/learn", label: "Learn", icon: BookIcon, id: "learn" },
-];
+].filter((tab) => SEASONS_VISIBLE || tab.id !== "seasons");
 
 export function BottomNav() {
   const pathname = usePathname();

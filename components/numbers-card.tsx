@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, type ReactNode } from "react";
 
-import { DropletIcon, HeartIcon } from "@/components/icons";
+import { ConditionToggle } from "@/components/condition-toggle";
 import { LogReadingButton } from "@/components/log-reading-button";
 import { ReadingHistory } from "@/components/reading-history";
 import { historyLabels } from "@/lib/readings/history";
@@ -14,6 +14,7 @@ export type ReadingRow = SummaryReading;
 
 export function NumbersCard({
   condition,
+  onCondition,
   readings,
   asOf,
   unitPreference,
@@ -21,6 +22,7 @@ export function NumbersCard({
   locked = false,
 }: {
   condition: "blood_pressure" | "cholesterol";
+  onCondition: (condition: "blood_pressure" | "cholesterol") => void;
   readings: ReadingRow[];
   asOf: string;
   unitPreference: "mg_dl" | "mmol_l";
@@ -48,11 +50,9 @@ export function NumbersCard({
         {locked ? "Sample numbers" : "Your numbers"}
       </h2>
       <div className="stat-card">
+        <ConditionToggle condition={condition} onChange={onCondition} />
         {condition === "blood_pressure" ? (
           <div className="stat-block stat-block-bp">
-            <p className="stat-label">
-              <HeartIcon /> Blood pressure
-            </p>
             {pressure.text ? (
               <StatOpen
                 locked={locked}
@@ -87,9 +87,6 @@ export function NumbersCard({
           </div>
         ) : (
           <div className="stat-block stat-block-chol">
-            <p className="stat-label">
-              <DropletIcon /> Cholesterol
-            </p>
             {lipids.rows.length === 0 ? (
               <StatOpen
                 locked={locked}
@@ -104,7 +101,7 @@ export function NumbersCard({
                 locked={locked}
                 href={signup}
                 onOpen={openReadingLog}
-                label={`Open the ${logName} log. ${lipids.rows.map((row) => `${historyLabels[row.metric]} ${row.value} ${row.unit}`).join(", ")}. Latest.`}
+                label={`Open the ${logName} log. ${lipids.rows.map((row) => `${historyLabels[row.metric]} ${row.value} ${row.unit}`).join(", ")}.`}
               >
                 {singleLipid ? (
                   <>
@@ -125,7 +122,6 @@ export function NumbersCard({
                     ))}
                   </span>
                 )}
-                <span className="stat-note">Latest</span>
               </StatOpen>
             )}
             {lipids.change ? (

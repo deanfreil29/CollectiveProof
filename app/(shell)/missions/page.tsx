@@ -14,11 +14,12 @@ import { loadSeasonCohorts } from "@/lib/engagement/load";
 import { loadMissionHome } from "@/lib/missions/load";
 import { loadPublicCatalog } from "@/lib/missions/public";
 import { sampleDashboard } from "@/lib/preview/dashboard";
-import { loadMyStanding, loadReviewCatalog } from "@/lib/reviews/load";
+import { loadMyStanding, loadProofLeaders, loadReviewCatalog } from "@/lib/reviews/load";
 import { nextSeasonCountdown } from "@/lib/seasons/countdown";
 import { emptySeasonConfig } from "@/lib/seasons/config";
 import { loadSeasonBundle } from "@/lib/seasons/load";
 import { dashboardSeasonHome, seasonToday } from "@/lib/seasons/rules";
+import { SEASONS_VISIBLE } from "@/lib/seasons/visible";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Challenges" };
@@ -45,7 +46,7 @@ export default async function MissionsPage({
     const [catalog, reviews, seasons] = await Promise.all([
       loadPublicCatalog(),
       loadReviewCatalog(),
-      loadSeasonBundle({ publicOnly: true }),
+      SEASONS_VISIBLE ? loadSeasonBundle({ publicOnly: true }) : Promise.resolve(hiddenSeasonBundle()),
     ]);
 
     if (params.view === "find") {
@@ -67,11 +68,7 @@ export default async function MissionsPage({
 
     const sample = sampleDashboard();
     const today = seasonToday();
-    const seasonView = dashboardSeasonHome(seasons.seasons, [], today, {}, {
-      bpBaselineDays: seasons.config.bpBaselineDays,
-      bpFinishDays: seasons.config.bpFinishDays,
-    });
-    const nextSeason = seasons.failed ? null : nextSeasonCountdown(seasons.seasons, today);
+    const seasonHome = SEASONS_VISIBLE ? seasonHomeFrom(seasons, today, {}) : undefined;
 
     return (
       <div className="dash">
@@ -81,17 +78,8 @@ export default async function MissionsPage({
             focus={sample.focus}
             readings={sample.readings}
             standing={{ needsSql: false, failed: false, standing: sample.standing }}
-            seasonHome={{
-              joined: seasonView.joined,
-              joinHref: seasonView.joinHref,
-              joinLabel: seasonView.joinLabel,
-              showJoin: seasonView.showJoin,
-              failed: seasons.failed,
-              nextLabel: nextSeason?.label ?? null,
-              enrollmentOpen: seasonView.enrollmentOpen,
-              registrationOpensLabel: seasonView.registrationOpensLabel,
-              pendingSql: (seasons.needsSql || seasons.needsCalendarSql) && seasons.seasons.length === 0,
-            }}
+            leaders={{ needsSql: false, failed: false, rows: sample.leaders }}
+            seasonHome={seasonHome}
             missions={catalog.missions}
             enrollments={sample.enrollments}
             scores={reviews.items}
@@ -116,29 +104,30 @@ export default async function MissionsPage({
   const initialView = params.view === "find" || params.view === "local" ? params.view : "mine";
 
   try {
-    const [{ supabase }, home, catalog, standing, seasons, localEvents, cohorts] = await Promise.all([
+    const [{ supabase }, home, catalog, standing, leaders, seasons, localEvents, cohorts] = await Promise.all([
       createClient(),
       recover(loadMissionHome(), { needsSql: false, missions: [], enrollments: [] }),
       recover(loadReviewCatalog(), { needsSql: false, failed: true, items: [] }),
       recover(loadMyStanding(), { needsSql: false, failed: true, standing: null }),
-      recover(loadSeasonBundle({ skipEnsure: true }), {
-        needsSql: false,
-        needsCalendarSql: false,
-        failed: true,
-        seasons: [],
-        entries: [],
-        config: emptySeasonConfig(),
-      }),
+      recover(loadProofLeaders(), { needsSql: false, failed: true, rows: [] }),
+      SEASONS_VISIBLE
+        ? recover(loadSeasonBundle({ skipEnsure: true }), {
+            needsSql: false as const,
+            needsCalendarSql: false,
+            failed: true as const,
+            seasons: [],
+            entries: [],
+            config: emptySeasonConfig(),
+          })
+        : Promise.resolve(hiddenSeasonBundle()),
       recover(loadLocalEvents(), emptyLocalBoard()),
-      recover(loadSeasonCohorts(), { needsSql: false, failed: true, cohorts: [], message: null }),
+      SEASONS_VISIBLE
+        ? recover(loadSeasonCohorts(), { needsSql: false, failed: true, cohorts: [], message: null })
+        : Promise.resolve({ needsSql: false, failed: false, cohorts: [], message: null }),
     ]);
     const today = seasonToday();
     const cohortMap = Object.fromEntries(cohorts.cohorts.map((row) => [row.seasonId, row.enrolled]));
-    const seasonView = dashboardSeasonHome(seasons.seasons, seasons.entries, today, cohortMap, {
-      bpBaselineDays: seasons.config.bpBaselineDays,
-      bpFinishDays: seasons.config.bpFinishDays,
-    });
-    const nextSeason = seasons.failed ? null : nextSeasonCountdown(seasons.seasons, today);
+    const seasonHome = SEASONS_VISIBLE ? seasonHomeFrom(seasons, today, cohortMap) : undefined;
     const withPrivacy = await supabase
       .from("readings")
       .select("metric, value, unit, measured_at, keep_private")
@@ -156,17 +145,8 @@ export default async function MissionsPage({
       focus: session.profile.focus,
       readings,
       standing,
-      seasonHome: {
-        joined: seasonView.joined,
-        joinHref: seasonView.joinHref,
-        joinLabel: seasonView.joinLabel,
-        showJoin: seasonView.showJoin,
-        failed: seasons.failed,
-        nextLabel: nextSeason?.label ?? null,
-        enrollmentOpen: seasonView.enrollmentOpen,
-        registrationOpensLabel: seasonView.registrationOpensLabel,
-        pendingSql: (seasons.needsSql || seasons.needsCalendarSql) && seasons.seasons.length === 0,
-      },
+      leaders,
+      seasonHome,
       missions: home.missions,
       enrollments: home.enrollments,
       scores: catalog.items,
@@ -185,6 +165,7 @@ export default async function MissionsPage({
           focus={dashboard.focus}
           readings={dashboard.readings}
           standing={dashboard.standing}
+          leaders={dashboard.leaders}
           seasonHome={dashboard.seasonHome}
           missions={dashboard.missions}
           enrollments={dashboard.enrollments}
@@ -210,6 +191,41 @@ export default async function MissionsPage({
       </div>
     );
   }
+}
+
+function hiddenSeasonBundle() {
+  return {
+    needsSql: false as const,
+    needsCalendarSql: false,
+    failed: false as const,
+    seasons: [] as Awaited<ReturnType<typeof loadSeasonBundle>>["seasons"],
+    entries: [] as Awaited<ReturnType<typeof loadSeasonBundle>>["entries"],
+    config: emptySeasonConfig(),
+  };
+}
+
+function seasonHomeFrom(
+  seasons: Awaited<ReturnType<typeof loadSeasonBundle>>,
+  today: string,
+  cohortMap: Record<string, number>,
+) {
+  const seasonView = dashboardSeasonHome(seasons.seasons, seasons.entries, today, cohortMap, {
+    bpBaselineDays: seasons.config.bpBaselineDays,
+    bpFinishDays: seasons.config.bpFinishDays,
+  });
+  const nextSeason = seasons.failed ? null : nextSeasonCountdown(seasons.seasons, today);
+
+  return {
+    joined: seasonView.joined,
+    joinHref: seasonView.joinHref,
+    joinLabel: seasonView.joinLabel,
+    showJoin: seasonView.showJoin,
+    failed: seasons.failed,
+    nextLabel: nextSeason?.label ?? null,
+    enrollmentOpen: seasonView.enrollmentOpen,
+    registrationOpensLabel: seasonView.registrationOpensLabel,
+    pendingSql: (seasons.needsSql || seasons.needsCalendarSql) && seasons.seasons.length === 0,
+  };
 }
 
 function recover<T>(promise: Promise<T>, fallback: T, ms = 6000) {

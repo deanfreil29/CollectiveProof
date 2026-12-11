@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export function AccountGate({
   title = "Create an account to continue",
-  detail = "Starting a challenge or Season, saving a reading, and rating need an account.",
+  detail = "Starting a challenge, saving a reading, and rating need an account.",
   next,
   heading = "h1",
 }: {

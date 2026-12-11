@@ -26,6 +26,7 @@ import { mythHealthyWeight } from "./myth-healthy-weight.ts";
 import { nonHdlAndApob } from "./non-hdl-and-apob.ts";
 import { nutsAndSoy } from "./nuts-and-soy.ts";
 import { oliveCanolaCoconut } from "./olive-canola-coconut.ts";
+import { otcSupplementGuides } from "./otc-supplements.ts";
 import { orderLowerSodiumMeal } from "./order-lower-sodium-meal.ts";
 import { padStent } from "./pad-stent.ts";
 import { pciStents } from "./pci-stents.ts";
@@ -94,6 +95,7 @@ const guides: Record<string, GuideSpec> = Object.fromEntries(
     ldlApheresis,
     ...bpMedicationGuides,
     ...lipidMedicationGuides,
+    ...otcSupplementGuides,
   ].map((guide) => [guide.slug, guide]),
 );
 
@@ -105,4 +107,25 @@ export function allGuides(): GuideSpec[] {
   return Object.values(guides);
 }
 
+const namedExplained = new Set(["aliskiren-explained", "ezetimibe-explained", "niacin-explained"]);
+
+export function namedMedicationGuides(): GuideSpec[] {
+  return allGuides().filter((guide) => {
+    if (guide.section !== "medications") {
+      return false;
+    }
+
+    if (guide.slug === "statin-muscle-aches" || guide.slug.includes("-and-")) {
+      return false;
+    }
+
+    if (guide.slug.endsWith("-explained")) {
+      return namedExplained.has(guide.slug);
+    }
+
+    return true;
+  });
+}
+
+export { otcSupplementGuides } from "./otc-supplements.ts";
 export type { GuideSpec } from "./types.ts";

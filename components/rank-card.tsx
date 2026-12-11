@@ -47,26 +47,14 @@ function StandingBody({ standing }: { standing: ProofStanding }) {
       </p>
       {optedOut ? (
         <p className="standing-meta">
-          Your username is hidden on the Proof Board. Shared readings still count in community totals.{" "}
+          Your username is hidden on the leaderboard. Shared readings still count in community totals.{" "}
           <Link href="/settings">Change this in Settings</Link>
         </p>
       ) : rank === null ? (
         <p className="standing-meta">{rankedMembers(total)}</p>
       ) : null}
       <StandingBadges badges={standing} layout="grid" />
-      <Link className="standing-link" href="/reviews">
-        Proof Board
-        <LinkArrow />
-      </Link>
     </>
-  );
-}
-
-function LinkArrow() {
-  return (
-    <svg className="link-arrow" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   );
 }
 
