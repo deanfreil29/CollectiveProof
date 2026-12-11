@@ -43,6 +43,7 @@ export function ReviewBoard({
   reviewId,
   unitPreference,
   existing,
+  guest = false,
 }: {
   focus: "blood_pressure" | "cholesterol" | "both" | null;
   items: ReviewListItem[];
@@ -50,6 +51,7 @@ export function ReviewBoard({
   reviewId: string | null;
   unitPreference: "mg_dl" | "mmol_l";
   existing: { stars: number; outcome: MemberOutcome | null } | null;
+  guest?: boolean;
 }) {
   const [condition, setCondition] = useState<"blood_pressure" | "cholesterol">(
     focus === "cholesterol" ? "cholesterol" : "blood_pressure",
@@ -174,6 +176,7 @@ export function ReviewBoard({
         ))}
       </div>
 
+      {guest ? null : (
       <section className="stack" id="your-review" aria-labelledby="your-review-title">
         <h2 id="your-review-title">Your review</h2>
         {finished.length === 0 ? (
@@ -206,6 +209,7 @@ export function ReviewBoard({
           </div>
         )}
       </section>
+      )}
 
       <section className="stack" aria-labelledby="top-reviewed">
         <h2 id="top-reviewed">Ranked challenges</h2>

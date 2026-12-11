@@ -17,7 +17,13 @@ export default async function GetStartedPage() {
   const session = await getSessionState();
 
   if (session.status === "anonymous") {
-    return <AccountGate next="/missions/get-started" />;
+    return (
+      <AccountGate
+        title="Create an account to get started"
+        detail="Starting a challenge needs an account."
+        next="/missions/get-started"
+      />
+    );
   }
 
   if (session.status !== "ready") {

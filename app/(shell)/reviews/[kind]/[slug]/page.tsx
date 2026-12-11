@@ -6,6 +6,7 @@ import { AccountGate } from "@/components/account-gate";
 import { DirectReviewForm } from "@/components/direct-review";
 import { StartMission } from "@/components/mission-controls";
 import { ReviewThread } from "@/components/review-thread";
+import { GuestPagesSqlPaste } from "@/components/sql-paste";
 import { ScoreGauges } from "@/components/score-gauges";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
@@ -27,7 +28,9 @@ export async function generateMetadata({
   const { kind, slug } = await params;
   const loaded = await loadReviewPage(kind, slug);
 
-  return { title: loaded.page?.item.name ?? "Review" };
+  return {
+    title: loaded.page?.item.name ?? "Review",
+  };
 }
 
 export default async function ReviewItemPage({
@@ -39,27 +42,21 @@ export default async function ReviewItemPage({
 }) {
   const session = await getSessionState();
 
-  if (session.status === "anonymous") {
-    const { kind, slug } = await params;
-    return (
-      <AccountGate
-        title="Log in to rate this"
-        detail="Ratings need an account."
-        next={`/reviews/${kind}/${slug}`}
-      />
-    );
-  }
-
-  if (session.status !== "ready") {
+  if (session.status !== "anonymous" && session.status !== "ready") {
     return null;
   }
 
+  const guest = session.status === "anonymous";
   const { kind, slug } = await params;
   const query = await searchParams;
   const loaded = await loadReviewPage(kind, slug);
 
   if (loaded.needsSql) {
-    return <p className="card">{MEMBER_UNAVAILABLE}</p>;
+    return guest ? (
+      <GuestPagesSqlPaste setup={process.env.NEXT_PUBLIC_APP_ENV !== "live"} />
+    ) : (
+      <p className="card">{MEMBER_UNAVAILABLE}</p>
+    );
   }
 
   if (loaded.failed) {
@@ -79,15 +76,15 @@ export default async function ReviewItemPage({
   };
   const medication = item.category === "med" || item.category === "procedure";
   const direct =
-    item.kind === "mission"
-      ? await loadMissionDirectReviews(item.id)
-      : { ready: true as const, reviews: [], mine: null };
+    guest || item.kind !== "mission"
+      ? { ready: true as const, reviews: [], mine: null }
+      : await loadMissionDirectReviews(item.id);
   const mine = loaded.page.mine ?? direct.mine;
   const reviews = [...loaded.page.reviews, ...direct.reviews].sort(
     (a, b) => Number(b.verified) - Number(a.verified) || b.helpful - a.helpful || b.createdAt.localeCompare(a.createdAt),
   );
   const enrollment =
-    item.kind === "mission" ? currentEnrollment((await loadMissionHome()).enrollments, item.slug) : null;
+    guest || item.kind !== "mission" ? null : currentEnrollment((await loadMissionHome()).enrollments, item.slug);
   const progress = enrollment ? homeChallengeCopy(enrollment) : null;
 
   return (
@@ -158,15 +155,23 @@ export default async function ReviewItemPage({
       ) : null}
       <section className="stack" aria-labelledby="reviews-title">
         <h2 id="reviews-title">Reviews</h2>
-        <ReviewThread reviews={reviews} />
+        <ReviewThread reviews={reviews} guest={guest} />
       </section>
-      {item.kind === "item" && !mine ? (
+      {guest && !mine ? (
+        <AccountGate
+          heading="h2"
+          title="Create an account to rate this"
+          detail="Anyone can read these scores and reviews. Rating needs an account."
+          next={`/reviews/${kind}/${slug}`}
+        />
+      ) : null}
+      {session.status === "ready" && item.kind === "item" && !mine ? (
         <DirectReviewForm itemId={item.id} target={item.target} unitPreference={session.profile.unit_preference} />
       ) : null}
-      {item.kind === "mission" && !mine && direct.ready ? (
+      {session.status === "ready" && item.kind === "mission" && !mine && direct.ready ? (
         <DirectReviewForm missionId={item.id} target={item.target} unitPreference={session.profile.unit_preference} />
       ) : null}
-      {item.kind === "mission" && !mine && !direct.ready ? (
+      {session.status === "ready" && item.kind === "mission" && !mine && !direct.ready ? (
         <p id="write-review" className="review-panel">
           {MEMBER_UNAVAILABLE}
         </p>
@@ -183,10 +188,21 @@ export default async function ReviewItemPage({
         </section>
       ) : null}
       {item.kind === "mission" && !progress ? (
-        <section className="review-panel stack" aria-labelledby="try-challenge-title">
-          <h2 id="try-challenge-title">Try this challenge</h2>
-          <StartMission missionId={item.id} nextHref={`/missions/${item.slug}`} showStack={false} />
-        </section>
+        guest ? (
+          <section className="review-panel stack">
+            <AccountGate
+              heading="h2"
+              title="Create an account to start"
+              detail="Anyone can read this page. Starting the challenge needs an account."
+              next={`/missions/${item.slug}`}
+            />
+          </section>
+        ) : (
+          <section className="review-panel stack" aria-labelledby="try-challenge-title">
+            <h2 id="try-challenge-title">Try this challenge</h2>
+            <StartMission missionId={item.id} nextHref={`/missions/${item.slug}`} showStack={false} />
+          </section>
+        )
       ) : null}
       <MedicalDisclaimer />
     </div>

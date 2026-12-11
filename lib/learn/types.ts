@@ -36,6 +36,11 @@ export type LearnArticle = {
   draft: boolean;
 };
 
+export const NEWSLETTER_SQL_FILE = "cp-app/supabase/migrations/20261210160000_newsletter.sql";
+
+export const NEWSLETTER_SQL_MESSAGE =
+  "Learn email sign-up needs one SQL file. Paste the whole file cp-app/supabase/migrations/20261210160000_newsletter.sql into the testing project (id starts with mwxc and ends with kiyv). If the editor shows [1 line collapsed], click the arrow beside the line numbers so the script opens. Click Run with nothing highlighted, then try again. Safe to re-run.";
+
 export function isLearnSection(value: string): value is LearnSection {
   return learnSections.some((section) => section.id === value);
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef } from "react";
+import Link from "next/link";
+import { useRef, type ReactNode } from "react";
 
 import { DropletIcon, HeartIcon } from "@/components/icons";
 import { LogReadingButton } from "@/components/log-reading-button";
@@ -17,12 +18,14 @@ export function NumbersCard({
   asOf,
   unitPreference,
   challenges,
+  locked = false,
 }: {
   condition: "blood_pressure" | "cholesterol";
   readings: ReadingRow[];
   asOf: string;
   unitPreference: "mg_dl" | "mmol_l";
   challenges: { id: string; name: string; target: string }[];
+  locked?: boolean;
 }) {
   const now = new Date(asOf).getTime();
   const alerts = readingAlerts(readings, condition);
@@ -31,6 +34,7 @@ export function NumbersCard({
   const singleLipid = lipids.rows.length === 1 ? lipids.rows[0] : null;
   const logButton = useRef<HTMLButtonElement>(null);
   const logName = condition === "blood_pressure" ? "blood pressure" : "cholesterol";
+  const signup = "/signup";
 
   function openReadingLog() {
     logButton.current?.click();
@@ -40,7 +44,7 @@ export function NumbersCard({
     <section className="numbers-panel" aria-labelledby="your-numbers">
       <p className="dashboard-date">{headingDate(asOf)}</p>
       <h2 id="your-numbers" className="numbers-title">
-        Your numbers
+        {locked ? "Sample numbers" : "Your numbers"}
       </h2>
       <div className="stat-card">
         {condition === "blood_pressure" ? (
@@ -49,46 +53,58 @@ export function NumbersCard({
               <HeartIcon /> Blood pressure
             </p>
             {pressure.text ? (
-              <button
-                type="button"
-                className="stat-open"
-                onClick={openReadingLog}
-                aria-label={`Open the ${logName} log. ${pressure.averaged ? "7-day average" : "Latest"} ${pressure.text} millimeters of mercury.`}
+              <StatOpen
+                locked={locked}
+                href={signup}
+                onOpen={openReadingLog}
+                label={`Open the ${logName} log. ${pressure.text} millimeters of mercury. ${pressure.averaged ? "7-day average" : "Latest"}.`}
               >
-                <span className="stat-note">{pressure.averaged ? "7-day average" : "Latest"}</span>
                 <span className="stat-value stat-value-bp">
                   {pressure.text} <span className="stat-note">mmHg</span>
                 </span>
-              </button>
+                <span className="stat-note">{pressure.averaged ? "7-day average" : "Latest"}</span>
+              </StatOpen>
             ) : (
-              <button type="button" className="stat-open" onClick={openReadingLog} aria-label={`Open the ${logName} log. No reading yet.`}>
+              <StatOpen
+                locked={locked}
+                href={signup}
+                onOpen={openReadingLog}
+                label={`Open the ${logName} log. No reading yet.`}
+              >
                 <span className="stat-note">No reading yet</span>
-              </button>
+              </StatOpen>
             )}
             {pressure.weeklyDelta ? (
               <p className="stat-change">
-                <span>vs last week</span>
-                <strong>{pressure.weeklyDelta}</strong>
+                {weeklyDeltaLines(pressure.weeklyDelta).map((line) => (
+                  <strong key={line.spoken} aria-label={line.spoken}>
+                    {line.visual}
+                  </strong>
+                ))}
               </p>
             ) : null}
           </div>
         ) : (
-          <div className="stat-block">
+          <div className="stat-block stat-block-chol">
             <p className="stat-label">
               <DropletIcon /> Cholesterol
             </p>
             {lipids.rows.length === 0 ? (
-              <button type="button" className="stat-open" onClick={openReadingLog} aria-label={`Open the ${logName} log. No reading yet.`}>
-                <span className="stat-note">No reading yet</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="stat-open"
-                onClick={openReadingLog}
-                aria-label={`Open the ${logName} log. ${lipids.rows.map((row) => `${historyLabels[row.metric]} ${row.value} ${row.unit}`).join(", ")}.`}
+              <StatOpen
+                locked={locked}
+                href={signup}
+                onOpen={openReadingLog}
+                label={`Open the ${logName} log. No reading yet.`}
               >
-                <span className="stat-note">Latest</span>
+                <span className="stat-note">No reading yet</span>
+              </StatOpen>
+            ) : (
+              <StatOpen
+                locked={locked}
+                href={signup}
+                onOpen={openReadingLog}
+                label={`Open the ${logName} log. ${lipids.rows.map((row) => `${historyLabels[row.metric]} ${row.value} ${row.unit}`).join(", ")}. Latest.`}
+              >
                 {singleLipid ? (
                   <>
                     <span className="stat-value">
@@ -108,7 +124,8 @@ export function NumbersCard({
                     ))}
                   </span>
                 )}
-              </button>
+                <span className="stat-note">Latest</span>
+              </StatOpen>
             )}
             {lipids.change ? (
               <p className="stat-change">
@@ -119,13 +136,21 @@ export function NumbersCard({
           </div>
         )}
         <ReadingHistory condition={condition} readings={readings} asOf={asOf} />
-        <LogReadingButton
-          condition={condition}
-          unitPreference={unitPreference}
-          challenges={challenges}
-          readings={readings}
-          buttonRef={logButton}
-        />
+        {locked ? (
+          <Link className="btn-primary" href={signup}>
+            + Add reading
+          </Link>
+        ) : (
+          <LogReadingButton
+            condition={condition}
+            unitPreference={unitPreference}
+            challenges={challenges}
+            readings={readings}
+            buttonRef={logButton}
+            label="+ Add reading"
+            title="Add reading"
+          />
+        )}
         {alerts.map((message) => (
           <p key={message} className="alert-flag">
             {message}
@@ -134,6 +159,48 @@ export function NumbersCard({
       </div>
     </section>
   );
+}
+
+function StatOpen({
+  locked,
+  href,
+  onOpen,
+  label,
+  children,
+}: {
+  locked: boolean;
+  href: string;
+  onOpen: () => void;
+  label: string;
+  children: ReactNode;
+}) {
+  if (locked) {
+    return (
+      <Link className="stat-open" href={href} aria-label={`${label} Create an account to log a reading.`}>
+        {children}
+      </Link>
+    );
+  }
+
+  return (
+    <button type="button" className="stat-open" onClick={onOpen} aria-label={label}>
+      {children}
+    </button>
+  );
+}
+
+function weeklyDeltaLines(delta: string) {
+  return delta.split(" · ").map((line) => {
+    if (line.includes(" Down ")) {
+      return { spoken: line, visual: line.replace(" Down ", " ↓ ") };
+    }
+
+    if (line.includes(" Up ")) {
+      return { spoken: line, visual: line.replace(" Up ", " ↑ ") };
+    }
+
+    return { spoken: line, visual: line };
+  });
 }
 
 function headingDate(value: string) {

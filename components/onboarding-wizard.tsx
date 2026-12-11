@@ -34,53 +34,6 @@ const STEP_NUMBER: Partial<Record<OnboardingStep, number>> = {
   pick: 5,
 };
 
-const STEP_IMAGE: Record<OnboardingStep, { src: string; alt: string }> = {
-  welcome: {
-    src: "/onboarding/onboard-welcome.jpg",
-    alt: "Open notebooks and coffee cups on a wooden table, as if people have been comparing notes.",
-  },
-  goal: {
-    src: "/onboarding/onboard-goal.jpg",
-    alt: "A blank folder beside a home blood pressure cuff.",
-  },
-  numbers: {
-    src: "/onboarding/onboard-numbers.jpg",
-    alt: "A home blood pressure cuff beside a closed folder on a wooden table.",
-  },
-  unknown: {
-    src: "/onboarding/onboard-numbers.jpg",
-    alt: "A home blood pressure cuff beside a closed folder on a wooden table.",
-  },
-  habits: {
-    src: "/onboarding/onboard-habits.jpg",
-    alt: "Walking shoes, a bowl of oats, a glass of water, and a quiet bedroom.",
-  },
-  about: {
-    src: "/onboarding/onboard-habits.jpg",
-    alt: "Walking shoes, a bowl of oats, a glass of water, and a quiet bedroom.",
-  },
-  account: {
-    src: "/onboarding/onboard-account.jpg",
-    alt: "An open blank notebook and a pencil on a wooden desk.",
-  },
-  path: {
-    src: "/onboarding/onboard-path.jpg",
-    alt: "Two notebooks side by side, one with a short stack of cards and one open.",
-  },
-  starter: {
-    src: "/onboarding/onboard-challenges.jpg",
-    alt: "Blank cards lined up on a linen cloth.",
-  },
-  pick: {
-    src: "/onboarding/onboard-challenges.jpg",
-    alt: "Blank cards lined up on a linen cloth.",
-  },
-  season: {
-    src: "/onboarding/onboard-season.jpg",
-    alt: "A quiet winter morning through a tall window, with a chair and a closed notebook.",
-  },
-};
-
 const HABITS: { id: Habit; label: string; detail: string; src: string; alt: string }[] = [
   {
     id: "diet",
@@ -123,7 +76,7 @@ type FinishResult = {
   startNotes?: string[];
 };
 
-export function OnboardingWizard() {
+export function OnboardingWizard({ guest = false }: { guest?: boolean }) {
   const router = useRouter();
   const [draft, setDraft] = useState<OnboardingDraft>(emptyDraft);
   const [hydrated, setHydrated] = useState(false);
@@ -167,6 +120,21 @@ export function OnboardingWizard() {
     }
   }, [draft, hydrated]);
 
+  useEffect(() => {
+    if (!message) {
+      return;
+    }
+
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMessage(null);
+      }
+    }
+
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [message]);
+
   const stepNumber = STEP_NUMBER[draft.step] ?? null;
 
   function go(step: OnboardingStep) {
@@ -199,6 +167,56 @@ export function OnboardingWizard() {
     }
 
     go("habits");
+  }
+
+  function leaveWalkthrough(toSite = guest) {
+    sessionStorage.removeItem(ONBOARDING_DRAFT_KEY);
+    sessionStorage.removeItem(ONBOARDING_PLAN_KEY);
+
+    if (toSite) {
+      window.location.assign("/missions");
+      return;
+    }
+
+    router.push("/missions");
+    router.refresh();
+  }
+
+  async function skipTutorial() {
+    if (pending) {
+      return;
+    }
+
+    if (guest) {
+      leaveWalkthrough(true);
+      return;
+    }
+
+    setPending(true);
+    setMessage(null);
+
+    try {
+      const response = await fetch("/api/onboarding/finish", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ skip: true }),
+      });
+      const body = (await response.json().catch(() => null)) as FinishResult | null;
+
+      if (response.status === 401) {
+        leaveWalkthrough(true);
+        return;
+      }
+
+      if (!body?.ok) {
+        setMessage(body?.message || "Something went wrong. Try again.");
+        return;
+      }
+
+      leaveWalkthrough();
+    } finally {
+      setPending(false);
+    }
   }
 
   async function save(confirmUnusual: boolean) {
@@ -258,18 +276,16 @@ export function OnboardingWizard() {
     }
   }
 
-  const image = STEP_IMAGE[draft.step];
   const showBack = draft.step !== "welcome";
 
   const welcome = draft.step === "welcome";
 
   return (
     <div className="onboard">
-      <img
-        className="onboard-hero"
-        src={welcome ? "/onboarding/welcome-bg.jpg" : image.src}
-        alt={welcome ? "A sunlit room with plants by a window" : image.alt}
-      />
+      <div className="landing-hero" aria-hidden="true">
+        <div className="landing-hero-photo" />
+        <div className="landing-hero-veil" />
+      </div>
       <div className="onboard-sheet">
       {welcome ? null : <header className="onboard-bar">
         {showBack ? (
@@ -280,10 +296,12 @@ export function OnboardingWizard() {
           <span />
         )}
         <p className="onboard-logo">
-          <img src="/logo.png?v=green" alt="" width={28} height={28} />
+          <img src="/logo.png?v=green" alt="" width={33} height={33} />
           Collective Proof
         </p>
-        <span />
+        <button type="button" className="onboard-skip-top" disabled={pending} onClick={() => void skipTutorial()}>
+          Skip
+        </button>
       </header>}
       {stepNumber ? (
         <p className="onboard-progress">
@@ -296,7 +314,9 @@ export function OnboardingWizard() {
         </p>
       ) : null}
       <main id="main" className="onboard-main">
-        {draft.step === "welcome" ? <Welcome onStart={() => go("goal")} /> : null}
+        {draft.step === "welcome" ? (
+          <Welcome pending={pending} onStart={() => go("goal")} onSkip={() => void skipTutorial()} />
+        ) : null}
         {draft.step === "goal" ? (
           <GoalStep
             goal={draft.goal}
@@ -406,22 +426,47 @@ export function OnboardingWizard() {
             }}
           />
         ) : null}
-        {message ? <p className="onboard-message">{message}</p> : null}
       </main>
       </div>
+      {message ? (
+        <div
+          className="onboard-alert"
+          role="alertdialog"
+          aria-modal="true"
+          aria-describedby="onboard-alert-text"
+          onClick={() => setMessage(null)}
+        >
+          <div className="onboard-alert-card" onClick={(event) => event.stopPropagation()}>
+            <p id="onboard-alert-text">{message}</p>
+            <button type="button" className="btn-primary btn-block" onClick={() => setMessage(null)}>
+              OK
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
 
-function Welcome({ onStart }: { onStart: () => void }) {
+function Welcome({
+  pending,
+  onStart,
+  onSkip,
+}: {
+  pending: boolean;
+  onStart: () => void;
+  onSkip: () => void;
+}) {
   return (
     <section className="onboard-stack">
       <header className="onboard-brand">
         <span className="onboard-brand-lockup">
-          <img src="/logo.png?v=green" alt="" width={36} height={36} />
+          <img src="/logo.png?v=green" alt="" width={42} height={42} />
           Collective Proof
         </span>
-        <span className="onboard-pill">Community lab</span>
+        <button type="button" className="onboard-skip-top" disabled={pending} onClick={onSkip}>
+          Skip
+        </button>
       </header>
       <img
         className="onboard-welcome-photo"
@@ -444,7 +489,7 @@ function Welcome({ onStart }: { onStart: () => void }) {
         </li>
         <li>
           <CheckIcon />
-          <span>Knowledge stays in the open, labeled as self-reported</span>
+          <span>Science-backed daily and weekly challenges</span>
         </li>
       </ul>
       <button type="button" className="btn-primary btn-block" onClick={onStart}>

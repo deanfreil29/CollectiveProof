@@ -63,6 +63,9 @@ export function AccountMenu({ username, staff = false }: { username: string; sta
       {open ? (
         <div className="account-pop" role="menu">
           <p className="account-name">{username}</p>
+          <Link href="/settings" role="menuitem" onClick={() => setOpen(false)}>
+            Settings
+          </Link>
           {staff ? (
             <Link href="/admin" role="menuitem" onClick={() => setOpen(false)}>
               Review desk

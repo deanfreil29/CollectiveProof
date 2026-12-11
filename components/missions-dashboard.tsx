@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
@@ -34,6 +35,7 @@ export function MissionsDashboard({
   username,
   unitPreference,
   localEvents,
+  preview = false,
 }: {
   focus: "blood_pressure" | "cholesterol" | "both" | null;
   readings: ReadingRow[];
@@ -63,6 +65,7 @@ export function MissionsDashboard({
   username: string;
   unitPreference: "mg_dl" | "mmol_l";
   localEvents: LocalBoard;
+  preview?: boolean;
 }) {
   const params = useSearchParams();
   const view = params.get("view");
@@ -76,6 +79,14 @@ export function MissionsDashboard({
 
   const board = (
     <>
+      {preview ? (
+        <section className="card stack sample-banner" aria-label="Sample dashboard">
+          <p>This is a sample dashboard. Create an account to track your own numbers, start a challenge, or join a Season.</p>
+          <Link className="btn-primary" href="/signup">
+            Create account
+          </Link>
+        </section>
+      ) : null}
       {needsSql ? <p className="card">{MEMBER_UNAVAILABLE}</p> : null}
       {left === "1" ? (
         <p className="card">
@@ -99,8 +110,14 @@ export function MissionsDashboard({
               challenges={enrollments
                 .filter((mission) => mission.status === "active")
                 .map((mission) => ({ id: mission.id, name: mission.name, target: mission.target }))}
+              locked={preview}
             />
-            <RankCard standing={standing.standing} needsSql={standing.needsSql} failed={standing.failed} />
+            <RankCard
+              standing={standing.standing}
+              needsSql={standing.needsSql}
+              failed={standing.failed}
+              sample={preview}
+            />
             <SeasonHome
               joined={seasonHome.joined}
               joinHref={seasonHome.joinHref}
@@ -115,7 +132,7 @@ export function MissionsDashboard({
           </div>
         ) : null}
         <section className={current === "mine" ? "home-main" : "mission-board stack"} aria-labelledby="mission-view-title">
-          {current === "mine" ? (
+          {current === "mine" && !preview ? (
             <MissionWelcome
               username={username}
               enrollments={enrollments}
@@ -127,7 +144,7 @@ export function MissionsDashboard({
           <h2 id="mission-view-title" className={current === "mine" ? "home-title" : "sr-only"}>
             {current === "find" ? "Find Challenges" : current === "local" ? "Local events" : "My Challenges"}
           </h2>
-          {current === "mine" ? <MyMissions enrollments={enrollments} condition="all" /> : null}
+          {current === "mine" ? <MyMissions enrollments={enrollments} condition="all" preview={preview} /> : null}
         </section>
       </div>
     </>

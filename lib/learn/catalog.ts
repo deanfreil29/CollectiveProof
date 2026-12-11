@@ -1,5 +1,10 @@
 import { isLearnSection, type LearnSection } from "@/lib/learn/types";
 
+/** Slugs retired from Learn even if a draft row is still in the database. */
+export const retiredLearnSlugs = new Set([
+  "how-to-average-a-week-of-blood-pressure-readings",
+]);
+
 // Known Learn slugs. Rows that still carry an older section name use this
 // map. The same pairs are set in supabase/migrations/20261130220000_learn_sections.sql.
 export const knownLearnSections: Record<string, LearnSection> = {
@@ -25,7 +30,6 @@ export const knownLearnSections: Record<string, LearnSection> = {
   "do-eggs-raise-cholesterol": "diet",
   "what-blood-pressure-numbers-mean": "lifestyle",
   "measuring-bp-at-home": "lifestyle",
-  "how-to-average-a-week-of-blood-pressure-readings": "lifestyle",
   "walking-for-blood-pressure": "lifestyle",
   "strength-training-for-blood-pressure-one-set-at-a-time": "lifestyle",
   "alcohol-and-blood-pressure-what-changes-when-you-cut-back": "lifestyle",
@@ -38,6 +42,16 @@ export const knownLearnSections: Record<string, LearnSection> = {
   "calcium-channel-blockers-explained": "medications",
   "ezetimibe-explained": "medications",
   "statin-muscle-aches": "medications",
+  "mediterranean-diet-and-heart-risk": "diet",
+  "intermittent-fasting-blood-pressure-and-cholesterol": "diet",
+  "low-carb-diets-ldl-and-blood-pressure": "diet",
+  "energy-drinks-blood-pressure-and-heart-rhythm": "diet",
+  "pci-stents-for-stable-coronary-disease": "procedures",
+  "cabg-bypass-surgery": "procedures",
+  "carotid-endarterectomy": "procedures",
+  "pad-stent-and-leg-artery-procedures": "procedures",
+  "renal-denervation": "procedures",
+  "ldl-apheresis-and-plasmapheresis": "procedures",
 };
 
 export function resolveLearnSection(section: string, slug: string): LearnSection | null {

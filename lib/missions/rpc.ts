@@ -34,6 +34,8 @@ export function missingMissionSql(error: RpcError | null) {
 
   return (
     error.code === "PGRST202" ||
+    error.code === "42501" ||
+    /permission denied/i.test(error.message ?? "") ||
     /browse_missions|my_missions|mission_detail|start_mission|save_private_plan|complete_enrollment_milestone|clear_enrollment_milestone|mark_done|repeat_challenge|submit_challenge_review|Could not find the function/i.test(
       error.message ?? "",
     )

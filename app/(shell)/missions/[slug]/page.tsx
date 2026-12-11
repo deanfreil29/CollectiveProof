@@ -20,7 +20,7 @@ import { loadChallengePosts } from "@/lib/discussions/load";
 import { challengeCheckInCta } from "@/lib/missions/check-in-cta";
 import { homeChallengeCopy } from "@/lib/missions/home-card";
 import { loadMission } from "@/lib/missions/load";
-import { loadPublicMission } from "@/lib/missions/public";
+import { loadGuestMission } from "@/lib/missions/public";
 import { milestonePlanFor } from "@/lib/missions/milestones";
 import { checkedToday } from "@/lib/missions/progress";
 import { sourceLabel } from "@/lib/experiments/types";
@@ -41,7 +41,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const session = await getSessionState();
-  const loaded = session.status === "anonymous" ? await loadPublicMission(slug) : await loadMission(slug);
+  const loaded = session.status === "anonymous" ? await loadGuestMission(slug) : await loadMission(slug);
 
   return { title: loaded.detail?.name ?? "Challenge" };
 }

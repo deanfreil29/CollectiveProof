@@ -59,19 +59,6 @@ const figures = {
       "Take 2 readings, at least 1 minute apart.",
     ],
   },
-  "05-how-to-average-a-week-of-blood-pressure-readings.svg": {
-    file: "05-how-to-average-a-week-of-blood-pressure-readings.svg",
-    src: "/learn/05-how-to-average-a-week-of-blood-pressure-readings.svg",
-    title: "Turn four readings into an average",
-    alt: "Turn four readings into an average. Top: 140, 136, 132, 136 544 ÷ 4 = 136 Bottom: 84, 82, 80, 82 328 ÷ 4 = 82 Example average: 136/82 mm Hg",
-    steps: [
-      "Top: 140, 136, 132, 136",
-      "544 ÷ 4 = 136",
-      "Bottom: 84, 82, 80, 82",
-      "328 ÷ 4 = 82",
-      "Example average: 136/82 mm Hg",
-    ],
-  },
   "06-sodium-potassium-and-your-blood-pressure.svg": {
     file: "06-sodium-potassium-and-your-blood-pressure.svg",
     src: "/learn/06-sodium-potassium-and-your-blood-pressure.svg",

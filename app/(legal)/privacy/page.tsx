@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { LegalPage } from "@/components/legal-page";
+import { ProofBoardPrivacyExplain } from "@/components/proof-board-privacy-explain";
 import { LEGAL_EMAIL, PRODUCT_NAME } from "@/lib/legal";
 
 export const metadata: Metadata = {
@@ -27,11 +28,12 @@ export default function PrivacyPage() {
       <h2>Information you give us</h2>
       <ul className="article-points">
         <li>Account details: username, email address, password, and date of birth.</li>
-        <li>Profile choices: whether you are working on blood pressure, cholesterol, or both, your unit preference, and a reminder time if you set one.</li>
+        <li>Profile choices: whether you are working on blood pressure, cholesterol, or both, your unit preference, a reminder time if you set one, and whether you opt out of the Proof Board leaderboard.</li>
         <li>Numbers you log, such as blood pressure, cholesterol results (LDL, HDL, triglycerides, total cholesterol, and ApoB), the date and time, and whether that entry is private or shared.</li>
         <li>Challenge activity: challenges you join, days you mark done or skip, race or walk dates, and a personal plan you write for yourself.</li>
         <li>Season details: starting and finish numbers, the kinds of blood pressure or cholesterol treatment you select, a personal goal, and whether you keep that season entry off the public board.</li>
         <li>Notes, reviews, and experiment proposals you write, and email you send us.</li>
+        <li>An email address you leave on a Learn article for newsletter updates, if you do not have an account.</li>
       </ul>
 
       <h2>Information collected while you use the product</h2>
@@ -43,19 +45,28 @@ export default function PrivacyPage() {
       <h2>How we use information</h2>
       <ul className="article-points">
         <li>To show you your own numbers, challenges, seasons, and reminders.</li>
-        <li>To run community totals, rankings, and season boards when you have chosen to share, or when a season entry is public.</li>
+        <li>To run community totals from readings you share, season boards when an entry is public, and the Proof Board leaderboard unless you opt out of that ranking.</li>
         <li>To hold a written review for a person to check when the text may tell someone to change a prescription.</li>
-        <li>To send email you asked for or that the product sends, such as a reminder, a season notice, or a note about an experiment proposal.</li>
+        <li>To send email you asked for or that the product sends, such as a reminder, a season notice, a Learn newsletter, or a note about an experiment proposal.</li>
         <li>To answer you, keep the service secure, and investigate misuse.</li>
       </ul>
 
       <h2>What other people can see</h2>
       <p>
         Your readings stay visible to you. When you log a reading you choose one of two options. Share
-        means the reading can be used for community outcome totals, science challenges, and ranking.
-        Keep private means that reading is not used that way and is only for you. The proof board ranks
-        points and badges. It does not publish your lab values under your name.
+        means the reading can be used for community outcome totals and science challenges. Keep private
+        means that reading is not used that way and is only for you.
       </p>
+      <h3>Proof Board and community outcomes</h3>
+      <ProofBoardPrivacyExplain
+        optOut={
+          <>
+            You can opt out of that named ranking when you create an account, and you can opt in or out
+            later in <Link href="/settings">Settings</Link>. If you opt out, your username does not appear
+            on that ranking.
+          </>
+        }
+      />
       <p>
         A season entry is public by default. Other entrants can see your username and how you are doing
         in that season. You can keep the entry off the public board. Your readings, personal goal, and

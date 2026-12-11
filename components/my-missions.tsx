@@ -13,9 +13,11 @@ import type { MemberMission } from "@/lib/missions/types";
 export function MyMissions({
   enrollments,
   condition,
+  preview = false,
 }: {
   enrollments: MemberMission[];
   condition: "blood_pressure" | "cholesterol" | "all";
+  preview?: boolean;
 }) {
   const visible =
     condition === "all" ? enrollments : enrollments.filter((mission) => mission.conditions.includes(condition));
@@ -65,13 +67,13 @@ export function MyMissions({
             <h3>Choose your first challenge</h3>
             <p>Pick one practical action, set a reminder, then mark complete or log today’s action.</p>
           </div>
-          <Link className="btn-primary" href="/missions/get-started">
+          <Link className="btn-primary" href={preview ? "/signup" : "/missions/get-started"}>
             Get into the loop
           </Link>
         </section>
       ) : (
         active.map((mission) => (
-          <ActiveCard key={mission.id} mission={mission} />
+          <ActiveCard key={mission.id} mission={mission} preview={preview} />
         ))
       )}
       {finished.length > 0 ? (
@@ -84,8 +86,10 @@ export function MyMissions({
                 <span>{mission.status === "completed" ? "Challenge completed" : "Ended early"}</span>
                 <span>{mission.resultTag === "combo" ? "Combo" : "Clean"}</span>
               </Link>
-              {homeChallengeCopy(mission).done ? <ReviewChallenge enrollmentId={mission.id} /> : null}
-              <RepeatChallenge enrollmentId={mission.id} />
+              {preview || !homeChallengeCopy(mission).done ? null : (
+                <ReviewChallenge enrollmentId={mission.id} />
+              )}
+              {preview ? null : <RepeatChallenge enrollmentId={mission.id} />}
             </div>
           ))}
         </section>
@@ -94,7 +98,7 @@ export function MyMissions({
   );
 }
 
-function ActiveCard({ mission }: { mission: MemberMission }) {
+function ActiveCard({ mission, preview = false }: { mission: MemberMission; preview?: boolean }) {
   const copy = homeChallengeCopy(mission);
   const withYou = withYouCopy(mission.withYou, mission.status === "active");
   const photo = challengePhoto(mission.slug);
@@ -118,11 +122,11 @@ function ActiveCard({ mission }: { mission: MemberMission }) {
         {withYou ? <p className="stat-note home-note belonging-note">{withYou}</p> : null}
       </div>
       <div className="home-action">
-        <Link className="btn-quiet" href={`/missions/${mission.slug}`}>
+        <Link className="btn-quiet" href={preview ? "/signup" : `/missions/${mission.slug}`}>
           {copy.action}
         </Link>
-        {copy.done ? <ReviewChallenge enrollmentId={mission.id} /> : null}
-        {copy.done ? <RepeatChallenge enrollmentId={mission.id} /> : null}
+        {preview || !copy.done ? null : <ReviewChallenge enrollmentId={mission.id} />}
+        {preview || !copy.done ? null : <RepeatChallenge enrollmentId={mission.id} />}
       </div>
     </article>
   );

@@ -5,7 +5,7 @@ import { OnboardingWizard } from "@/components/onboarding-wizard";
 import { MissingProfile, SetupScreen, UnavailableScreen } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
 
-export const metadata: Metadata = { title: "Get started" };
+export const metadata: Metadata = { title: "Get started", robots: { index: false, follow: false } };
 
 export default async function StartPage() {
   const session = await getSessionState();

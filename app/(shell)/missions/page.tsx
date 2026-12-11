@@ -2,15 +2,18 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 
 import { AccountGate } from "@/components/account-gate";
+import { GuestPagesSqlPaste } from "@/components/sql-paste";
 import { FindMissions } from "@/components/find-missions";
 import { MissionsDashboard } from "@/components/missions-dashboard";
 import { type ReadingRow } from "@/components/numbers-card";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
 import { loadLocalEvents } from "@/lib/events/load";
+import { emptyLocalBoard } from "@/lib/events/types";
 import { loadSeasonCohorts } from "@/lib/engagement/load";
 import { loadMissionHome } from "@/lib/missions/load";
 import { loadPublicCatalog } from "@/lib/missions/public";
+import { sampleDashboard } from "@/lib/preview/dashboard";
 import { loadMyStanding, loadReviewCatalog } from "@/lib/reviews/load";
 import { nextSeasonCountdown } from "@/lib/seasons/countdown";
 import { loadSeasonBundle } from "@/lib/seasons/load";
@@ -28,31 +31,78 @@ export default async function MissionsPage({
   const params = await searchParams;
 
   if (session.status === "anonymous") {
-    if (params.view !== "find") {
+    if (params.view === "local") {
       return (
         <AccountGate
-          title="Log in to see your challenges"
-          detail="Your challenges, check-ins, and readings stay with your account."
-          next={params.view === "local" ? "/missions?view=local" : "/missions"}
+          title="Create an account to open local events"
+          detail="Saving a place and marking events needs an account."
+          next="/missions?view=local"
         />
       );
     }
 
-    const [catalog, reviews] = await Promise.all([loadPublicCatalog(), loadReviewCatalog()]);
+    const [catalog, reviews, seasons] = await Promise.all([
+      loadPublicCatalog(),
+      loadReviewCatalog(),
+      loadSeasonBundle({ publicOnly: true }),
+    ]);
+
+    if (params.view === "find") {
+      return (
+        <div className="dash">
+          {catalog.needsSql ? (
+            <GuestPagesSqlPaste setup={process.env.NEXT_PUBLIC_APP_ENV !== "live"} />
+          ) : catalog.failed ? (
+            <p className="card">Challenges could not be loaded. Refresh and try again.</p>
+          ) : (
+            <div className="challenge-catalog">
+              <FindMissions missions={catalog.missions} enrollments={[]} scores={reviews.items} />
+            </div>
+          )}
+          <MedicalDisclaimer />
+        </div>
+      );
+    }
+
+    const sample = sampleDashboard();
+    const today = seasonToday();
+    const seasonView = dashboardSeasonHome(seasons.seasons, [], today, {}, {
+      bpBaselineDays: seasons.config.bpBaselineDays,
+      bpFinishDays: seasons.config.bpFinishDays,
+    });
+    const nextSeason = seasons.failed ? null : nextSeasonCountdown(seasons.seasons, today);
 
     return (
       <div className="dash">
-        {catalog.failed ? (
-          <p className="card">Challenges could not be loaded. Refresh and try again.</p>
-        ) : (
-          <div className="challenge-catalog">
-            <FindMissions
-              missions={catalog.missions}
-              enrollments={[]}
-              scores={reviews.items}
-            />
-          </div>
-        )}
+        <Suspense fallback={<p className="card">Loading challenges…</p>}>
+          <MissionsDashboard
+            preview
+            focus={sample.focus}
+            readings={sample.readings}
+            standing={{ needsSql: false, failed: false, standing: sample.standing }}
+            seasonHome={{
+              joined: seasonView.joined,
+              joinHref: seasonView.joinHref,
+              joinLabel: seasonView.joinLabel,
+              showJoin: seasonView.showJoin,
+              failed: seasons.failed,
+              nextLabel: nextSeason?.label ?? null,
+              enrollmentOpen: seasonView.enrollmentOpen,
+              registrationOpensLabel: seasonView.registrationOpensLabel,
+              pendingSql: (seasons.needsSql || seasons.needsCalendarSql) && seasons.seasons.length === 0,
+            }}
+            missions={catalog.missions}
+            enrollments={sample.enrollments}
+            scores={reviews.items}
+            needsSql={false}
+            initialView="mine"
+            asOf={sample.asOf}
+            today={sample.today}
+            username={sample.username}
+            unitPreference={sample.unitPreference}
+            localEvents={emptyLocalBoard()}
+          />
+        </Suspense>
         <MedicalDisclaimer />
       </div>
     );

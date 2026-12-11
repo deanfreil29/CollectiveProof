@@ -1,7 +1,7 @@
 import { isAtLeast18, parseIsoDate } from "@/lib/auth/age";
+import { parseEmail } from "@/lib/auth/email";
 
 const USERNAME = /^[A-Za-z0-9_]{3,20}$/;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export type SignupField = "username" | "email" | "password" | "dateOfBirth";
 
@@ -10,7 +10,12 @@ export type SignupValues = {
   email: string;
   password: string;
   dateOfBirth: string;
+  leaderboardOptOut: boolean;
 };
+
+export function asCheckbox(value: unknown) {
+  return value === true || value === "true" || value === "on" || value === "1" || value === "yes";
+}
 
 export type FieldParse<T> =
   | { ok: true; value: T }
@@ -33,6 +38,7 @@ export function parseSignup(input: {
   email?: unknown;
   password?: unknown;
   dateOfBirth?: unknown;
+  leaderboardOptOut?: unknown;
 }): FieldParse<SignupValues> {
   const username = typeof input.username === "string" ? input.username.trim() : "";
 
@@ -44,10 +50,10 @@ export function parseSignup(input: {
     };
   }
 
-  const email = typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
+  const email = parseEmail(input.email);
 
-  if (!EMAIL.test(email) || email.length > 254) {
-    return { ok: false, field: "email", message: "Enter a valid email address." };
+  if (!email.ok) {
+    return { ok: false, field: "email", message: email.message };
   }
 
   const password = typeof input.password === "string" ? input.password : "";
@@ -63,7 +69,16 @@ export function parseSignup(input: {
     return { ok: false, field: "dateOfBirth", message: dateMessage };
   }
 
-  return { ok: true, value: { username, email, password, dateOfBirth } };
+  return {
+    ok: true,
+    value: {
+      username,
+      email: email.value,
+      password,
+      dateOfBirth,
+      leaderboardOptOut: asCheckbox(input.leaderboardOptOut),
+    },
+  };
 }
 
 export function parseLogin(input: { identifier?: unknown; password?: unknown }):

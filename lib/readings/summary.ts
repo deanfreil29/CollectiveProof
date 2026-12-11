@@ -91,9 +91,18 @@ function deltaText(recent: number, previous: number, label: string) {
     return null;
   }
 
-  const delta = Math.round((recent - previous) * 10) / 10;
-  const sign = delta > 0 ? "+" : delta < 0 ? "−" : "";
-  return `${label} ${sign}${formatReadingNumber(Math.abs(delta))}`;
+  const delta = Math.round(recent - previous);
+  const amount = formatReadingNumber(Math.abs(delta));
+
+  if (delta < 0) {
+    return `${label} Down ${amount} mmHg`;
+  }
+
+  if (delta > 0) {
+    return `${label} Up ${amount} mmHg`;
+  }
+
+  return `${label} no change`;
 }
 
 export type PressureSummary = {
@@ -129,7 +138,7 @@ export function pressureSummary(readings: SummaryReading[], now: number): Pressu
     averaged,
     text,
     weeklyChange: changes.length > 0 ? changes.join(" · ") : null,
-    weeklyDelta: deltas.length > 0 ? `${deltas.join(" · ")} mmHg` : null,
+    weeklyDelta: deltas.length > 0 ? deltas.join(" · ") : null,
   };
 }
 

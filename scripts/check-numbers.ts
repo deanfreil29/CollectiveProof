@@ -27,7 +27,7 @@ const pressure = pressureSummary(
 assert.equal(pressure.averaged, true);
 assert.equal(pressure.text, "135/85");
 assert.equal(pressure.weeklyChange, "Systolic −12.9% · Diastolic +6.3%");
-assert.equal(pressure.weeklyDelta, "Systolic −20 · Diastolic +5 mmHg");
+assert.equal(pressure.weeklyDelta, "Systolic Down 20 mmHg · Diastolic Up 5 mmHg");
 
 const singlePressure = pressureSummary(
   [

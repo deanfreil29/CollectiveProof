@@ -84,10 +84,11 @@ function asEntry(value: unknown, rankableByEntry: Map<string, boolean>): SeasonE
   };
 }
 
-export async function loadSeasonBundle() {
+export async function loadSeasonBundle(options?: { publicOnly?: boolean }) {
+  const publicOnly = options?.publicOnly === true;
   const { supabase } = await createClient();
-  const ensured = await supabase.rpc("ensure_calendar_seasons");
-  const needsCalendarSql = missingCalendarSeasonSql(ensured.error);
+  const ensured = publicOnly ? { error: null } : await supabase.rpc("ensure_calendar_seasons");
+  const needsCalendarSql = publicOnly ? false : missingCalendarSeasonSql(ensured.error);
   const [seasons, entries, config, scores] = await Promise.all([
     supabase
       .from("seasons")
@@ -95,13 +96,24 @@ export async function loadSeasonBundle() {
         "id, slug, name, registration_opens, starts_on, ends_on, ldl_finish_window_start, ldl_finish_window_end, official_results_on",
       )
       .order("starts_on", { ascending: true }),
-    supabase.from("season_entries").select("id, season_id, condition, bib_number"),
+    publicOnly
+      ? Promise.resolve({ data: [] as { id: string; season_id: string; condition: string; bib_number: number }[], error: null })
+      : supabase.from("season_entries").select("id, season_id, condition, bib_number"),
     supabase.from("season_config").select("key, value"),
-    supabase.from("season_scores").select("season_entry_id, rankable"),
+    publicOnly
+      ? Promise.resolve({ data: [] as { season_entry_id: string; rankable: boolean }[], error: null })
+      : supabase.from("season_scores").select("season_entry_id, rankable"),
   ]);
   const error = seasons.error ?? entries.error ?? config.error ?? scores.error;
+  const denied =
+    publicOnly &&
+    Boolean(
+      [seasons.error, config.error].some(
+        (item) => item?.code === "42501" || /permission denied/i.test(item?.message ?? ""),
+      ),
+    );
 
-  if (missingSeasonSql(error)) {
+  if (missingSeasonSql(error) || denied) {
     return {
       needsSql: true as const,
       needsCalendarSql,

@@ -1,16 +1,29 @@
 import type { Metadata } from "next";
 
-import { AccountGate } from "@/components/account-gate";
 import { ProofLeaderboard } from "@/components/proof-leaderboard";
 import { ReviewBoard } from "@/components/review-board";
+import { GuestPagesSqlPaste, PublicBrowseSqlPaste } from "@/components/sql-paste";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
 import { homeChallengeCopy } from "@/lib/missions/home-card";
 import { loadMissionHome } from "@/lib/missions/load";
 import { loadMissionDirectReviews, loadProofLeaders, loadReviewCatalog } from "@/lib/reviews/load";
-import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 
-export const metadata: Metadata = { title: "Proof Board" };
+const live = process.env.NEXT_PUBLIC_APP_ENV === "live";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const catalog = await loadReviewCatalog();
+  const names = catalog.items.slice(0, 8).map((item) => item.name);
+  const description = names.length
+    ? `Proof Board summary scores for ${names.join(", ")}.`
+    : "Community challenge scores, science grades, and the Proof Board leader board.";
+
+  return {
+    title: "Proof Board",
+    description,
+    robots: live ? { index: true, follow: true } : { index: false, follow: false },
+  };
+}
 
 export default async function ReviewsPage({
   searchParams,
@@ -19,31 +32,24 @@ export default async function ReviewsPage({
 }) {
   const session = await getSessionState();
   const query = await searchParams;
-
-  if (session.status === "anonymous") {
-    return (
-      <AccountGate
-        title="Log in to open the Proof Board"
-        detail="Ratings and your standing need an account."
-        next="/reviews"
-      />
-    );
-  }
-
+  const guest = session.status === "anonymous";
+  const setup = !live;
   const focus = session.status === "ready" ? session.profile.focus : null;
   const unitPreference = session.status === "ready" ? session.profile.unit_preference : "mg_dl";
   const reviewId = typeof query.review === "string" ? query.review : null;
   const home = session.status === "ready" ? await loadMissionHome() : { enrollments: [] };
-  const finished = home.enrollments
-    .filter((mission) => homeChallengeCopy(mission).done)
-    .map((mission) => ({
-      enrollmentId: mission.id,
-      missionId: mission.missionId,
-      slug: mission.slug,
-      name: mission.name,
-      target: mission.target,
-      conditions: mission.conditions,
-    }));
+  const finished = guest
+    ? []
+    : home.enrollments
+        .filter((mission) => homeChallengeCopy(mission).done)
+        .map((mission) => ({
+          enrollmentId: mission.id,
+          missionId: mission.missionId,
+          slug: mission.slug,
+          name: mission.name,
+          target: mission.target,
+          conditions: mission.conditions,
+        }));
   const open = finished.find((mission) => mission.enrollmentId === reviewId) ?? null;
   const mine = open ? (await loadMissionDirectReviews(open.missionId)).mine : null;
   const [catalog, leaders] = await Promise.all([
@@ -55,8 +61,8 @@ export default async function ReviewsPage({
     })),
   ]);
 
-  if (catalog.needsSql) {
-    return <p className="card">{MEMBER_UNAVAILABLE}</p>;
+  if (catalog.needsSql || (guest && catalog.items.length === 0 && !catalog.failed)) {
+    return guest ? <GuestPagesSqlPaste setup={setup} /> : <PublicBrowseSqlPaste setup={setup} />;
   }
 
   if (catalog.failed) {
@@ -76,6 +82,7 @@ export default async function ReviewsPage({
           reviewId={open?.enrollmentId ?? null}
           unitPreference={unitPreference}
           existing={mine}
+          guest={guest}
         />
       </div>
       <MedicalDisclaimer />
