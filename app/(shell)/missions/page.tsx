@@ -121,7 +121,7 @@ export default async function MissionsPage({
       recover(loadMissionHome(), { needsSql: false, missions: [], enrollments: [] }),
       recover(loadReviewCatalog(), { needsSql: false, failed: true, items: [] }),
       recover(loadMyStanding(), { needsSql: false, failed: true, standing: null }),
-      recover(loadSeasonBundle(), {
+      recover(loadSeasonBundle({ skipEnsure: true }), {
         needsSql: false,
         needsCalendarSql: false,
         failed: true,
@@ -151,36 +151,51 @@ export default async function MissionsPage({
           .order("measured_at", { ascending: false })
           .limit(200)
       : null;
-    const readings = ((plain ? plain.data : withPrivacy.data) ?? []) as ReadingRow[];
+    const readings = asReadingRows(plain ? plain.data : withPrivacy.data);
+    const dashboard = jsonPlain({
+      focus: session.profile.focus,
+      readings,
+      standing,
+      seasonHome: {
+        joined: seasonView.joined,
+        joinHref: seasonView.joinHref,
+        joinLabel: seasonView.joinLabel,
+        showJoin: seasonView.showJoin,
+        failed: seasons.failed,
+        nextLabel: nextSeason?.label ?? null,
+        enrollmentOpen: seasonView.enrollmentOpen,
+        registrationOpensLabel: seasonView.registrationOpensLabel,
+        pendingSql: (seasons.needsSql || seasons.needsCalendarSql) && seasons.seasons.length === 0,
+      },
+      missions: home.missions,
+      enrollments: home.enrollments,
+      scores: catalog.items,
+      needsSql: home.needsSql,
+      asOf: new Date().toISOString(),
+      today,
+      username: session.profile.username || "",
+      unitPreference: session.profile.unit_preference,
+      localEvents,
+    });
 
     return (
       <div className="dash">
         <Suspense fallback={<p className="card">Loading challenges…</p>}>
         <MissionsDashboard
-          focus={session.profile.focus}
-          readings={readings}
-          standing={standing}
-          seasonHome={{
-            joined: seasonView.joined,
-            joinHref: seasonView.joinHref,
-            joinLabel: seasonView.joinLabel,
-            showJoin: seasonView.showJoin,
-            failed: seasons.failed,
-            nextLabel: nextSeason?.label ?? null,
-            enrollmentOpen: seasonView.enrollmentOpen,
-            registrationOpensLabel: seasonView.registrationOpensLabel,
-            pendingSql: (seasons.needsSql || seasons.needsCalendarSql) && seasons.seasons.length === 0,
-          }}
-          missions={home.missions}
-          enrollments={home.enrollments}
-          scores={catalog.items}
-          needsSql={home.needsSql}
+          focus={dashboard.focus}
+          readings={dashboard.readings}
+          standing={dashboard.standing}
+          seasonHome={dashboard.seasonHome}
+          missions={dashboard.missions}
+          enrollments={dashboard.enrollments}
+          scores={dashboard.scores}
+          needsSql={dashboard.needsSql}
           initialView={initialView}
-          asOf={new Date().toISOString()}
-          today={today}
-          username={session.profile.username}
-          unitPreference={session.profile.unit_preference}
-          localEvents={localEvents}
+          asOf={dashboard.asOf}
+          today={dashboard.today}
+          username={dashboard.username}
+          unitPreference={dashboard.unitPreference}
+          localEvents={dashboard.localEvents}
         />
         </Suspense>
         <MedicalDisclaimer />
@@ -197,9 +212,77 @@ export default async function MissionsPage({
   }
 }
 
-function recover<T>(promise: Promise<T>, fallback: T) {
-  return promise.catch((error) => {
-    console.error(error);
-    return fallback;
+function recover<T>(promise: Promise<T>, fallback: T, ms = 6000) {
+  return new Promise<T>((resolve) => {
+    const timer = setTimeout(() => {
+      console.error("dashboard loader timed out");
+      resolve(fallback);
+    }, ms);
+
+    promise
+      .then((value) => {
+        clearTimeout(timer);
+        resolve(value);
+      })
+      .catch((error) => {
+        clearTimeout(timer);
+        console.error(error);
+        resolve(fallback);
+      });
   });
+}
+
+function jsonPlain<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
+function asReadingRows(value: unknown): ReadingRow[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return value.flatMap((row) => {
+    if (!row || typeof row !== "object") {
+      return [];
+    }
+
+    const item = row as Record<string, unknown>;
+
+    if (typeof item.metric !== "string" || typeof item.unit !== "string") {
+      return [];
+    }
+
+    const raw = item.value;
+    const readingValue = typeof raw === "number" || typeof raw === "string" ? raw : null;
+
+    if (readingValue === null || (typeof readingValue === "number" && !Number.isFinite(readingValue))) {
+      return [];
+    }
+
+    return [
+      {
+        metric: item.metric,
+        value: readingValue,
+        unit: item.unit,
+        measured_at: measuredAt(item.measured_at),
+        keep_private: item.keep_private === true,
+      },
+    ];
+  });
+}
+
+function measuredAt(value: unknown) {
+  if (typeof value === "string" && value) {
+    return value;
+  }
+
+  if (value && typeof value === "object" && "toISOString" in value && typeof (value as { toISOString?: unknown }).toISOString === "function") {
+    try {
+      return (value as { toISOString: () => string }).toISOString();
+    } catch {
+      return undefined;
+    }
+  }
+
+  return undefined;
 }

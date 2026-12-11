@@ -30,7 +30,12 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  await supabase.auth.getUser();
+  try {
+    await supabase.auth.getUser();
+  } catch (error) {
+    console.error("auth session refresh failed", error);
+  }
+
   return response;
 }
 

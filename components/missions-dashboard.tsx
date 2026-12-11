@@ -9,6 +9,7 @@ import { FindMissions } from "@/components/find-missions";
 import { LocalEvents } from "@/components/local-events";
 import { MissionWelcome } from "@/components/mission-welcome";
 import { MyMissions } from "@/components/my-missions";
+import { RenderBoundary } from "@/components/render-boundary";
 import type { LocalBoard } from "@/lib/events/types";
 import { NumbersCard, type ReadingRow } from "@/components/numbers-card";
 import { RankCard } from "@/components/rank-card";
@@ -21,6 +22,76 @@ import type { ProofStanding, ReviewListItem } from "@/lib/reviews/types";
 type MissionView = "mine" | "find" | "local";
 
 export function MissionsDashboard({
+  focus,
+  readings,
+  standing,
+  seasonHome,
+  missions,
+  enrollments,
+  scores = [],
+  needsSql,
+  initialView = "mine",
+  asOf,
+  today,
+  username,
+  unitPreference,
+  localEvents,
+  preview = false,
+}: {
+  focus: "blood_pressure" | "cholesterol" | "both" | null;
+  readings: ReadingRow[];
+  standing: {
+    needsSql: boolean;
+    failed: boolean;
+    standing: ProofStanding | null;
+  };
+  seasonHome: {
+    joined: DashboardSeason[];
+    joinHref: string;
+    joinLabel: string;
+    showJoin: boolean;
+    failed: boolean;
+    nextLabel: string | null;
+    enrollmentOpen: boolean;
+    registrationOpensLabel: string | null;
+    pendingSql: boolean;
+  };
+  missions: CatalogMission[];
+  enrollments: MemberMission[];
+  scores?: ReviewListItem[];
+  needsSql: boolean;
+  initialView?: MissionView;
+  asOf: string;
+  today: string;
+  username: string;
+  unitPreference: "mg_dl" | "mmol_l";
+  localEvents: LocalBoard;
+  preview?: boolean;
+}) {
+  return (
+    <RenderBoundary fallback={<p className="card">Your dashboard could not be loaded. Refresh and try again.</p>}>
+      <MissionsDashboardView
+        focus={focus}
+        readings={Array.isArray(readings) ? readings : []}
+        standing={standing}
+        seasonHome={seasonHome}
+        missions={Array.isArray(missions) ? missions : []}
+        enrollments={Array.isArray(enrollments) ? enrollments : []}
+        scores={Array.isArray(scores) ? scores : []}
+        needsSql={needsSql}
+        initialView={initialView}
+        asOf={asOf}
+        today={today}
+        username={username || ""}
+        unitPreference={unitPreference}
+        localEvents={localEvents}
+        preview={preview}
+      />
+    </RenderBoundary>
+  );
+}
+
+function MissionsDashboardView({
   focus,
   readings,
   standing,

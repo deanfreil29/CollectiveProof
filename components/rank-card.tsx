@@ -28,25 +28,30 @@ export function RankCard({
 }
 
 function StandingBody({ standing }: { standing: ProofStanding }) {
+  const optedOut = standing.leaderboardOptOut === true;
+  const rank = standing.rank ?? null;
+  const total = Number(standing.total) || 0;
+  const score = Number(standing.score) || 0;
+
   return (
     <>
       <p className="standing-place">
-        {standing.leaderboardOptOut
+        {optedOut
           ? "Off the leaderboard"
-          : standing.rank === null
+          : rank === null
             ? "Not ranked yet"
-            : `# ${standing.rank} of ${standing.total}`}
+            : `# ${rank} of ${total}`}
         <span className="standing-points">
-          {standing.score} {standing.score === 1 ? "point" : "points"}
+          {score} {score === 1 ? "point" : "points"}
         </span>
       </p>
-      {standing.leaderboardOptOut ? (
+      {optedOut ? (
         <p className="standing-meta">
           Your username is hidden on the Proof Board. Shared readings still count in community totals.{" "}
           <Link href="/settings">Change this in Settings</Link>
         </p>
-      ) : standing.rank === null ? (
-        <p className="standing-meta">{rankedMembers(standing.total)}</p>
+      ) : rank === null ? (
+        <p className="standing-meta">{rankedMembers(total)}</p>
       ) : null}
       <StandingBadges badges={standing} layout="grid" />
       <Link className="standing-link" href="/reviews">

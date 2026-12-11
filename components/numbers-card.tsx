@@ -27,10 +27,11 @@ export function NumbersCard({
   challenges: { id: string; name: string; target: string }[];
   locked?: boolean;
 }) {
+  const rows = Array.isArray(readings) ? readings : [];
   const now = new Date(asOf).getTime();
-  const alerts = readingAlerts(readings, condition);
-  const pressure = pressureSummary(readings, now);
-  const lipids = cholesterolSummary(readings, unitPreference);
+  const alerts = readingAlerts(rows, condition);
+  const pressure = pressureSummary(rows, now);
+  const lipids = cholesterolSummary(rows, unitPreference);
   const singleLipid = lipids.rows.length === 1 ? lipids.rows[0] : null;
   const logButton = useRef<HTMLButtonElement>(null);
   const logName = condition === "blood_pressure" ? "blood pressure" : "cholesterol";
@@ -135,7 +136,7 @@ export function NumbersCard({
             ) : null}
           </div>
         )}
-        <ReadingHistory condition={condition} readings={readings} asOf={asOf} />
+        <ReadingHistory condition={condition} readings={rows} asOf={asOf} />
         {locked ? (
           <Link className="btn-primary" href={signup}>
             + Add reading
@@ -145,7 +146,7 @@ export function NumbersCard({
             condition={condition}
             unitPreference={unitPreference}
             challenges={challenges}
-            readings={readings}
+            readings={rows}
             buttonRef={logButton}
             label="+ Add reading"
             title="Add reading"
