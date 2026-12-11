@@ -16,6 +16,7 @@ import { loadPublicCatalog } from "@/lib/missions/public";
 import { sampleDashboard } from "@/lib/preview/dashboard";
 import { loadMyStanding, loadReviewCatalog } from "@/lib/reviews/load";
 import { nextSeasonCountdown } from "@/lib/seasons/countdown";
+import { emptySeasonConfig } from "@/lib/seasons/config";
 import { loadSeasonBundle } from "@/lib/seasons/load";
 import { dashboardSeasonHome, seasonToday } from "@/lib/seasons/rules";
 import { createClient } from "@/lib/supabase/server";
@@ -113,67 +114,92 @@ export default async function MissionsPage({
   }
 
   const initialView = params.view === "find" || params.view === "local" ? params.view : "mine";
-  const [{ supabase }, home, catalog, standing, seasons, localEvents, cohorts] = await Promise.all([
-    createClient(),
-    loadMissionHome(),
-    loadReviewCatalog(),
-    loadMyStanding(),
-    loadSeasonBundle(),
-    loadLocalEvents(),
-    loadSeasonCohorts(),
-  ]);
-  const today = seasonToday();
-  const cohortMap = Object.fromEntries(cohorts.cohorts.map((row) => [row.seasonId, row.enrolled]));
-  const seasonView = dashboardSeasonHome(seasons.seasons, seasons.entries, today, cohortMap, {
-    bpBaselineDays: seasons.config.bpBaselineDays,
-    bpFinishDays: seasons.config.bpFinishDays,
-  });
-  const nextSeason = seasons.failed ? null : nextSeasonCountdown(seasons.seasons, today);
-  const withPrivacy = await supabase
-    .from("readings")
-    .select("metric, value, unit, measured_at, keep_private")
-    .order("measured_at", { ascending: false })
-    .limit(200);
-  const plain = withPrivacy.error
-    ? await supabase
-        .from("readings")
-        .select("metric, value, unit, measured_at")
-        .order("measured_at", { ascending: false })
-        .limit(200)
-    : null;
-  const readings = ((plain ? plain.data : withPrivacy.data) ?? []) as ReadingRow[];
 
-  return (
-    <div className="dash">
-      <Suspense fallback={<p className="card">Loading challenges…</p>}>
-      <MissionsDashboard
-        focus={session.profile.focus}
-        readings={readings}
-        standing={standing}
-        seasonHome={{
-          joined: seasonView.joined,
-          joinHref: seasonView.joinHref,
-          joinLabel: seasonView.joinLabel,
-          showJoin: seasonView.showJoin,
-          failed: seasons.failed,
-          nextLabel: nextSeason?.label ?? null,
-          enrollmentOpen: seasonView.enrollmentOpen,
-          registrationOpensLabel: seasonView.registrationOpensLabel,
-          pendingSql: (seasons.needsSql || seasons.needsCalendarSql) && seasons.seasons.length === 0,
-        }}
-        missions={home.missions}
-        enrollments={home.enrollments}
-        scores={catalog.items}
-        needsSql={home.needsSql}
-        initialView={initialView}
-        asOf={new Date().toISOString()}
-        today={today}
-        username={session.profile.username}
-        unitPreference={session.profile.unit_preference}
-        localEvents={localEvents}
-      />
-      </Suspense>
-      <MedicalDisclaimer />
-    </div>
-  );
+  try {
+    const [{ supabase }, home, catalog, standing, seasons, localEvents, cohorts] = await Promise.all([
+      createClient(),
+      recover(loadMissionHome(), { needsSql: false, missions: [], enrollments: [] }),
+      recover(loadReviewCatalog(), { needsSql: false, failed: true, items: [] }),
+      recover(loadMyStanding(), { needsSql: false, failed: true, standing: null }),
+      recover(loadSeasonBundle(), {
+        needsSql: false,
+        needsCalendarSql: false,
+        failed: true,
+        seasons: [],
+        entries: [],
+        config: emptySeasonConfig(),
+      }),
+      recover(loadLocalEvents(), emptyLocalBoard()),
+      recover(loadSeasonCohorts(), { needsSql: false, failed: true, cohorts: [], message: null }),
+    ]);
+    const today = seasonToday();
+    const cohortMap = Object.fromEntries(cohorts.cohorts.map((row) => [row.seasonId, row.enrolled]));
+    const seasonView = dashboardSeasonHome(seasons.seasons, seasons.entries, today, cohortMap, {
+      bpBaselineDays: seasons.config.bpBaselineDays,
+      bpFinishDays: seasons.config.bpFinishDays,
+    });
+    const nextSeason = seasons.failed ? null : nextSeasonCountdown(seasons.seasons, today);
+    const withPrivacy = await supabase
+      .from("readings")
+      .select("metric, value, unit, measured_at, keep_private")
+      .order("measured_at", { ascending: false })
+      .limit(200);
+    const plain = withPrivacy.error
+      ? await supabase
+          .from("readings")
+          .select("metric, value, unit, measured_at")
+          .order("measured_at", { ascending: false })
+          .limit(200)
+      : null;
+    const readings = ((plain ? plain.data : withPrivacy.data) ?? []) as ReadingRow[];
+
+    return (
+      <div className="dash">
+        <Suspense fallback={<p className="card">Loading challenges…</p>}>
+        <MissionsDashboard
+          focus={session.profile.focus}
+          readings={readings}
+          standing={standing}
+          seasonHome={{
+            joined: seasonView.joined,
+            joinHref: seasonView.joinHref,
+            joinLabel: seasonView.joinLabel,
+            showJoin: seasonView.showJoin,
+            failed: seasons.failed,
+            nextLabel: nextSeason?.label ?? null,
+            enrollmentOpen: seasonView.enrollmentOpen,
+            registrationOpensLabel: seasonView.registrationOpensLabel,
+            pendingSql: (seasons.needsSql || seasons.needsCalendarSql) && seasons.seasons.length === 0,
+          }}
+          missions={home.missions}
+          enrollments={home.enrollments}
+          scores={catalog.items}
+          needsSql={home.needsSql}
+          initialView={initialView}
+          asOf={new Date().toISOString()}
+          today={today}
+          username={session.profile.username}
+          unitPreference={session.profile.unit_preference}
+          localEvents={localEvents}
+        />
+        </Suspense>
+        <MedicalDisclaimer />
+      </div>
+    );
+  } catch (error) {
+    console.error("signed-in dashboard failed", error);
+    return (
+      <div className="dash">
+        <p className="card">Your dashboard could not be loaded. Refresh and try again.</p>
+        <MedicalDisclaimer />
+      </div>
+    );
+  }
+}
+
+function recover<T>(promise: Promise<T>, fallback: T) {
+  return promise.catch((error) => {
+    console.error(error);
+    return fallback;
+  });
 }

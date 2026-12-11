@@ -9,7 +9,7 @@ export function AccountMenu({ username, staff = false }: { username: string; sta
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
-  const initial = username.slice(0, 1).toUpperCase();
+  const initial = ((username ?? "").trim() || "?").slice(0, 1).toUpperCase();
 
   useEffect(() => {
     if (!open) {
