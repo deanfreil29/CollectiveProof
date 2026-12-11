@@ -7,6 +7,15 @@ import { zipPoint } from "@/lib/events/zip";
 import { createClient } from "@/lib/supabase/server";
 
 export async function loadLocalEvents(): Promise<LocalBoard> {
+  try {
+    return await loadLocalEventsBoard();
+  } catch (error) {
+    console.error("local events could not be loaded", error);
+    return emptyLocalBoard();
+  }
+}
+
+async function loadLocalEventsBoard(): Promise<LocalBoard> {
   const { supabase } = await createClient();
   const {
     data: { user },

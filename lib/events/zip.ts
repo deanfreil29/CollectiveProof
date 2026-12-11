@@ -7,8 +7,13 @@ let table: Record<string, [number, number]> | null = null;
 
 function centroids() {
   if (!table) {
-    const raw = readFileSync(join(process.cwd(), "lib/events/zip-centroids.json"), "utf8");
-    table = JSON.parse(raw) as Record<string, [number, number]>;
+    try {
+      const raw = readFileSync(join(process.cwd(), "lib/events/zip-centroids.json"), "utf8");
+      table = JSON.parse(raw) as Record<string, [number, number]>;
+    } catch (error) {
+      console.error("zip centroids could not be read", error);
+      table = {};
+    }
   }
 
   return table;
