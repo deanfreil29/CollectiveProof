@@ -6,6 +6,7 @@ export const LEARN_SQL_MESSAGE =
 export const learnSections = [
   { id: "diet", label: "Diet" },
   { id: "lifestyle", label: "Lifestyle" },
+  { id: "supplements", label: "Supplements" },
   { id: "medications", label: "Medications" },
   { id: "procedures", label: "Procedures" },
 ] as const;

@@ -1,3 +1,5 @@
+import { SEASONS_VISIBLE } from "@/lib/seasons/visible";
+
 export function safeReturnPath(value: unknown) {
   if (typeof value !== "string") {
     return null;
@@ -19,6 +21,10 @@ export function safeReturnPath(value: unknown) {
   const pathname = path.split(/[?#]/)[0] ?? "";
 
   if (!/^\/(missions|learn|reviews|seasons|ldl|bp|tg|apob|hdl|lpa)(\/[a-z0-9-]+)*\/?$/.test(pathname)) {
+    return null;
+  }
+
+  if (!SEASONS_VISIBLE && pathname.startsWith("/seasons")) {
     return null;
   }
 

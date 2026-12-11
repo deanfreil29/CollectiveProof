@@ -1,22 +1,24 @@
 import type { Metadata } from "next";
 
-import { ProofLeaderboard } from "@/components/proof-leaderboard";
 import { ReviewBoard } from "@/components/review-board";
 import { GuestPagesSqlPaste, PublicBrowseSqlPaste } from "@/components/sql-paste";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
 import { homeChallengeCopy } from "@/lib/missions/home-card";
 import { loadMissionHome } from "@/lib/missions/load";
-import { loadMissionDirectReviews, loadProofLeaders, loadReviewCatalog } from "@/lib/reviews/load";
+import { loadMissionDirectReviews, loadReviewCatalog } from "@/lib/reviews/load";
+import { presentProofCatalog } from "@/lib/reviews/medications";
 
 const live = process.env.NEXT_PUBLIC_APP_ENV === "live";
 
 export async function generateMetadata(): Promise<Metadata> {
   const catalog = await loadReviewCatalog();
-  const names = catalog.items.slice(0, 8).map((item) => item.name);
+  const names = presentProofCatalog(catalog.items)
+    .slice(0, 8)
+    .map((item) => item.name);
   const description = names.length
     ? `Proof Board summary scores for ${names.join(", ")}.`
-    : "Community challenge scores, science grades, and the Proof Board leader board.";
+    : "Community challenge scores and science grades.";
 
   return {
     title: "Proof Board",
@@ -52,14 +54,7 @@ export default async function ReviewsPage({
         }));
   const open = finished.find((mission) => mission.enrollmentId === reviewId) ?? null;
   const mine = open ? (await loadMissionDirectReviews(open.missionId)).mine : null;
-  const [catalog, leaders] = await Promise.all([
-    loadReviewCatalog(),
-    loadProofLeaders().catch(() => ({
-      needsSql: false as const,
-      failed: true as const,
-      rows: [],
-    })),
-  ]);
+  const catalog = await loadReviewCatalog();
 
   if (catalog.needsSql || (guest && catalog.items.length === 0 && !catalog.failed)) {
     return guest ? <GuestPagesSqlPaste setup={setup} /> : <PublicBrowseSqlPaste setup={setup} />;
@@ -71,20 +66,15 @@ export default async function ReviewsPage({
 
   return (
     <div className="stack proof-page">
-      <div className="proof-layout">
-        <div className="stack">
-          <ProofLeaderboard rows={leaders.rows} needsSql={leaders.needsSql} failed={leaders.failed} />
-        </div>
-        <ReviewBoard
-          focus={focus}
-          items={catalog.items}
-          finished={finished}
-          reviewId={open?.enrollmentId ?? null}
-          unitPreference={unitPreference}
-          existing={mine}
-          guest={guest}
-        />
-      </div>
+      <ReviewBoard
+        focus={focus}
+        items={presentProofCatalog(catalog.items)}
+        finished={finished}
+        reviewId={open?.enrollmentId ?? null}
+        unitPreference={unitPreference}
+        existing={mine}
+        guest={guest}
+      />
       <MedicalDisclaimer />
     </div>
   );

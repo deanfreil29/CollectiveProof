@@ -13,10 +13,6 @@ export function ProofLeaderboard({
   return (
     <aside className="leader-card" aria-label="Leader board">
       <h2>Leader board</h2>
-      <p className="leader-note">
-        Top 10 by points. Lab values and badges stay off this board. You can opt out in Settings; that does
-        not remove shared readings from community totals.
-      </p>
       {needsSql ? <p className="leader-status">{MEMBER_UNAVAILABLE}</p> : null}
       {failed ? <p className="leader-status">Ranks could not be loaded. Refresh and try again.</p> : null}
       {!needsSql && !failed && rows.length === 0 ? (

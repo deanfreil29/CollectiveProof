@@ -90,19 +90,19 @@ export function ReadingHistory({
   }
 
   const historyName = condition === "blood_pressure" ? "View blood pressure history" : "View LDL history";
-  const pressureCaption = sparkPoints.length > 0 ? "Last 14 days · mmHg" : "No blood pressure readings in the last 14 days";
-  const pressureLabel = pressure?.weeklyDelta
-    ? `${historyName}. ${pressure.weeklyDelta} versus last week. ${pressureCaption}`
-    : `${historyName}. ${pressureCaption}`;
-  const sparkCaption =
-    sparkPoints.length > 0
-      ? `Last 14 days · ${sparkScale}`
-      : "No LDL readings in the last 14 days";
-  const sparkLabel = sparkChange
-    ? `${historyName}. LDL ${sparkReading}, ${sparkChange.text}. ${sparkCaption}`
-    : sparkReading
-      ? `${historyName}. LDL ${sparkReading}. ${sparkCaption}`
-      : `${historyName}. LDL. ${sparkCaption}`;
+  const pressureCaption = sparkPoints.length > 0 ? null : "No blood pressure readings in the last 14 days";
+  const pressureLabel = [historyName, pressure?.weeklyDelta ? `${pressure.weeklyDelta} versus last week` : null, pressureCaption]
+    .filter(Boolean)
+    .join(". ");
+  const sparkCaption = sparkPoints.length > 0 ? null : "No LDL readings in the last 14 days";
+  const sparkLabel = [
+    historyName,
+    sparkReading ? `LDL ${sparkReading}` : "LDL",
+    sparkChange?.text,
+    sparkCaption,
+  ]
+    .filter(Boolean)
+    .join(". ");
 
   return (
     <>
@@ -113,7 +113,7 @@ export function ReadingHistory({
               <Sparkline points={sparkPoints} />
             </span>
           ) : null}
-          <span className="spark-caption">{pressureCaption}</span>
+          {pressureCaption ? <span className="spark-caption">{pressureCaption}</span> : null}
         </button>
       ) : (
         <button type="button" className="spark-button" aria-label={sparkLabel} onClick={show}>
@@ -124,7 +124,7 @@ export function ReadingHistory({
               {sparkChange ? <span className={`spark-change is-${sparkChange.tone}`}>{sparkChange.text}</span> : null}
             </span>
           ) : null}
-          <span className="spark-caption">{sparkCaption}</span>
+          {sparkCaption ? <span className="spark-caption">{sparkCaption}</span> : null}
         </button>
       )}
       <dialog

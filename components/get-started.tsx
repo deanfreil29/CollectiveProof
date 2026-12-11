@@ -7,6 +7,7 @@ import { LogReadingButton } from "@/components/log-reading-button";
 import { ReminderForm, StartMission } from "@/components/mission-controls";
 import type { CatalogMission } from "@/lib/missions/types";
 import type { DashboardSeason } from "@/lib/seasons/rules";
+import { SEASONS_VISIBLE } from "@/lib/seasons/visible";
 
 const picks = [
   "30-minute-daily-walk",
@@ -43,7 +44,8 @@ export function GetStarted({
 
   const [step, setStep] = useState(hasActive ? 2 : 1);
   const condition = focus === "cholesterol" ? "cholesterol" : "blood_pressure";
-  const needsBaseline = seasons.some((season) => season.nextReadingLabel?.toLowerCase().includes("baseline"));
+  const needsBaseline =
+    SEASONS_VISIBLE && seasons.some((season) => season.nextReadingLabel?.toLowerCase().includes("baseline"));
 
   useEffect(() => {
     if (hasActive && step === 1) {

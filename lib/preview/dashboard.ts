@@ -1,6 +1,6 @@
 import type { MemberMission } from "../missions/types.ts";
 import type { SummaryReading } from "../readings/summary.ts";
-import type { ProofStanding } from "../reviews/types.ts";
+import type { LeaderRow, ProofStanding } from "../reviews/types.ts";
 import { addUtcDays, seasonToday } from "../seasons/rules.ts";
 
 function dayStamp(day: string, hour = 16) {
@@ -17,6 +17,14 @@ function sampleReadings(today: string): SummaryReading[] {
     [8, 136, 84],
     [9, 138, 86],
   ];
+  const ldl: Array<[number, number]> = [
+    [0, 118],
+    [3, 120],
+    [7, 123],
+    [10, 126],
+    [13, 128],
+  ];
+  const latestPanel = dayStamp(today, 15);
 
   return [
     ...pressure.flatMap(([ago, systolic, diastolic]) => {
@@ -26,23 +34,39 @@ function sampleReadings(today: string): SummaryReading[] {
         { metric: "diastolic", value: diastolic, unit: "mmHg", measured_at: measured },
       ];
     }),
-    { metric: "ldl", value: 118, unit: "mg_dl", measured_at: dayStamp(addUtcDays(today, -14), 15) },
-    { metric: "hdl", value: 52, unit: "mg_dl", measured_at: dayStamp(addUtcDays(today, -14), 15) },
-    { metric: "triglycerides", value: 142, unit: "mg_dl", measured_at: dayStamp(addUtcDays(today, -14), 15) },
-    { metric: "total_cholesterol", value: 198, unit: "mg_dl", measured_at: dayStamp(addUtcDays(today, -14), 15) },
+    ...ldl.map(([ago, value]) => ({
+      metric: "ldl",
+      value,
+      unit: "mg_dl",
+      measured_at: dayStamp(addUtcDays(today, -ago), 15),
+    })),
+    { metric: "hdl", value: 52, unit: "mg_dl", measured_at: latestPanel },
+    { metric: "triglycerides", value: 142, unit: "mg_dl", measured_at: latestPanel },
+    { metric: "total_cholesterol", value: 198, unit: "mg_dl", measured_at: latestPanel },
   ];
 }
 
-function sampleEnrollment(today: string): MemberMission {
-  const started = addUtcDays(today, -11);
+function sampleEnrollment(
+  today: string,
+  spec: {
+    id: string;
+    slug: string;
+    name: string;
+    target: string;
+    startedAgo: number;
+    withYou: number;
+    logAgo: number[];
+  },
+): MemberMission {
+  const started = addUtcDays(today, -spec.startedAgo);
 
   return {
-    id: "preview-walk",
-    missionId: "preview-walk-mission",
-    slug: "30-minute-daily-walk",
-    name: "30-Minute Daily Walk",
-    target: "blood_pressure",
-    conditions: ["blood_pressure"],
+    id: spec.id,
+    missionId: `${spec.id}-mission`,
+    slug: spec.slug,
+    name: spec.name,
+    target: spec.target,
+    conditions: [spec.target],
     durationDays: 30,
     type: "science_backed",
     status: "active",
@@ -50,15 +74,97 @@ function sampleEnrollment(today: string): MemberMission {
     endedAt: null,
     share: true,
     resultTag: null,
-    logDates: [today, addUtcDays(today, -1), addUtcDays(today, -2), addUtcDays(today, -3)],
+    logDates: spec.logAgo.map((ago) => addUtcDays(today, -ago)),
     skipDates: [],
-    checkInWeeks: [1],
+    checkInWeeks: spec.startedAgo >= 7 ? [1] : [],
     privatePlan: null,
     milestoneCompletions: {},
-    withYou: 24,
-    checkedInToday: 1,
+    withYou: spec.withYou,
+    checkedInToday: spec.logAgo.includes(0) ? 1 : 0,
   };
 }
+
+function sampleEnrollments(today: string): MemberMission[] {
+  return [
+    sampleEnrollment(today, {
+      id: "preview-walk",
+      slug: "30-minute-daily-walk",
+      name: "30-Minute Daily Walk",
+      target: "blood_pressure",
+      startedAgo: 11,
+      withYou: 24,
+      logAgo: [0, 1, 2, 3],
+    }),
+    sampleEnrollment(today, {
+      id: "preview-psyllium",
+      slug: "psyllium-10g-a-day",
+      name: "Psyllium Husk 5-10 Grams",
+      target: "cholesterol",
+      startedAgo: 7,
+      withYou: 18,
+      logAgo: [0, 1, 3, 5],
+    }),
+    sampleEnrollment(today, {
+      id: "preview-dash",
+      slug: "build-a-dash-plate",
+      name: "Build a DASH Plate",
+      target: "blood_pressure",
+      startedAgo: 16,
+      withYou: 31,
+      logAgo: [0, 2, 4],
+    }),
+    sampleEnrollment(today, {
+      id: "preview-oats",
+      slug: "oats-every-morning",
+      name: "Eat More Oats or Barley",
+      target: "cholesterol",
+      startedAgo: 4,
+      withYou: 15,
+      logAgo: [0, 1],
+    }),
+    sampleEnrollment(today, {
+      id: "preview-sodium",
+      slug: "cut-sodium",
+      name: "Reduce Sodium",
+      target: "blood_pressure",
+      startedAgo: 21,
+      withYou: 22,
+      logAgo: [1, 2],
+    }),
+  ];
+}
+
+function sampleLeader(
+  rank: number,
+  username: string,
+  score: number,
+  extras: Partial<Pick<LeaderRow, "completed" | "challenges" | "bp" | "ldl" | "tg150">> = {},
+): LeaderRow {
+  return {
+    rank,
+    username,
+    score,
+    completion: extras.completed ?? 2,
+    challenges: extras.challenges ?? 3,
+    extraDays: 0,
+    completed: extras.completed ?? 2,
+    bp: extras.bp ?? "130",
+    ldl: extras.ldl ?? "none",
+    tg150: extras.tg150 ?? true,
+    apob100: false,
+    apob80: false,
+    apob65: false,
+  };
+}
+
+const sampleLeaders: LeaderRow[] = [
+  sampleLeader(1, "jordanwalks", 86, { completed: 4, challenges: 5, ldl: "100" }),
+  sampleLeader(2, "mx7fiber", 78, { completed: 3, challenges: 4 }),
+  sampleLeader(3, "nia_lee", 71, { completed: 3, challenges: 4, ldl: "100" }),
+  sampleLeader(4, "obq4821", 64, { completed: 2, challenges: 3 }),
+  sampleLeader(5, "step44", 57, { completed: 2, challenges: 3, bp: "140" }),
+  sampleLeader(6, "r3dashkit", 51, { completed: 1, challenges: 2, bp: "140", tg150: false }),
+];
 
 const sampleStanding: ProofStanding = {
   rank: 4,
@@ -88,7 +194,8 @@ export function sampleDashboard() {
     focus: "both" as const,
     unitPreference: "mg_dl" as const,
     readings: sampleReadings(today),
-    enrollments: [sampleEnrollment(today)],
+    enrollments: sampleEnrollments(today),
     standing: sampleStanding,
+    leaders: sampleLeaders,
   };
 }

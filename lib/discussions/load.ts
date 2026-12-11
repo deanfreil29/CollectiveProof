@@ -10,7 +10,12 @@ export function missingDiscussionSql(error: RpcError | null) {
     return false;
   }
 
-  return error.code === "PGRST202" || /list_challenge_posts|save_challenge_post|toggle_challenge_post_helpful|set_challenge_post_vote|update_challenge_post|delete_challenge_post|report_challenge_post|Could not find the function/i.test(error.message ?? "");
+  return (
+    error.code === "PGRST202" ||
+    /list_challenge_posts|list_public_challenge_posts|save_challenge_post|toggle_challenge_post_helpful|set_challenge_post_vote|update_challenge_post|delete_challenge_post|report_challenge_post|Could not find the function/i.test(
+      error.message ?? "",
+    )
+  );
 }
 
 export async function loadChallengePosts(missionId: string) {
@@ -26,6 +31,29 @@ export async function loadChallengePosts(missionId: string) {
   }
 
   return { needsSql: false, failed: false, posts: asPosts(data) };
+}
+
+export async function loadPublicChallengePosts(missionId: string) {
+  const { supabase } = await createClient();
+  const { data, error } = await supabase.rpc("list_public_challenge_posts", { p_mission_id: missionId });
+
+  if (missingDiscussionSql(error) || permissionDenied(error)) {
+    return { needsSql: true, failed: false, posts: [] as ChallengePost[] };
+  }
+
+  if (error) {
+    return { needsSql: false, failed: true, posts: [] as ChallengePost[] };
+  }
+
+  return { needsSql: false, failed: false, posts: asPosts(data) };
+}
+
+function permissionDenied(error: RpcError | null) {
+  if (!error) {
+    return false;
+  }
+
+  return error.code === "42501" || /permission denied|not find the function/i.test(error.message ?? "");
 }
 
 function asPosts(value: unknown): ChallengePost[] {

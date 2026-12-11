@@ -1,6 +1,7 @@
 import "server-only";
 
 import { challengeName, isRetiredChallenge } from "@/lib/missions/names";
+import { proofCategory } from "@/lib/reviews/diet";
 import { asMemberOutcome } from "@/lib/reviews/outcome";
 import { asScienceOutcome } from "@/lib/reviews/present";
 import { parseStanding } from "@/lib/reviews/standing";
@@ -164,7 +165,7 @@ function asItem(value: unknown): ReviewListItem | null {
     id: row.id,
     slug: row.slug,
     name: kind === "mission" ? challengeName(row.name, row.slug) : row.name,
-    category: typeof row.category === "string" ? row.category : "lifestyle",
+    category: proofCategory(row.slug, typeof row.category === "string" ? row.category : "lifestyle"),
     type: typeof row.type === "string" ? row.type : "science_backed",
     conditions: asArray(row.conditions).filter((item): item is string => typeof item === "string"),
     target: typeof row.target === "string" ? row.target : "other",

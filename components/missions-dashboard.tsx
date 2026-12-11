@@ -1,10 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-import { ConditionToggle } from "@/components/condition-toggle";
 import { FindMissions } from "@/components/find-missions";
 import { LocalEvents } from "@/components/local-events";
 import { MissionWelcome } from "@/components/mission-welcome";
@@ -12,19 +10,34 @@ import { MyMissions } from "@/components/my-missions";
 import { RenderBoundary } from "@/components/render-boundary";
 import type { LocalBoard } from "@/lib/events/types";
 import { NumbersCard, type ReadingRow } from "@/components/numbers-card";
+import { ProofLeaderboard } from "@/components/proof-leaderboard";
 import { RankCard } from "@/components/rank-card";
 import { SeasonHome } from "@/components/season-home";
 import { type CatalogMission, type MemberMission } from "@/lib/missions/types";
 import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 import type { DashboardSeason } from "@/lib/seasons/rules";
-import type { ProofStanding, ReviewListItem } from "@/lib/reviews/types";
+import { SEASONS_VISIBLE } from "@/lib/seasons/visible";
+import type { LeaderRow, ProofStanding, ReviewListItem } from "@/lib/reviews/types";
 
 type MissionView = "mine" | "find" | "local";
+
+type SeasonHomeCard = {
+  joined: DashboardSeason[];
+  joinHref: string;
+  joinLabel: string;
+  showJoin: boolean;
+  failed: boolean;
+  nextLabel: string | null;
+  enrollmentOpen: boolean;
+  registrationOpensLabel: string | null;
+  pendingSql: boolean;
+};
 
 export function MissionsDashboard({
   focus,
   readings,
   standing,
+  leaders,
   seasonHome,
   missions,
   enrollments,
@@ -45,17 +58,12 @@ export function MissionsDashboard({
     failed: boolean;
     standing: ProofStanding | null;
   };
-  seasonHome: {
-    joined: DashboardSeason[];
-    joinHref: string;
-    joinLabel: string;
-    showJoin: boolean;
+  leaders: {
+    needsSql: boolean;
     failed: boolean;
-    nextLabel: string | null;
-    enrollmentOpen: boolean;
-    registrationOpensLabel: string | null;
-    pendingSql: boolean;
+    rows: LeaderRow[];
   };
+  seasonHome?: SeasonHomeCard;
   missions: CatalogMission[];
   enrollments: MemberMission[];
   scores?: ReviewListItem[];
@@ -74,6 +82,11 @@ export function MissionsDashboard({
         focus={focus}
         readings={Array.isArray(readings) ? readings : []}
         standing={standing}
+        leaders={{
+          needsSql: leaders.needsSql === true,
+          failed: leaders.failed === true,
+          rows: Array.isArray(leaders.rows) ? leaders.rows : [],
+        }}
         seasonHome={seasonHome}
         missions={Array.isArray(missions) ? missions : []}
         enrollments={Array.isArray(enrollments) ? enrollments : []}
@@ -95,6 +108,7 @@ function MissionsDashboardView({
   focus,
   readings,
   standing,
+  leaders,
   seasonHome,
   missions,
   enrollments,
@@ -115,17 +129,12 @@ function MissionsDashboardView({
     failed: boolean;
     standing: ProofStanding | null;
   };
-  seasonHome: {
-    joined: DashboardSeason[];
-    joinHref: string;
-    joinLabel: string;
-    showJoin: boolean;
+  leaders: {
+    needsSql: boolean;
     failed: boolean;
-    nextLabel: string | null;
-    enrollmentOpen: boolean;
-    registrationOpensLabel: string | null;
-    pendingSql: boolean;
+    rows: LeaderRow[];
   };
+  seasonHome?: SeasonHomeCard;
   missions: CatalogMission[];
   enrollments: MemberMission[];
   scores?: ReviewListItem[];
@@ -150,14 +159,6 @@ function MissionsDashboardView({
 
   const board = (
     <>
-      {preview ? (
-        <section className="card stack sample-banner" aria-label="Sample dashboard">
-          <p>This is a sample dashboard. Create an account to track your own numbers, start a challenge, or join a Season.</p>
-          <Link className="btn-primary" href="/signup">
-            Create account
-          </Link>
-        </section>
-      ) : null}
       {needsSql ? <p className="card">{MEMBER_UNAVAILABLE}</p> : null}
       {left === "1" ? (
         <p className="card">
@@ -175,6 +176,7 @@ function MissionsDashboardView({
           <div className="home-side">
             <NumbersCard
               condition={progressCondition}
+              onCondition={setCondition}
               readings={readings}
               asOf={asOf}
               unitPreference={unitPreference}
@@ -189,17 +191,24 @@ function MissionsDashboardView({
               failed={standing.failed}
               sample={preview}
             />
-            <SeasonHome
-              joined={seasonHome.joined}
-              joinHref={seasonHome.joinHref}
-              joinLabel={seasonHome.joinLabel}
-              showJoin={seasonHome.showJoin}
-              failed={seasonHome.failed}
-              nextLabel={seasonHome.nextLabel}
-              enrollmentOpen={seasonHome.enrollmentOpen}
-              registrationOpensLabel={seasonHome.registrationOpensLabel}
-              pendingSql={seasonHome.pendingSql}
+            <ProofLeaderboard
+              rows={leaders.rows}
+              needsSql={leaders.needsSql}
+              failed={leaders.failed}
             />
+            {SEASONS_VISIBLE && seasonHome ? (
+              <SeasonHome
+                joined={seasonHome.joined}
+                joinHref={seasonHome.joinHref}
+                joinLabel={seasonHome.joinLabel}
+                showJoin={seasonHome.showJoin}
+                failed={seasonHome.failed}
+                nextLabel={seasonHome.nextLabel}
+                enrollmentOpen={seasonHome.enrollmentOpen}
+                registrationOpensLabel={seasonHome.registrationOpensLabel}
+                pendingSql={seasonHome.pendingSql}
+              />
+            ) : null}
           </div>
         ) : null}
         <section className={current === "mine" ? "home-main" : "mission-board stack"} aria-labelledby="mission-view-title">
@@ -237,7 +246,6 @@ function MissionsDashboardView({
   if (current === "mine") {
     return (
       <div className="home-screen">
-        <ConditionToggle condition={condition} onChange={setCondition} />
         {board}
       </div>
     );
