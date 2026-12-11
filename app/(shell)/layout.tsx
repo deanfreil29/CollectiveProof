@@ -14,7 +14,14 @@ import { getSessionState, redirectFor } from "@/lib/auth/session";
 export const dynamic = "force-dynamic";
 
 export default async function ShellLayout({ children }: { children: ReactNode }) {
-  const session = await getSessionState();
+  let session: Awaited<ReturnType<typeof getSessionState>>;
+
+  try {
+    session = await getSessionState();
+  } catch (error) {
+    console.error("session failed", error);
+    return <UnavailableScreen message="Your account could not be loaded. Refresh and try again." />;
+  }
 
   if (session.status !== "anonymous") {
     redirectFor(session, "app");
@@ -56,7 +63,7 @@ export default async function ShellLayout({ children }: { children: ReactNode })
       href="/missions"
       trailing={
         <AccountMenu
-          username={session.profile.username}
+          username={session.profile.username || ""}
           staff={session.profile.role === "admin" || session.profile.role === "moderator"}
         />
       }

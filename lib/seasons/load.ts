@@ -84,11 +84,12 @@ function asEntry(value: unknown, rankableByEntry: Map<string, boolean>): SeasonE
   };
 }
 
-export async function loadSeasonBundle(options?: { publicOnly?: boolean }) {
+export async function loadSeasonBundle(options?: { publicOnly?: boolean; skipEnsure?: boolean }) {
   const publicOnly = options?.publicOnly === true;
+  const skipEnsure = publicOnly || options?.skipEnsure === true;
   const { supabase } = await createClient();
-  const ensured = publicOnly ? { error: null } : await supabase.rpc("ensure_calendar_seasons");
-  const needsCalendarSql = publicOnly ? false : missingCalendarSeasonSql(ensured.error);
+  const ensured = skipEnsure ? { error: null } : await supabase.rpc("ensure_calendar_seasons");
+  const needsCalendarSql = skipEnsure ? false : missingCalendarSeasonSql(ensured.error);
   const [seasons, entries, config, scores] = await Promise.all([
     supabase
       .from("seasons")
