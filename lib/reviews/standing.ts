@@ -53,11 +53,17 @@ export function parseStanding(value: unknown): ProofStanding | null {
     return null;
   }
 
+  const leaderboardOptOut = row.leaderboardOptOut === true;
+
   if (score === 0 && rank !== null) {
     return null;
   }
 
-  if (score > 0 && (rank === null || total < 1 || rank > total)) {
+  if (leaderboardOptOut && rank !== null) {
+    return null;
+  }
+
+  if (!leaderboardOptOut && score > 0 && (rank === null || total < 1 || rank > total)) {
     return null;
   }
 
@@ -93,6 +99,7 @@ export function parseStanding(value: unknown): ProofStanding | null {
     apob100,
     apob80,
     apob65,
+    leaderboardOptOut,
   };
 }
 

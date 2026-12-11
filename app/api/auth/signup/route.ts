@@ -32,7 +32,7 @@ async function readSignupRequest(
     const form = await request.formData();
     const record: Record<string, unknown> = {};
 
-    for (const key of ["username", "email", "password", "dateOfBirth"]) {
+    for (const key of ["username", "email", "password", "dateOfBirth", "leaderboardOptOut"]) {
       const value = form.get(key);
       record[key] = typeof value === "string" ? value : "";
     }
@@ -125,6 +125,7 @@ export async function POST(request: Request) {
     user_metadata: {
       username: parsed.value.username,
       date_of_birth: parsed.value.dateOfBirth,
+      leaderboard_opt_out: parsed.value.leaderboardOptOut,
     },
   });
 

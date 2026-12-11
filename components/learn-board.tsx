@@ -6,7 +6,14 @@ import { useMemo, useState } from "react";
 import { ConditionToggle } from "@/components/condition-toggle";
 import { learnCover } from "@/lib/learn/covers";
 import { matchesCondition, readTime } from "@/lib/learn/present";
-import { learnSections, type LearnArticle, type LearnSection } from "@/lib/learn/types";
+import {
+  LEARN_BOARD_SECTIONS,
+  SCIENCE_PAGES,
+  sciencePageHits,
+  type LearnBoardSection,
+  type SciencePage,
+} from "@/lib/learn/science";
+import { learnSections, type LearnArticle } from "@/lib/learn/types";
 
 export function LearnBoard({
   articles,
@@ -18,7 +25,7 @@ export function LearnBoard({
   const [condition, setCondition] = useState<"blood_pressure" | "cholesterol">(
     focus === "cholesterol" ? "cholesterol" : "blood_pressure",
   );
-  const [section, setSection] = useState<LearnSection>("diet");
+  const [section, setSection] = useState<LearnBoardSection>("science");
   const [query, setQuery] = useState("");
   const term = query.trim().toLowerCase();
   const visible = useMemo(
@@ -27,14 +34,18 @@ export function LearnBoard({
   );
   const results = useMemo(() => {
     if (!term) {
-      return [];
+      return { articles: [] as LearnArticle[], science: [] as SciencePage[] };
     }
 
-    return visible.filter((article) =>
-      `${article.title} ${article.keyNumber ?? ""} ${article.bottomLine ?? ""}`.toLowerCase().includes(term),
-    );
+    return {
+      articles: visible.filter((article) =>
+        `${article.title} ${article.keyNumber ?? ""} ${article.bottomLine ?? ""}`.toLowerCase().includes(term),
+      ),
+      science: sciencePageHits(term),
+    };
   }, [term, visible]);
   const sectionArticles = visible.filter((article) => article.section === section);
+  const searching = Boolean(term);
 
   return (
     <div className="review-page">
@@ -62,14 +73,17 @@ export function LearnBoard({
 
       <ConditionToggle condition={condition} onChange={setCondition} />
 
-      {term ? (
+      {searching ? (
         <section className="stack">
           <h2>Results</h2>
-          {results.length === 0 ? (
+          {results.science.length === 0 && results.articles.length === 0 ? (
             <p className="card">No guides for “{query.trim()}” yet.</p>
           ) : (
             <div className="learn-list">
-              {results.map((article) => (
+              {results.science.map((page) => (
+                <ScienceCard key={page.id} page={page} />
+              ))}
+              {results.articles.map((article) => (
                 <GuideCard key={article.slug} article={article} />
               ))}
             </div>
@@ -78,7 +92,7 @@ export function LearnBoard({
       ) : (
         <>
           <div className="chip-row" role="group" aria-label="Guide sections">
-            {learnSections.map((item) => (
+            {LEARN_BOARD_SECTIONS.map((item) => (
               <button
                 key={item.id}
                 type="button"
@@ -91,7 +105,18 @@ export function LearnBoard({
             ))}
           </div>
 
-          {visible.length === 0 ? (
+          {section === "science" ? (
+            <section className="stack" aria-labelledby="learn-section-science">
+              <h2 id="learn-section-science" className="sr-only">
+                Science
+              </h2>
+              <div className="learn-list">
+                {SCIENCE_PAGES.map((page) => (
+                  <ScienceCard key={page.id} page={page} />
+                ))}
+              </div>
+            </section>
+          ) : visible.length === 0 ? (
             <section className="card mission-empty">
               <h2>Nothing published yet</h2>
               <p>Short guides will appear here after a reviewer approves them.</p>
@@ -115,6 +140,23 @@ export function LearnBoard({
         </>
       )}
     </div>
+  );
+}
+
+function ScienceCard({ page }: { page: SciencePage }) {
+  return (
+    <article className="learn-card">
+      <Link className="learn-card-link" href={page.href}>
+        <span className="learn-card-visual">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/learn/covers/science-${page.id}.jpg`} alt="" />
+        </span>
+        <span className="learn-card-copy">
+          <h2>{page.title}</h2>
+          <p className="learn-card-blurb">{page.blurb}</p>
+        </span>
+      </Link>
+    </article>
   );
 }
 

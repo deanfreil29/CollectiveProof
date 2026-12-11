@@ -35,7 +35,7 @@ export default async function ShellLayout({ children }: { children: ReactNode })
   if (session.status === "anonymous") {
     return (
       <AppFrame
-        href="/missions?view=find"
+        href="/missions"
         trailing={
           <Link className="btn-secondary" href="/login">
             Log in

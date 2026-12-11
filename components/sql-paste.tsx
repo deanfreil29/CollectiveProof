@@ -1,5 +1,13 @@
 import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 import {
+  GUEST_PAGES_SQL_FILE,
+  GUEST_PAGES_SQL_MESSAGE,
+  LEADERBOARD_PRIVACY_SQL_FILE,
+  LEADERBOARD_PRIVACY_SQL_MESSAGE,
+  PUBLIC_BROWSE_SQL_FILE,
+  PUBLIC_BROWSE_SQL_MESSAGE,
+} from "@/lib/reviews/types";
+import {
   CALENDAR_SEASONS_SQL_FILE,
   CALENDAR_SEASONS_SQL_MESSAGE,
   SEASONS_SQL_FILE,
@@ -34,6 +42,54 @@ export function SqlPaste({ setup = false }: { setup?: boolean }) {
       <p>{CALENDAR_SEASONS_SQL_MESSAGE}</p>
       <p>
         <code>{CALENDAR_SEASONS_SQL_FILE}</code>
+      </p>
+    </section>
+  );
+}
+
+export function PublicBrowseSqlPaste({ setup = false }: { setup?: boolean }) {
+  if (!setup) {
+    return <p className="card">{MEMBER_UNAVAILABLE}</p>;
+  }
+
+  return (
+    <section className="card stack" aria-labelledby="public-browse-sql-title">
+      <h2 id="public-browse-sql-title">Paste the public browse SQL</h2>
+      <p>{PUBLIC_BROWSE_SQL_MESSAGE}</p>
+      <p>
+        <code>{PUBLIC_BROWSE_SQL_FILE}</code>
+      </p>
+    </section>
+  );
+}
+
+export function LeaderboardPrivacySqlPaste({ setup = false }: { setup?: boolean }) {
+  if (!setup) {
+    return <p className="card">{MEMBER_UNAVAILABLE}</p>;
+  }
+
+  return (
+    <section className="card stack" aria-labelledby="leaderboard-privacy-sql-title">
+      <h2 id="leaderboard-privacy-sql-title">Paste the leaderboard privacy SQL</h2>
+      <p>{LEADERBOARD_PRIVACY_SQL_MESSAGE}</p>
+      <p>
+        <code>{LEADERBOARD_PRIVACY_SQL_FILE}</code>
+      </p>
+    </section>
+  );
+}
+
+export function GuestPagesSqlPaste({ setup = false }: { setup?: boolean }) {
+  if (!setup) {
+    return <p className="card">{MEMBER_UNAVAILABLE}</p>;
+  }
+
+  return (
+    <section className="card stack" aria-labelledby="guest-pages-sql-title">
+      <h2 id="guest-pages-sql-title">Paste the guest pages SQL</h2>
+      <p>{GUEST_PAGES_SQL_MESSAGE}</p>
+      <p>
+        <code>{GUEST_PAGES_SQL_FILE}</code>
       </p>
     </section>
   );

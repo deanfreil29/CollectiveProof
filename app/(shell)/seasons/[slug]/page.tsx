@@ -34,7 +34,13 @@ export default async function SeasonPage({
   const session = await getSessionState();
 
   if (session.status === "anonymous") {
-    return <AccountGate title="Log in to open this season" detail="Seasons need an account." next={`/seasons/${slug}`} />;
+    return (
+      <AccountGate
+        title="Create an account to open this season"
+        detail="Starting a Season needs an account."
+        next={`/seasons/${slug}`}
+      />
+    );
   }
 
   if (session.status !== "ready") {

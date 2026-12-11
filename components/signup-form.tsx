@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
+import { LeaderboardOptOutField } from "@/components/leaderboard-opt-out";
 import { parseSignup, type SignupField } from "@/lib/auth/validators";
 
 type FormState = {
@@ -11,9 +12,16 @@ type FormState = {
   email: string;
   password: string;
   dateOfBirth: string;
+  leaderboardOptOut: boolean;
 };
 
-const empty: FormState = { username: "", email: "", password: "", dateOfBirth: "" };
+const empty: FormState = {
+  username: "",
+  email: "",
+  password: "",
+  dateOfBirth: "",
+  leaderboardOptOut: false,
+};
 
 function adultDateLimit() {
   const date = new Date();
@@ -38,7 +46,7 @@ export function SignupForm({
   const [message, setMessage] = useState<string | null>(initialMessage);
   const [pending, setPending] = useState(false);
 
-  function update(name: keyof FormState, value: string) {
+  function update(name: "username" | "email" | "password" | "dateOfBirth", value: string) {
     setValues((current) => ({ ...current, [name]: value }));
     setMessage(null);
     setField(undefined);
@@ -91,7 +99,7 @@ export function SignupForm({
 
   return (
     <form
-      className="flex flex-col gap-4"
+      className="stack"
       method="post"
       action="/api/auth/signup"
       onSubmit={onSubmit}
@@ -175,6 +183,15 @@ export function SignupForm({
           18+ only
         </span>
       </label>
+      <LeaderboardOptOutField
+        name="leaderboardOptOut"
+        checked={values.leaderboardOptOut}
+        onChange={(leaderboardOptOut) => {
+          setValues((current) => ({ ...current, leaderboardOptOut }));
+          setMessage(null);
+          setField(undefined);
+        }}
+      />
       <p className="text-center font-normal text-muted-strong">
         By creating an account, you agree to the{" "}
         <Link className="font-semibold text-ink underline" href="/terms">

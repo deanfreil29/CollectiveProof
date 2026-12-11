@@ -31,8 +31,8 @@ export default async function SeasonRegisterPage({ params }: { params: Promise<{
   if (session.status === "anonymous") {
     return (
       <AccountGate
-        title="Log in to join a season"
-        detail="Season registration needs an account."
+        title="Create an account to join a season"
+        detail="Starting a Season needs an account."
         next={`/seasons/${(await params).slug}/register`}
       />
     );

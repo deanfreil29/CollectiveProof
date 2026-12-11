@@ -1,6 +1,7 @@
 import "server-only";
 
-import { resolveLearnSection } from "@/lib/learn/catalog";
+import { resolveLearnSection, retiredLearnSlugs } from "@/lib/learn/catalog";
+import { allGuides, guideForSlug } from "@/lib/learn/guides";
 import { actionHref, actionLabel, hasDraftWording } from "@/lib/learn/present";
 import type { LearnArticle, LearnSource } from "@/lib/learn/types";
 import { readPublicEnv } from "@/lib/supabase/env";
@@ -45,9 +46,49 @@ export async function loadLearnArticles(staff: boolean) {
   const articles = ((data ?? []) as ArticleRow[])
     .map(asArticle)
     .filter((article): article is LearnArticle => article !== null)
-    .filter((article) => staff || !article.draft);
+    .filter((article) => !retiredLearnSlugs.has(article.slug))
+    .filter((article) => staff || !article.draft || Boolean(guideForSlug(article.slug)));
+
+  const have = new Set(articles.map((article) => article.slug));
+
+  for (const guide of allGuides()) {
+    if (!have.has(guide.slug)) {
+      const extra = articleFromGuide(guide.slug);
+
+      if (extra) {
+        articles.push(extra);
+      }
+    }
+  }
 
   return { articles, failed: false };
+}
+
+function articleFromGuide(slug: string): LearnArticle | null {
+  const guide = guideForSlug(slug);
+
+  if (!guide) {
+    return null;
+  }
+
+  return {
+    slug: guide.slug,
+    title: guide.title,
+    section: guide.section,
+    condition: guide.condition,
+    body: guide.meaning.join("\n\n"),
+    keyNumber: [guide.heroValue, guide.heroUnit].filter(Boolean).join(" ") || null,
+    bottomLine: guide.meaning[0] ?? guide.title,
+    minutes: 8,
+    sources: guide.sources,
+    lastReviewed: null,
+    reviewer: null,
+    actionType: guide.actionType,
+    actionTarget: guide.actionTarget,
+    actionLabel: actionLabel(guide.actionType, guide.actionTarget),
+    actionHref: actionHref(guide.actionType, guide.actionTarget),
+    draft: false,
+  };
 }
 
 export async function loadLearnArticle(slug: string, staff: boolean) {
@@ -62,10 +103,15 @@ function asArticle(row: ArticleRow): LearnArticle | null {
     return null;
   }
 
+  const guide = guideForSlug(row.slug);
   const conditionRow = Array.isArray(row.conditions) ? row.conditions[0] : row.conditions;
   const condition =
-    conditionRow?.slug === "blood_pressure" || conditionRow?.slug === "cholesterol" ? conditionRow.slug : null;
-  const actionType = row.action_type === "start_mission" || row.action_type === "see_reviews" ? row.action_type : null;
+    guide?.condition ??
+    (conditionRow?.slug === "blood_pressure" || conditionRow?.slug === "cholesterol" ? conditionRow.slug : null);
+  const actionType =
+    guide?.actionType ??
+    (row.action_type === "start_mission" || row.action_type === "see_reviews" ? row.action_type : null);
+  const actionTarget = guide ? guide.actionTarget : row.action_target;
   const reviewer = cleanCredit(row.reviewer_credit);
   const published =
     row.published === true &&
@@ -79,8 +125,8 @@ function asArticle(row: ArticleRow): LearnArticle | null {
 
   return {
     slug: row.slug,
-    title: row.title,
-    section,
+    title: guide?.title ?? row.title,
+    section: guide?.section ?? section,
     condition,
     body: row.body,
     keyNumber: row.key_number,
@@ -90,9 +136,9 @@ function asArticle(row: ArticleRow): LearnArticle | null {
     lastReviewed: row.last_reviewed,
     reviewer,
     actionType,
-    actionTarget: row.action_target,
-    actionLabel: actionLabel(actionType, row.action_target),
-    actionHref: actionHref(actionType, row.action_target),
+    actionTarget,
+    actionLabel: actionLabel(actionType, actionTarget),
+    actionHref: actionHref(actionType, actionTarget),
     draft: !published,
   };
 }

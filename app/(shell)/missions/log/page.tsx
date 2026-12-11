@@ -15,8 +15,8 @@ export default async function LogPage() {
   if (session.status === "anonymous") {
     return (
       <AccountGate
-        title="Log in to save a reading"
-        detail="Reading logs stay with your account."
+        title="Create an account to save a reading"
+        detail="Entering numbers on the Dashboard needs an account."
         next="/missions/log"
       />
     );

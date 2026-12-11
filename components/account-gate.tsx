@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 export function AccountGate({
-  title = "Log in to continue",
-  detail = "Check-in, reading logs, skips, and other saved actions need an account.",
+  title = "Create an account to continue",
+  detail = "Starting a challenge or Season, saving a reading, and rating need an account.",
   next,
   heading = "h1",
 }: {
@@ -18,11 +18,11 @@ export function AccountGate({
     <section className="card stack">
       <Title className={heading === "h1" ? "page-title" : undefined}>{title}</Title>
       <p>{detail}</p>
-      <Link className="btn-primary btn-block" href={login}>
-        Log in
-      </Link>
-      <Link className="btn-secondary btn-block" href="/signup">
+      <Link className="btn-primary btn-block" href="/signup">
         Create account
+      </Link>
+      <Link className="btn-secondary btn-block" href={login}>
+        Log in
       </Link>
     </section>
   );

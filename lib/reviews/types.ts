@@ -75,6 +75,7 @@ export type ProofStanding = {
   apob100: boolean;
   apob80: boolean;
   apob65: boolean;
+  leaderboardOptOut: boolean;
 };
 
 export type PublicReview = {
@@ -116,6 +117,22 @@ export const MY_STANDING_SQL_MESSAGE =
 
 export const DIRECT_MISSION_REVIEW_SQL_MESSAGE =
   "Past-experience challenge reviews need one database update. Paste the whole file cp-app/supabase/migrations/20261126010000_direct_mission_reviews.sql into the testing project's SQL editor, click Run with nothing highlighted, then refresh.";
+
+export const PUBLIC_BROWSE_SQL_FILE = "cp-app/supabase/migrations/20261210140000_public_browse.sql";
+
+export const PUBLIC_BROWSE_SQL_MESSAGE =
+  "Logged-out Proof Board scores and the Seasons list need one SQL file. Paste the whole file cp-app/supabase/migrations/20261210140000_public_browse.sql into the testing project (id starts with mwxc and ends with kiyv). If the editor shows [1 line collapsed], click the arrow beside the line numbers so the script opens. Click Run with nothing highlighted, then refresh. Safe to re-run.";
+
+export const GUEST_PAGES_SQL_FILE = "cp-app/supabase/migrations/20261210170000_guest_pages.sql";
+
+export const GUEST_PAGES_SQL_MESSAGE =
+  "Logged-out challenge pages and Proof Board cards need one SQL file. Paste the whole file cp-app/supabase/migrations/20261210170000_guest_pages.sql into the testing project (id starts with mwxc and ends with kiyv). If the editor shows [1 line collapsed], click the arrow beside the line numbers so the script opens. Click Run with nothing highlighted, then refresh. Safe to re-run. Guests can then open every live challenge and Proof Board card. They still cannot start a challenge or rate.";
+
+export const LEADERBOARD_PRIVACY_SQL_FILE =
+  "cp-app/supabase/migrations/20261210210000_leaderboard_privacy.sql";
+
+export const LEADERBOARD_PRIVACY_SQL_MESSAGE =
+  "Leaderboard opt-out needs one SQL file. Paste the whole file cp-app/supabase/migrations/20261210210000_leaderboard_privacy.sql into the testing project (id starts with mwxc and ends with kiyv). If the editor shows [1 line collapsed], click the arrow beside the line numbers so the script opens. Click Run with nothing highlighted, then refresh. Safe to re-run. Members who opt out stay off the named Proof Board. Shared readings still count in community outcome totals.";
 
 export function reviewHref(item: { kind: ReviewKind; slug: string }) {
   return `/reviews/${item.kind}/${item.slug}`;

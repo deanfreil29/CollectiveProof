@@ -9,6 +9,14 @@ import { createClient } from "@/lib/supabase/server";
 
 type RpcError = { code?: string; message?: string };
 
+export function missingPublicBrowseSql(error: RpcError | null | undefined) {
+  if (!error) {
+    return false;
+  }
+
+  return error.code === "42501" || /permission denied/i.test(error.message ?? "");
+}
+
 export function missingReviewSql(error: RpcError | null) {
   if (!error) {
     return false;
@@ -16,6 +24,7 @@ export function missingReviewSql(error: RpcError | null) {
 
   return (
     error.code === "PGRST202" ||
+    missingPublicBrowseSql(error) ||
     /review_catalog|review_page|Could not find the function/i.test(error.message ?? "")
   );
 }
@@ -59,9 +68,9 @@ export async function loadReviewPage(kind: string, slug: string) {
 
   if (body.ok !== true) {
     return {
-      needsSql: false as const,
+      needsSql: body.code === "unauthorized",
       missing: body.code === "missing",
-      failed: body.code !== "missing",
+      failed: body.code !== "missing" && body.code !== "unauthorized",
       page: null,
     };
   }
@@ -261,7 +270,11 @@ export async function loadProofLeaders() {
   const { supabase } = await createClient();
   const { data, error } = await supabase.rpc("proof_leaderboard");
 
-  if (error?.code === "PGRST202" || /proof_leaderboard|Could not find the function/i.test(error?.message ?? "")) {
+  if (
+    error?.code === "PGRST202" ||
+    missingPublicBrowseSql(error) ||
+    /proof_leaderboard|Could not find the function/i.test(error?.message ?? "")
+  ) {
     return { needsSql: true as const, failed: false as const, rows: [] as LeaderRow[] };
   }
 

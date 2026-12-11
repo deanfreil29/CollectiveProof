@@ -5,7 +5,7 @@ import { useState } from "react";
 import { FlagButton } from "@/components/flag-button";
 import type { PublicReview } from "@/lib/reviews/types";
 
-export function ReviewThread({ reviews }: { reviews: PublicReview[] }) {
+export function ReviewThread({ reviews, guest = false }: { reviews: PublicReview[]; guest?: boolean }) {
   if (reviews.length === 0) {
     return <p>No written ratings yet.</p>;
   }
@@ -14,14 +14,14 @@ export function ReviewThread({ reviews }: { reviews: PublicReview[] }) {
     <ul className="review-thread">
       {reviews.map((review) => (
         <li key={review.id} className="review-card stack">
-          <ReviewCard review={review} />
+          <ReviewCard review={review} guest={guest} />
         </li>
       ))}
     </ul>
   );
 }
 
-function ReviewCard({ review }: { review: PublicReview }) {
+function ReviewCard({ review, guest }: { review: PublicReview; guest: boolean }) {
   const [helpful, setHelpful] = useState(review.helpful);
   const [voted, setVoted] = useState(review.voted);
   const [pending, setPending] = useState(false);
@@ -66,7 +66,9 @@ function ReviewCard({ review }: { review: PublicReview }) {
         {when ? <span className="stat-note">{when}</span> : null}
       </div>
       {review.text ? <p>{review.text}</p> : <p className="stat-note">Rated without a written note.</p>}
-      {review.mine ? (
+      {guest ? (
+        <p className="stat-note">Helpful · {helpful}</p>
+      ) : review.mine ? (
         <p className="stat-note">This is your rating.</p>
       ) : (
         <div className="split-actions">

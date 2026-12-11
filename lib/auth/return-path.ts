@@ -18,7 +18,7 @@ export function safeReturnPath(value: unknown) {
 
   const pathname = path.split(/[?#]/)[0] ?? "";
 
-  if (!/^\/(missions|learn|reviews)(\/[a-z0-9-]+)*\/?$/.test(pathname)) {
+  if (!/^\/(missions|learn|reviews|seasons|ldl|bp|tg|apob|hdl|lpa)(\/[a-z0-9-]+)*\/?$/.test(pathname)) {
     return null;
   }
 

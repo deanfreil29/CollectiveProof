@@ -20,7 +20,10 @@ export const metadata: Metadata = {
   },
   description: "Lower your numbers, one challenge at a time.",
   applicationName: "Collective Proof",
-  robots: { index: false, follow: false },
+  robots:
+    process.env.NEXT_PUBLIC_APP_ENV === "live"
+      ? { index: true, follow: true }
+      : { index: false, follow: false },
   appleWebApp: {
     capable: true,
     title: "Collective Proof",

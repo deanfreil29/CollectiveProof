@@ -1,7 +1,13 @@
 import Link from "next/link";
 
+import { GuidePage } from "@/components/learn/guide-page";
 import { LearnFigure } from "@/components/learn-figure";
+import { LearnNewsletter } from "@/components/learn-newsletter";
 import { learnCover } from "@/lib/learn/covers";
+import { bpHubForArticle } from "@/lib/bp/learn";
+import { ldlHubForArticle } from "@/lib/ldl/learn";
+import { markerHubForArticle } from "@/lib/markers/learn";
+import { guideForSlug } from "@/lib/learn/guides";
 import { articleBlocks, loginHref, readTime, reviewedOn, sectionLabel, type ArticleBlock } from "@/lib/learn/present";
 import type { LearnArticle } from "@/lib/learn/types";
 
@@ -29,10 +35,17 @@ export function LearnAction({
 }
 
 export function LearnArticleView({ article, signedIn }: { article: LearnArticle; signedIn: boolean }) {
+  const guide = guideForSlug(article.slug);
+
+  if (guide) {
+    return <GuidePage article={article} signedIn={signedIn} guide={guide} />;
+  }
+
   const minutes = readTime(article.minutes);
   const reviewed = reviewedOn(article.lastReviewed);
   const cover = learnCover(article.slug);
   const blocks = visibleBlocks(articleBlocks(article.body), article.keyNumber);
+  const valueHub = markerHubForArticle(article) ?? ldlHubForArticle(article) ?? bpHubForArticle(article);
 
   return (
     <article className="learn-article stack">
@@ -109,6 +122,12 @@ export function LearnArticleView({ article, signedIn }: { article: LearnArticle;
           </ul>
         </section>
       ) : null}
+      {valueHub ? (
+        <p className="ldl-learn-link">
+          Looking up a number? Try <Link href={valueHub.href}>{valueHub.label}</Link>.
+        </p>
+      ) : null}
+      {signedIn ? null : <LearnNewsletter source={article.slug} />}
     </article>
   );
 }

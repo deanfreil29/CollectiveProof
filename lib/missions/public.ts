@@ -1,6 +1,8 @@
 import "server-only";
 
+import { loadMission } from "@/lib/missions/load";
 import { challengeName, isRetiredChallenge } from "@/lib/missions/names";
+import { missingMissionSql } from "@/lib/missions/rpc";
 import type { CatalogMission, MissionDetail } from "@/lib/missions/types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -33,6 +35,37 @@ type MissionRow = {
 
 export async function loadPublicCatalog() {
   const { supabase } = await createClient();
+  const { data, error } = await supabase.rpc("browse_missions");
+
+  if (!error) {
+    const missions = asArray(data)
+      .map(asBrowse)
+      .filter((item): item is CatalogMission => item !== null);
+
+    if (missions.length > 0) {
+      return { failed: false as const, needsSql: false as const, missions };
+    }
+  }
+
+  const table = await loadApprovedCatalog();
+
+  if (table.missions.length > 0) {
+    return { failed: false as const, needsSql: false as const, missions: table.missions };
+  }
+
+  if (missingMissionSql(error)) {
+    return { failed: false as const, needsSql: true as const, missions: [] as CatalogMission[] };
+  }
+
+  if (error) {
+    return { failed: true as const, needsSql: false as const, missions: [] as CatalogMission[] };
+  }
+
+  return { failed: table.failed, needsSql: false as const, missions: table.missions };
+}
+
+async function loadApprovedCatalog() {
+  const { supabase } = await createClient();
   const { data, error } = await supabase
     .from("missions")
     .select(publicColumns)
@@ -50,6 +83,30 @@ export async function loadPublicCatalog() {
       .map(asCatalog)
       .filter((item): item is CatalogMission => item !== null),
   };
+}
+
+export async function loadGuestMission(slug: string) {
+  const loaded = await loadMission(slug);
+
+  if (loaded.detail) {
+    return { needsSql: false as const, missing: false as const, failed: false as const, detail: loaded.detail };
+  }
+
+  if (loaded.needsSql) {
+    const fallback = await loadPublicMission(slug);
+
+    if (fallback.detail) {
+      return { needsSql: false as const, missing: false as const, failed: false as const, detail: fallback.detail };
+    }
+
+    if (fallback.failed) {
+      return { needsSql: false as const, missing: false as const, failed: true as const, detail: null };
+    }
+
+    return { needsSql: true as const, missing: false as const, failed: false as const, detail: null };
+  }
+
+  return { needsSql: false as const, missing: true as const, failed: false as const, detail: null };
 }
 
 export async function loadPublicMission(slug: string) {
@@ -77,6 +134,41 @@ export async function loadPublicMission(slug: string) {
   }
 
   return { failed: false as const, missing: false as const, detail };
+}
+
+function asArray<T>(value: unknown): T[] {
+  return Array.isArray(value) ? (value as T[]) : [];
+}
+
+function asBrowse(value: unknown): CatalogMission | null {
+  if (!value || typeof value !== "object") {
+    return null;
+  }
+
+  const row = value as Record<string, unknown>;
+
+  if (typeof row.id !== "string" || typeof row.slug !== "string" || typeof row.name !== "string") {
+    return null;
+  }
+
+  if (isRetiredChallenge(row.slug)) {
+    return null;
+  }
+
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: challengeName(row.name, row.slug),
+    type: typeof row.type === "string" ? row.type : "science_backed",
+    category: typeof row.category === "string" ? row.category : "lifestyle",
+    rows: asArray<string>(row.rows).filter((item) => typeof item === "string"),
+    target: typeof row.target === "string" ? row.target : "other",
+    days: Number(row.days) || 1,
+    difficulty: typeof row.difficulty === "string" ? row.difficulty : null,
+    conditions: asArray<string>(row.conditions).filter((item) => typeof item === "string"),
+    copyApproved: row.copyApproved === true,
+    withYou: Number(row.withYou) || 0,
+  };
 }
 
 function asCatalog(row: MissionRow): CatalogMission | null {

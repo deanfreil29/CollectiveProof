@@ -132,6 +132,10 @@ export async function loadMission(slug: string) {
     readings?: unknown;
   };
 
+  if (body.code === "unauthorized") {
+    return { needsSql: true as const, missing: false as const, detail: null };
+  }
+
   if (!body.ok || body.code === "missing") {
     return { needsSql: false as const, missing: true as const, detail: null };
   }

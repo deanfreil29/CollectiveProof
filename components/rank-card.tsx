@@ -8,16 +8,18 @@ export function RankCard({
   standing,
   needsSql,
   failed,
+  sample = false,
 }: {
   standing: ProofStanding | null;
   needsSql: boolean;
   failed: boolean;
+  sample?: boolean;
 }) {
   const ready = !needsSql && !failed ? standing : null;
 
   return (
     <section className="standing-card" aria-labelledby="your-ranking">
-      <h2 id="your-ranking">Your ranking</h2>
+      <h2 id="your-ranking">{sample ? "Sample ranking" : "Your ranking"}</h2>
       {needsSql ? <p className="standing-status">{MEMBER_UNAVAILABLE}</p> : null}
       {!needsSql && failed ? <p className="standing-status">Your rank could not be loaded.</p> : null}
       {ready ? <StandingBody standing={ready} /> : null}
@@ -29,12 +31,23 @@ function StandingBody({ standing }: { standing: ProofStanding }) {
   return (
     <>
       <p className="standing-place">
-        {standing.rank === null ? "Not ranked yet" : `# ${standing.rank} of ${standing.total}`}
+        {standing.leaderboardOptOut
+          ? "Off the leaderboard"
+          : standing.rank === null
+            ? "Not ranked yet"
+            : `# ${standing.rank} of ${standing.total}`}
         <span className="standing-points">
           {standing.score} {standing.score === 1 ? "point" : "points"}
         </span>
       </p>
-      {standing.rank === null ? <p className="standing-meta">{rankedMembers(standing.total)}</p> : null}
+      {standing.leaderboardOptOut ? (
+        <p className="standing-meta">
+          Your username is hidden on the Proof Board. Shared readings still count in community totals.{" "}
+          <Link href="/settings">Change this in Settings</Link>
+        </p>
+      ) : standing.rank === null ? (
+        <p className="standing-meta">{rankedMembers(standing.total)}</p>
+      ) : null}
       <StandingBadges badges={standing} />
       <Link className="standing-link" href="/reviews">
         Proof Board

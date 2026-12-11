@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { AccountGate } from "@/components/account-gate";
+import { GuestPagesSqlPaste } from "@/components/sql-paste";
 import { ChallengeBriefView } from "@/components/challenge-brief";
 import { DailyInstructionsView } from "@/components/daily-instructions";
 import { DayGrid } from "@/components/day-grid";
@@ -14,14 +15,19 @@ import { challengeBrief } from "@/lib/missions/briefs";
 import { dailyInstructionsFrom } from "@/lib/missions/daily-instructions";
 import { mealGuide } from "@/lib/missions/meal-guides";
 import { milestonePlanFor } from "@/lib/missions/milestones";
-import { loadPublicMission } from "@/lib/missions/public";
+import { loadGuestMission } from "@/lib/missions/public";
 import { hasMemberReportedChange } from "@/lib/missions/science-change";
 import { sourceLabel } from "@/lib/experiments/types";
 import { emptyScore, gaugesFor, outcomeNote } from "@/lib/reviews/present";
 import { loadReviewCatalog } from "@/lib/reviews/load";
 
 export async function GuestChallenge({ slug }: { slug: string }) {
-  const [loaded, catalog] = await Promise.all([loadPublicMission(slug), loadReviewCatalog()]);
+  const [loaded, catalog] = await Promise.all([loadGuestMission(slug), loadReviewCatalog()]);
+  const setup = process.env.NEXT_PUBLIC_APP_ENV !== "live";
+
+  if (loaded.needsSql) {
+    return <GuestPagesSqlPaste setup={setup} />;
+  }
 
   if (loaded.failed) {
     return <p className="card">This challenge could not be loaded. Refresh and try again.</p>;
@@ -109,7 +115,7 @@ export async function GuestChallenge({ slug }: { slug: string }) {
         )}
         <AccountGate
           heading="h2"
-          title="Log in to start"
+          title="Create an account to start"
           detail="Starting a challenge, check-in, reading logs, and skips need an account."
           next={`/missions/${mission.slug}`}
         />

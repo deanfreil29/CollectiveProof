@@ -128,6 +128,55 @@ export async function POST(request: Request) {
   }
 
   const body = payload && typeof payload === "object" ? (payload as Record<string, unknown>) : {};
+
+  if (body.skip === true) {
+    const { supabase, cacheHeaders } = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return jsonNoStore({ ok: false, message: "Sign in to continue." }, 401, cacheHeaders);
+    }
+
+    const { data, error } = await supabase.rpc("complete_onboarding", {
+      p_focus: "both",
+      p_unit: "mg_dl",
+      p_readings: [],
+      p_confirm_unusual: false,
+    });
+
+    if (error) {
+      const missingFunction = error.code === "PGRST202" || error.message.includes("complete_onboarding");
+      return jsonNoStore(
+        {
+          ok: false,
+          message: missingFunction
+            ? "Run the Phase 1 SQL migration in your Supabase SQL editor, then try again."
+            : "Something went wrong. Try again.",
+        },
+        500,
+        cacheHeaders,
+      );
+    }
+
+    const result = (data ?? {}) as { ok?: boolean; code?: string; message?: string };
+
+    if (!result.ok && result.code !== "already_onboarded") {
+      return jsonNoStore(
+        { ok: false, code: result.code, message: result.message || "Something went wrong. Try again." },
+        result.code === "unauthorized" ? 401 : 422,
+        cacheHeaders,
+      );
+    }
+
+    await supabase.rpc("save_onboarding_answers", {
+      p_answers: { skipped: true, path: null, goal: null, habits: [] },
+    });
+
+    return jsonNoStore({ ok: true, skipped: true, started: [], startNotes: [] }, 200, cacheHeaders);
+  }
+
   const draft = draftFromBody(body);
 
   if (!draft) {
