@@ -18,6 +18,7 @@ import { outcomeSummary } from "@/lib/reviews/outcome";
 import { publishScienceScore } from "@/lib/missions/science-grades";
 import { conditionNames, gaugesFor, outcomeNote } from "@/lib/reviews/present";
 import { categoryLabel } from "@/lib/reviews/types";
+import { sampleReviewsFor } from "@/lib/reviews/sample";
 import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 
 export async function generateMetadata({
@@ -80,9 +81,11 @@ export default async function ReviewItemPage({
       ? { ready: true as const, reviews: [], mine: null }
       : await loadMissionDirectReviews(item.id);
   const mine = loaded.page.mine ?? direct.mine;
-  const reviews = [...loaded.page.reviews, ...direct.reviews].sort(
+  const liveReviews = [...loaded.page.reviews, ...direct.reviews].sort(
     (a, b) => Number(b.verified) - Number(a.verified) || b.helpful - a.helpful || b.createdAt.localeCompare(a.createdAt),
   );
+  const sampleReviews = liveReviews.length === 0 ? sampleReviewsFor(kind, slug) : [];
+  const reviews = liveReviews.length > 0 ? liveReviews : sampleReviews;
   const enrollment =
     guest || item.kind !== "mission" ? null : currentEnrollment((await loadMissionHome()).enrollments, item.slug);
   const progress = enrollment ? homeChallengeCopy(enrollment) : null;
@@ -114,32 +117,9 @@ export default async function ReviewItemPage({
           a prescription.
         </p>
       ) : null}
-      <ScoreGauges gauges={gaugesFor(item)} layout="cards" />
+      <ScoreGauges gauges={gaugesFor(item)} layout="rows" />
       {item.score.clean.ready ? <p className="review-outcome">{outcomeNote(item)}</p> : null}
-      <section className="review-panel stack" aria-labelledby="side-effects-title">
-        <h2 id="side-effects-title">Side effects reported</h2>
-        {loaded.page.effectsReady && loaded.page.effects.length > 0 ? (
-          <>
-            <div className="chip-row">
-              {loaded.page.effects.map((effect) => (
-                <span key={effect.name} className="badge">
-                  {effect.name} · {effect.percent}%
-                </span>
-              ))}
-            </div>
-            {loaded.page.stoppedPercent !== null ? (
-              <p>Stopped because of it · {loaded.page.stoppedPercent}%</p>
-            ) : null}
-          </>
-        ) : (
-          <p className="stat-note">
-            {loaded.page.effectsReady
-              ? "No side effects were reported."
-              : "Side effects show once 10 members have rated this."}
-          </p>
-        )}
-        {loaded.page.cost ? <p className="stat-note">Typical cost: {loaded.page.cost}</p> : null}
-      </section>
+      {loaded.page.cost ? <p className="review-outcome">Typical cost: {loaded.page.cost}</p> : null}
       {medication ? (
         <p className="review-panel">Don&apos;t stop or change a prescription without talking to your doctor.</p>
       ) : null}
@@ -155,7 +135,7 @@ export default async function ReviewItemPage({
       ) : null}
       <section className="stack" aria-labelledby="reviews-title">
         <h2 id="reviews-title">Reviews</h2>
-        <ReviewThread reviews={reviews} guest={guest} />
+        <ReviewThread reviews={reviews} guest={guest} preview={sampleReviews.length > 0} />
       </section>
       {guest && !mine ? (
         <AccountGate

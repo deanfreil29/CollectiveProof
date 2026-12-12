@@ -5,9 +5,9 @@ import type { GaugeView } from "@/lib/reviews/present";
 
 const communityGauges: GaugeView[] = [
   { label: "Science grade", value: "A", place: 0.88, worseZone: false, low: "D", high: "A" },
-  { label: "Science outcome", value: "BP: −4 to −5 mmHg", place: 0.72, worseZone: true, low: "Worse", high: "Better" },
+  { label: "Science outcome", value: "BP: ↓4 to ↓5 mmHg", place: 0.72, worseZone: true, low: "Worse", high: "Better" },
   { label: "Community grade", value: "No ratings yet", place: null, worseZone: false, low: "1", high: "5" },
-  { label: "Community outcome", value: "−4/−2 mmHg", place: 0.32, worseZone: true, low: "Worse", high: "Better" },
+  { label: "Community outcome", value: "↓4/↓2 mmHg", place: 0.32, worseZone: true, low: "Worse", high: "Better" },
 ];
 
 export function ProofBoardPrivacyExplain({ optOut }: { optOut: ReactNode }) {

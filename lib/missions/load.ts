@@ -1,6 +1,7 @@
 import "server-only";
 
 import { challengeName, isRetiredChallenge } from "@/lib/missions/names";
+import type { PlanAnswer } from "@/lib/missions/plan-prompts";
 import { missingMissionSql } from "@/lib/missions/rpc";
 import type { CatalogMission, MemberMission, MissionDetail, MissionReading } from "@/lib/missions/types";
 import { createClient } from "@/lib/supabase/server";
@@ -70,10 +71,33 @@ function asMember(value: unknown): MemberMission | null {
       .map((item) => Number(item))
       .filter((item) => Number.isFinite(item)),
     privatePlan: typeof row.privatePlan === "string" ? row.privatePlan : null,
+    planAnswers: asPlanAnswers(row.planAnswers),
     milestoneCompletions: asMilestoneCompletions(row.milestoneCompletions),
     withYou: Number(row.withYou) || 0,
     checkedInToday: Number(row.checkedInToday) || 0,
   };
+}
+
+function asPlanAnswers(value: unknown): PlanAnswer[] {
+  return asArray(value)
+    .map((item) => {
+      if (!item || typeof item !== "object") {
+        return null;
+      }
+
+      const row = item as Record<string, unknown>;
+
+      if (typeof row.key !== "string" || !row.key) {
+        return null;
+      }
+
+      return {
+        key: row.key,
+        value: typeof row.value === "string" ? row.value : "",
+        hidden: row.hidden === true,
+      };
+    })
+    .filter((item): item is PlanAnswer => item !== null);
 }
 
 function asMilestoneCompletions(value: unknown): Record<string, string> {
@@ -127,6 +151,7 @@ export async function loadMission(slug: string) {
     ok?: boolean;
     code?: string;
     reminder?: string | null;
+    planAnswers?: unknown;
     mission?: unknown;
     enrollment?: unknown;
     readings?: unknown;
@@ -165,6 +190,7 @@ export async function loadMission(slug: string) {
     memberCount: Number(mission.memberCount) || 0,
     flaggedByMe: mission.flaggedByMe === true,
   };
+  const planAnswers = asPlanAnswers(body.planAnswers);
   const enrollment = asMember(
     body.enrollment
       ? {
@@ -175,6 +201,7 @@ export async function loadMission(slug: string) {
           target: parsed.target,
           conditions: parsed.conditions,
           durationDays: parsed.days,
+          planAnswers,
         }
       : null,
   );
@@ -184,6 +211,7 @@ export async function loadMission(slug: string) {
     missing: false as const,
     detail,
     enrollment,
+    planAnswers,
     reminder: typeof body.reminder === "string" ? body.reminder : null,
     readings: asArray<MissionReading>(body.readings).filter(
       (item) => item && typeof item.metric === "string" && typeof item.measuredAt === "string",

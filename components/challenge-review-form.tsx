@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
+import { AmountField, BpPair, MedToggle, OutcomeCompare } from "@/components/outcome-compare";
+import { anyMedicationChanged } from "@/lib/reviews/medication";
 import { outcomeSummary, type MemberOutcome } from "@/lib/reviews/outcome";
 
 const lipidTargets = new Set(["ldl", "hdl", "triglycerides", "total_cholesterol", "apob"]);
@@ -17,6 +19,8 @@ export type ChallengeReviewReading = {
 export type ChallengeReviewDraft = {
   stars: number;
   medicationChanged: boolean | null;
+  bpMedicationChanged: boolean | null;
+  cholesterolMedicationChanged: boolean | null;
   share: boolean;
   measurable: boolean;
   problem: string;
@@ -27,6 +31,8 @@ export async function saveChallengeReview(input: {
   enrollmentId: string;
   stars: number;
   medicationChanged: boolean;
+  bpMedicationChanged: boolean | null;
+  cholesterolMedicationChanged: boolean | null;
   share: boolean;
   readings: ChallengeReviewReading[];
   confirmUnusual: boolean;
@@ -73,6 +79,7 @@ export function ChallengeReviewForm({
   const savedLdl =
     existing?.outcome?.ldl ??
     (existing?.outcome && existing.outcome.unit !== "mmhg" && existing.outcome.beforeDia === undefined ? existing.outcome : null);
+  const [shareOutcomes, setShareOutcomes] = useState<boolean | null>(embedded ? null : true);
   const [reportBp, setReportBp] = useState(existing ? Boolean(existing.outcome && (existing.outcome.unit === "mmhg" || existing.outcome.beforeDia !== undefined)) : true);
   const [reportLdl, setReportLdl] = useState(existing ? Boolean(savedLdl) : true);
   const [stars, setStars] = useState(existing?.stars ?? 0);
@@ -86,16 +93,26 @@ export function ChallengeReviewForm({
   const [afterDia, setAfterDia] = useState(existing?.outcome?.afterDia !== undefined ? String(existing.outcome.afterDia) : "");
   const [ldlBefore, setLdlBefore] = useState(savedLdl ? String(savedLdl.before) : "");
   const [ldlAfter, setLdlAfter] = useState(savedLdl ? String(savedLdl.after) : "");
+  const [bpMedicationChanged, setBpMedicationChanged] = useState<boolean | null>(null);
+  const [cholesterolMedicationChanged, setCholesterolMedicationChanged] = useState<boolean | null>(null);
   const [medicationChanged, setMedicationChanged] = useState<boolean | null>(null);
   const [share, setShare] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
 
-  const showBp = dual ? reportBp : target === "blood_pressure";
-  const showLdl = dual && reportLdl;
+  const wantOutcomes = !embedded || shareOutcomes === true;
+  const showBp = wantOutcomes && (dual ? reportBp : target === "blood_pressure");
+  const showLdl = wantOutcomes && dual && reportLdl;
+  const showCholesterolMed = showLdl || (wantOutcomes && lipid);
+  const showGenericMed = wantOutcomes && measurable && !showBp && !showCholesterolMed;
   const bpReady = Boolean(before && beforeDia && after && afterDia);
   const ldlReady = Boolean(ldlBefore && ldlAfter);
+  const pairedMedicationChanged = anyMedicationChanged(bpMedicationChanged, cholesterolMedicationChanged, medicationChanged);
+  const medicationAnswered =
+    (!showBp || bpMedicationChanged !== null) &&
+    (!showCholesterolMed || cholesterolMedicationChanged !== null) &&
+    (!showGenericMed || medicationChanged !== null);
 
   function buildReadings() {
     if (dual) {
@@ -132,6 +149,10 @@ export function ChallengeReviewForm({
   }
 
   function outcomeProblem() {
+    if (embedded && shareOutcomes !== true) {
+      return "";
+    }
+
     if (!measurable) {
       return "";
     }
@@ -148,22 +169,39 @@ export function ChallengeReviewForm({
       if (reportLdl && !ldlReady) {
         return "Enter the LDL before and after numbers.";
       }
-
-      return "";
+    } else if (buildReadings().length === 0) {
+      return showBp ? "Enter both blood pressure numbers before and after." : "Enter the before and after numbers.";
     }
 
-    if (buildReadings().length > 0) {
-      return "";
+    if (showBp && bpMedicationChanged === null) {
+      return "Say whether you started or changed a blood pressure medicine.";
     }
 
-    return showBp ? "Enter both blood pressure numbers before and after." : "Enter the before and after numbers.";
+    if (showCholesterolMed && cholesterolMedicationChanged === null) {
+      return "Say whether you started or changed a cholesterol medicine.";
+    }
+
+    if (showGenericMed && medicationChanged === null) {
+      return "Say whether you started or changed a medicine.";
+    }
+
+    return "";
   }
 
   const readings = buildReadings();
   const problem = outcomeProblem();
   const onDraftRef = useRef(onDraft);
   onDraftRef.current = onDraft;
-  const draftKey = JSON.stringify({ stars, medicationChanged, share, measurable, problem, readings });
+  const draftKey = JSON.stringify({
+    stars,
+    medicationChanged: medicationAnswered ? pairedMedicationChanged : null,
+    bpMedicationChanged,
+    cholesterolMedicationChanged,
+    share,
+    measurable,
+    problem,
+    readings,
+  });
 
   useEffect(() => {
     if (!embedded) {
@@ -181,11 +219,6 @@ export function ChallengeReviewForm({
       return;
     }
 
-    if (medicationChanged === null) {
-      setMessage("Say whether you started or changed a medicine.");
-      return;
-    }
-
     setPending(true);
     setMessage("");
 
@@ -193,7 +226,9 @@ export function ChallengeReviewForm({
       const body = await saveChallengeReview({
         enrollmentId,
         stars,
-        medicationChanged,
+        medicationChanged: pairedMedicationChanged,
+        bpMedicationChanged,
+        cholesterolMedicationChanged,
         share,
         readings,
         confirmUnusual: confirm,
@@ -220,10 +255,7 @@ export function ChallengeReviewForm({
 
   const fields: ReactNode = (
     <>
-      <div>
-        <h3>{embedded ? "Your review" : name}</h3>
-        <p className="stat-note">Community grade is your rating. Outcome is your before and after numbers.</p>
-      </div>
+      {embedded ? null : <h3>{name}</h3>}
       {existing?.outcome ? (
         <p className="stat-note">
           Saved grade: {existing.stars} of 5. Outcome: {outcomeSummary(existing.outcome)}.
@@ -231,7 +263,7 @@ export function ChallengeReviewForm({
       ) : null}
       <div>
         <p className="stat-label" id={`${enrollmentId}-grade`}>
-          Community grade
+          How effective would you rate this challenge?
         </p>
         <div className="review-grade" role="group" aria-labelledby={`${enrollmentId}-grade`}>
           {[1, 2, 3, 4, 5].map((value) => (
@@ -247,10 +279,25 @@ export function ChallengeReviewForm({
           ))}
         </div>
       </div>
-      {dual ? (
+      {embedded && measurable ? (
+        <div>
+          <p className="stat-label" id={`${enrollmentId}-share-outcomes`}>
+            Would you like to share your outcomes? (Encouraged)
+          </p>
+          <div className="pill-row" role="group" aria-labelledby={`${enrollmentId}-share-outcomes`}>
+            <button type="button" className="pill" aria-pressed={shareOutcomes === true} onClick={() => setShareOutcomes(true)}>
+              Yes
+            </button>
+            <button type="button" className="pill" aria-pressed={shareOutcomes === false} onClick={() => setShareOutcomes(false)}>
+              No
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {dual && wantOutcomes ? (
         <div>
           <p className="stat-label" id={`${enrollmentId}-outcomes`}>
-            Outcome
+            {embedded ? "Which numbers?" : "Outcome"}
           </p>
           <div className="pill-row" role="group" aria-labelledby={`${enrollmentId}-outcomes`}>
             <button type="button" className="pill" aria-pressed={reportBp} onClick={() => setReportBp((value) => !value)}>
@@ -263,61 +310,96 @@ export function ChallengeReviewForm({
         </div>
       ) : null}
       {!measurable ? (
-        <p className="stat-note">This challenge does not have a number to report as an outcome.</p>
-      ) : showBp || showLdl || !dual ? (
-        <fieldset className="stack">
-          {dual ? null : <legend>Outcome</legend>}
+        embedded ? null : <p className="stat-note">This challenge does not have a number to report as an outcome.</p>
+      ) : wantOutcomes && (showBp || showLdl || !dual) ? (
+        <fieldset className="stack outcome-block">
+          {dual || embedded ? null : <legend>Outcome</legend>}
           {showBp ? (
-            <>
-              {dual ? <p className="stat-label">Blood pressure</p> : null}
-              <p className="stat-label">Before, mmHg</p>
-              <div className="split-fields">
-                <label>
-                  Top
-                  <input className="field" inputMode="decimal" value={before} onChange={(event) => setBefore(event.target.value)} required={!embedded} />
-                </label>
-                <label>
-                  Bottom
-                  <input className="field" inputMode="decimal" value={beforeDia} onChange={(event) => setBeforeDia(event.target.value)} required={!embedded} />
-                </label>
-              </div>
-              <p className="stat-label">After, mmHg</p>
-              <div className="split-fields">
-                <label>
-                  Top
-                  <input className="field" inputMode="decimal" value={after} onChange={(event) => setAfter(event.target.value)} required={!embedded} />
-                </label>
-                <label>
-                  Bottom
-                  <input className="field" inputMode="decimal" value={afterDia} onChange={(event) => setAfterDia(event.target.value)} required={!embedded} />
-                </label>
-              </div>
-            </>
+            <div className="stack outcome-metric">
+              <p className="stat-label">Blood pressure, mmHg</p>
+              <OutcomeCompare
+                before={{
+                  body: (
+                    <BpPair
+                      named="Before"
+                      systolic={before}
+                      diastolic={beforeDia}
+                      onSystolic={setBefore}
+                      onDiastolic={setBeforeDia}
+                      required={!embedded}
+                    />
+                  ),
+                }}
+                after={{
+                  body: (
+                    <BpPair
+                      named="After"
+                      systolic={after}
+                      diastolic={afterDia}
+                      onSystolic={setAfter}
+                      onDiastolic={setAfterDia}
+                      required={!embedded}
+                    />
+                  ),
+                }}
+              />
+              <MedToggle
+                id={`${enrollmentId}-bp-med`}
+                question="Did you start or change a blood pressure medicine during this challenge?"
+                note="A yes keeps these blood pressure numbers out of community outcome totals."
+                value={bpMedicationChanged}
+                onChange={setBpMedicationChanged}
+              />
+            </div>
           ) : null}
           {showLdl ? (
-            <>
-              <p className="stat-label">LDL</p>
-              <label>
+            <div className="stack outcome-metric">
+              <p className="stat-label">Cholesterol</p>
+              <p className="stat-note">LDL</p>
+              <label className="unit-field">
                 Unit
                 <select className="field" value={unit} onChange={(event) => setUnit(event.target.value === "mmol_l" ? "mmol_l" : "mg_dl")}>
                   <option value="mg_dl">mg/dL</option>
                   <option value="mmol_l">mmol/L</option>
                 </select>
               </label>
-              <label>
-                Before
-                <input className="field" inputMode="decimal" value={ldlBefore} onChange={(event) => setLdlBefore(event.target.value)} required={!embedded} />
-              </label>
-              <label>
-                After
-                <input className="field" inputMode="decimal" value={ldlAfter} onChange={(event) => setLdlAfter(event.target.value)} required={!embedded} />
-              </label>
-            </>
+              <OutcomeCompare
+                before={{
+                  body: (
+                    <AmountField
+                      label="Before LDL"
+                      value={ldlBefore}
+                      onChange={setLdlBefore}
+                      required={!embedded}
+                      decimal={unit === "mmol_l"}
+                    />
+                  ),
+                }}
+                after={{
+                  body: (
+                    <AmountField
+                      label="After LDL"
+                      value={ldlAfter}
+                      onChange={setLdlAfter}
+                      required={!embedded}
+                      decimal={unit === "mmol_l"}
+                    />
+                  ),
+                }}
+              />
+              <MedToggle
+                id={`${enrollmentId}-chol-med`}
+                question="Did you start or change a cholesterol medicine during this challenge?"
+                note="A yes keeps these cholesterol numbers out of community outcome totals."
+                value={cholesterolMedicationChanged}
+                onChange={setCholesterolMedicationChanged}
+              />
+            </div>
           ) : null}
           {!dual && !showBp ? (
-            <>
+            <div className="stack outcome-metric">
               {weight ? (
-                <label>
+                <label className="unit-field">
                   Unit
                   <select className="field" value={weightUnit} onChange={(event) => setWeightUnit(event.target.value === "kg" ? "kg" : "lb")}>
                     <option value="lb">lb</option>
@@ -327,7 +409,7 @@ export function ChallengeReviewForm({
               ) : target === "apob" ? (
                 <p className="stat-note">ApoB is entered in mg/dL.</p>
               ) : (
-                <label>
+                <label className="unit-field">
                   Unit
                   <select
                     className="field"
@@ -339,36 +421,57 @@ export function ChallengeReviewForm({
                   </select>
                 </label>
               )}
-              <label>
-                Before
-                <input className="field" inputMode="decimal" value={before} onChange={(event) => setBefore(event.target.value)} required={!embedded} />
-              </label>
-              <label>
-                After
-                <input className="field" inputMode="decimal" value={after} onChange={(event) => setAfter(event.target.value)} required={!embedded} />
-              </label>
-            </>
+              <OutcomeCompare
+                before={{
+                  body: (
+                    <AmountField
+                      label="Before"
+                      value={before}
+                      onChange={setBefore}
+                      required={!embedded}
+                      decimal={unit === "mmol_l"}
+                    />
+                  ),
+                }}
+                after={{
+                  body: (
+                    <AmountField
+                      label="After"
+                      value={after}
+                      onChange={setAfter}
+                      required={!embedded}
+                      decimal={unit === "mmol_l"}
+                    />
+                  ),
+                }}
+              />
+              {lipid ? (
+                <MedToggle
+                  id={`${enrollmentId}-chol-med`}
+                  question="Did you start or change a cholesterol medicine during this challenge?"
+                  note="A yes keeps these cholesterol numbers out of community outcome totals."
+                  value={cholesterolMedicationChanged}
+                  onChange={setCholesterolMedicationChanged}
+                />
+              ) : (
+                <MedToggle
+                  id={`${enrollmentId}-med`}
+                  question="Did you start or change a medicine that could affect this result?"
+                  note="A yes keeps this result out of community outcome totals."
+                  value={medicationChanged}
+                  onChange={setMedicationChanged}
+                />
+              )}
+            </div>
           ) : null}
         </fieldset>
       ) : null}
-      <div>
-        <p className="stat-label">Did you start or change any blood pressure or cholesterol medication during this challenge?</p>
-        <p className="stat-note">A yes keeps this result out of community outcome totals.</p>
-        <div className="pill-row" role="group" aria-label="Medication change">
-          <button type="button" className="pill" aria-pressed={medicationChanged === false} onClick={() => setMedicationChanged(false)}>
-            No
-          </button>
-          <button type="button" className="pill" aria-pressed={medicationChanged === true} onClick={() => setMedicationChanged(true)}>
-            Yes
-          </button>
-        </div>
-      </div>
       <button type="button" className="choice" aria-pressed={share} onClick={() => setShare((value) => !value)}>
         I understand my feedback will be incorporated into the community ranking for this challenge
       </button>
       {embedded || !message ? null : <p className={message === "Saved." ? "stat-note" : "form-error"}>{message}</p>}
       {embedded ? null : (
-        <button className="btn-primary" type="submit" disabled={pending || !measurable || stars < 1 || medicationChanged === null}>
+        <button className="btn-primary" type="submit" disabled={pending || !measurable || stars < 1 || Boolean(problem)}>
           {pending ? "Saving…" : confirm ? "Yes, save this review" : "Save review"}
         </button>
       )}

@@ -7,6 +7,7 @@ import { RepeatChallenge } from "@/components/repeat-challenge";
 import { ReviewChallenge } from "@/components/review-challenge";
 import { withYouCopy } from "@/lib/engagement/present";
 import { homeChallengeCopy } from "@/lib/missions/home-card";
+import { planSummaryLine } from "@/lib/missions/plan-prompts";
 import { weekMarks } from "@/lib/missions/progress";
 import type { MemberMission } from "@/lib/missions/types";
 
@@ -102,6 +103,7 @@ function ActiveCard({ mission, preview = false }: { mission: MemberMission; prev
   const copy = homeChallengeCopy(mission);
   const withYou = withYouCopy(mission.withYou, mission.status === "active");
   const photo = challengePhoto(mission.slug);
+  const planLine = planSummaryLine(mission.slug, mission.planAnswers);
 
   return (
     <article className="home-mission">
@@ -113,6 +115,7 @@ function ActiveCard({ mission, preview = false }: { mission: MemberMission; prev
           <Link href={`/missions/${mission.slug}`}>{mission.name}</Link>
         </h2>
         <p className="day-line">{copy.line}</p>
+        {planLine ? <p className="home-plan-line">{planLine}</p> : null}
         <div className="home-meter">
           <div className="progress" aria-hidden="true">
             <span style={{ width: `${copy.percent}%` }} />

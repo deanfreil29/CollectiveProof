@@ -1,4 +1,4 @@
-import type { ReviewListItem, ScienceOutcome, Scorecard } from "@/lib/reviews/types";
+import type { MedStartStats, ReviewListItem, ScienceOutcome, Scorecard } from "@/lib/reviews/types";
 
 export type GaugeView = {
   label: string;
@@ -42,7 +42,13 @@ export function emptyScore(lowerIsBetter = true): Scorecard {
     lowerIsBetter,
     clean: { ready: false, count: 0 },
     combo: { ready: false, count: 0 },
+    bpMed: emptyMedStart(),
+    cholesterolMed: emptyMedStart(),
   };
+}
+
+export function emptyMedStart(): MedStartStats {
+  return { ready: false, answered: 0, started: 0 };
 }
 
 export function gaugesFor(item: Pick<ReviewListItem, "target" | "score">, mini = false): GaugeView[] {
@@ -73,14 +79,32 @@ export function outcomeNote(item: Pick<ReviewListItem, "kind" | "target" | "scor
         ? ` Middle 50%: ${signed(clean.lowPercent)}% to ${signed(clean.highPercent)}%.`
         : "";
   const combo = comboSentence(item);
+  const meds = medStartSentence(item);
 
-  return `${headline}${range} Member-reported.${combo}`;
+  return `${headline}${range} Member-reported.${combo}${meds}`;
+}
+
+function medStartSentence(item: Pick<ReviewListItem, "score">) {
+  const parts = [
+    item.score.bpMed.ready && item.score.bpMed.percent !== undefined
+      ? `${item.score.bpMed.percent}% started a blood pressure medicine (${item.score.bpMed.answered} members).`
+      : "",
+    item.score.cholesterolMed.ready && item.score.cholesterolMed.percent !== undefined
+      ? `${item.score.cholesterolMed.percent}% started a cholesterol medicine (${item.score.cholesterolMed.answered} members).`
+      : "",
+  ].filter(Boolean);
+
+  if (parts.length === 0) {
+    return "";
+  }
+
+  return ` ${parts.join(" ")}`;
 }
 
 function scienceOutcomeGauge(outcome: ScienceOutcome): GaugeView {
   return {
     label: "Science outcome",
-    value: outcome.ready && outcome.label ? outcome.label : "Not reported yet",
+    value: outcome.ready && outcome.label ? arrowize(outcome.label) : "Not reported yet",
     place: null,
     worseZone: false,
     low: "Smaller",
@@ -207,15 +231,22 @@ function outcomePlace(improvement: number) {
   return noEffect + (improvement / 20) * (0.98 - noEffect);
 }
 
+function arrowize(value: string) {
+  return value
+    .replaceAll("−", "↓")
+    .replace(/(^|[\s:/])\+(?=\d)/g, "$1↑")
+    .replace(/(^|[\s:/])-(?=\d)/g, "$1↓");
+}
+
 function signed(value: number) {
   const text = trimNumber(Math.abs(value));
 
   if (value > 0) {
-    return `+${text}`;
+    return `↑${text}`;
   }
 
   if (value < 0) {
-    return `−${text}`;
+    return `↓${text}`;
   }
 
   return "0";

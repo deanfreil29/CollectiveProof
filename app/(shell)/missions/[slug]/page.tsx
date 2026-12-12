@@ -11,18 +11,16 @@ import { FlagButton } from "@/components/flag-button";
 import { FinishMission } from "@/components/finish-mission";
 import { MilestoneBoard } from "@/components/milestone-board";
 import { ReminderForm, StartMission } from "@/components/mission-controls";
-import { PrivatePlan } from "@/components/private-plan";
+import { YourPlan } from "@/components/challenge-plan";
 import { RepeatChallenge } from "@/components/repeat-challenge";
 import { ScoreGauges } from "@/components/score-gauges";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
 import { loadChallengePosts } from "@/lib/discussions/load";
-import { challengeCheckInCta } from "@/lib/missions/check-in-cta";
 import { homeChallengeCopy } from "@/lib/missions/home-card";
 import { loadMission } from "@/lib/missions/load";
 import { loadGuestMission } from "@/lib/missions/public";
 import { milestonePlanFor } from "@/lib/missions/milestones";
-import { checkedToday } from "@/lib/missions/progress";
 import { sourceLabel } from "@/lib/experiments/types";
 import { challengeBrief } from "@/lib/missions/briefs";
 import { dailyInstructionsFrom } from "@/lib/missions/daily-instructions";
@@ -77,7 +75,6 @@ export default async function MissionPage({
   const mission = loaded.detail;
   const enrollment = loaded.enrollment;
   const active = enrollment?.status === "active";
-  const dailyAction = challengeCheckInCta({ slug: mission.slug, name: mission.name });
   const milestones = milestonePlanFor({ slug: mission.slug, name: mission.name });
   const finishedRun = Boolean(enrollment && enrollment.status === "active" && homeChallengeCopy(enrollment).done);
   const canRepeat = Boolean(
@@ -189,6 +186,13 @@ export default async function MissionPage({
         )}
         <div className="challenge-columns">
           <div className="challenge-main">
+            <YourPlan
+              slug={mission.slug}
+              enrollmentId={enrollment?.id}
+              missionId={mission.id}
+              initialAnswers={loaded.planAnswers ?? enrollment?.planAnswers ?? []}
+              initialNote={enrollment?.privatePlan}
+            />
             {enrollment ? (
               milestones ? (
                 <MilestoneBoard
@@ -197,14 +201,6 @@ export default async function MissionPage({
                   startedAt={enrollment.startedAt}
                   enrollmentId={enrollment.id}
                   active={active}
-                  planSlot={
-                    <PrivatePlan
-                      key={`${enrollment.id}:${enrollment.privatePlan ?? ""}`}
-                      enrollmentId={enrollment.id}
-                      missionId={mission.id}
-                      initial={enrollment.privatePlan}
-                    />
-                  }
                   actions={
                     active ? (
                       <FinishMission
@@ -213,8 +209,8 @@ export default async function MissionPage({
                         target={mission.target}
                         conditions={mission.conditions}
                         unitPreference={session.profile.unit_preference}
-                        dailyActions={false}
                         reminder={<ReminderForm initial={loaded.reminder} />}
+                        canComplete={finishedRun}
                       />
                     ) : null
                   }
@@ -228,29 +224,16 @@ export default async function MissionPage({
                   title={`${mission.days}-Day Challenge`}
                   enrollmentId={enrollment.id}
                   active={active}
-                  plan={
-                    <PrivatePlan
-                      key={`${enrollment.id}:${enrollment.privatePlan ?? ""}`}
-                      enrollmentId={enrollment.id}
-                      missionId={mission.id}
-                      initial={enrollment.privatePlan}
-                    />
-                  }
                   actions={
                     active ? (
                       <FinishMission
-                        key={`${enrollment.id}:${checkedToday(enrollment.logDates)}:${checkedToday(enrollment.skipDates)}`}
                         enrollmentId={enrollment.id}
                         missionName={mission.name}
                         target={mission.target}
                         conditions={mission.conditions}
                         unitPreference={session.profile.unit_preference}
-                        checkedIn={checkedToday(enrollment.logDates)}
-                        skippedToday={checkedToday(enrollment.skipDates)}
-                        skipsUsed={enrollment.skipDates.length}
-                        checkInLabel={dailyAction.label}
-                        checkedInLabel={dailyAction.doneLabel}
                         reminder={<ReminderForm initial={loaded.reminder} />}
+                        canComplete={finishedRun}
                       />
                     ) : null
                   }
@@ -265,14 +248,12 @@ export default async function MissionPage({
                   <MilestoneBoard
                     plan={milestones}
                     startFormId={canStart ? `start-${mission.id}` : undefined}
-                    planSlot={<PrivatePlan missionId={mission.id} />}
                   />
                 ) : (
                   <DayGrid
                     duration={mission.days}
                     title={`${mission.days}-Day Challenge`}
                     startFormId={canStart ? `start-${mission.id}` : undefined}
-                    plan={<PrivatePlan missionId={mission.id} />}
                   />
                 )}
               </>

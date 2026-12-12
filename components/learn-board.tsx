@@ -54,18 +54,23 @@ export function LearnBoard({
           <h1 className="page-title">Learn</h1>
           <p className="page-kicker">Short guides that end in something you can do.</p>
         </div>
-        <label className="search learn-search">
+        <label className="search find-search catalog-search learn-search">
           <span className="sr-only">Search guides</span>
-          <SearchIcon />
+          <span className="search-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" />
+              <path d="M16 16.5 20 20.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+          </span>
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search guides"
+            placeholder="Search"
             type="search"
           />
           {query ? (
-            <button className="search-clear" type="button" aria-label="Clear guide search" onClick={() => setQuery("")}>
-              <ClearIcon />
+            <button type="button" aria-label="Clear guide search" onClick={() => setQuery("")}>
+              Clear
             </button>
           ) : null}
         </label>
@@ -182,21 +187,3 @@ function GuideCard({ article }: { article: LearnArticle }) {
   );
 }
 
-function SearchIcon() {
-  return (
-    <span className="search-icon" aria-hidden="true">
-      <svg width="18" height="18" viewBox="0 0 24 24">
-        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" />
-        <path d="M16 16.5 20 20.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      </svg>
-    </span>
-  );
-}
-
-function ClearIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
-      <path d="m6 6 8 8M14 6l-8 8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}

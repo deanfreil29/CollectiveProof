@@ -66,21 +66,19 @@ export function Landing({ notice }: { notice?: string }) {
       notice={notice}
       lead={
         <section className="landing-panel landing-preview" aria-label="Preview">
-          <div className="landing-panel-inner">
-            <Link className="btn-primary btn-block landing-cta" href="/missions?view=find">
-              Preview Only - No Login Needed
-            </Link>
-          </div>
+          <Link className="btn-primary btn-block landing-cta" href="/missions">
+            Preview Mode - No Login Needed
+          </Link>
         </section>
       }
       panel={
         <div className="landing-panel-inner">
           <div className="landing-actions">
             <Link className="btn-primary btn-block landing-cta" href="/start">
-              Get started
+              Get Started - 100% Free
             </Link>
             <Link className="btn-secondary btn-block landing-cta" href="/login">
-              Log in
+              Log In
             </Link>
           </div>
         </div>
@@ -94,12 +92,14 @@ export function AuthShell({
   tagline = DEFAULT_TAGLINE,
   notice,
   trailing,
+  back,
   children,
 }: {
   title?: string;
   tagline?: string;
   notice?: string;
   trailing?: ReactNode;
+  back?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -107,7 +107,18 @@ export function AuthShell({
       brandAs="p"
       tagline={tagline}
       notice={notice}
-      trailing={trailing}
+      trailing={
+        back ? (
+          <>
+            <Link className="btn-secondary landing-back" href="/">
+              Back
+            </Link>
+            {trailing}
+          </>
+        ) : (
+          trailing
+        )
+      }
       panel={
         <div className="landing-panel-inner">
           {title ? <h1 className="landing-panel-title">{title}</h1> : null}

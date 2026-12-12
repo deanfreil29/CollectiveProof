@@ -2,8 +2,8 @@ import "server-only";
 
 import type { Proposal, ProposalNote } from "@/lib/experiments/types";
 import { chosenProposalTargets } from "@/lib/experiments/types";
-import { asScienceOutcome } from "@/lib/reviews/present";
-import type { Scorecard, ScoreStats } from "@/lib/reviews/types";
+import { asScienceOutcome, emptyMedStart } from "@/lib/reviews/present";
+import type { MedStartStats, Scorecard, ScoreStats } from "@/lib/reviews/types";
 import { createClient } from "@/lib/supabase/server";
 
 export async function loadProposals() {
@@ -120,7 +120,23 @@ function asScore(value: unknown): Scorecard | null {
     lowerIsBetter: row.lowerIsBetter !== false,
     clean: asStats(row.clean),
     combo: asStats(row.combo),
+    bpMed: asMedStart(row.bpMed),
+    cholesterolMed: asMedStart(row.cholesterolMed),
   };
+}
+
+function asMedStart(value: unknown): MedStartStats {
+  const row = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+  const answered = finite(row.answered, 0, 100000) ?? 0;
+  const started = finite(row.started, 0, 100000) ?? 0;
+  const ready = row.ready === true && answered >= 10;
+  const percent = finite(row.percent, 0, 100);
+
+  if (!ready || percent === null) {
+    return { ...emptyMedStart(), answered, started };
+  }
+
+  return { ready: true, answered, started, percent };
 }
 
 function asStats(value: unknown): ScoreStats {

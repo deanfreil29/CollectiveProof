@@ -20,6 +20,13 @@ export type ScienceOutcome = {
   rank: number | null;
 };
 
+export type MedStartStats = {
+  ready: boolean;
+  answered: number;
+  started: number;
+  percent?: number;
+};
+
 export type Scorecard = {
   science: string;
   scienceDraft?: boolean;
@@ -29,6 +36,8 @@ export type Scorecard = {
   lowerIsBetter: boolean;
   clean: ScoreStats;
   combo: ScoreStats;
+  bpMed: MedStartStats;
+  cholesterolMed: MedStartStats;
 };
 
 export type ReviewListItem = {
@@ -118,6 +127,16 @@ export const MY_STANDING_SQL_MESSAGE =
 
 export const DIRECT_MISSION_REVIEW_SQL_MESSAGE =
   "Past-experience challenge reviews need one database update. Paste the whole file cp-app/supabase/migrations/20261126010000_direct_mission_reviews.sql into the testing project's SQL editor, click Run with nothing highlighted, then refresh.";
+
+export const REVIEW_MED_SQL_FILE = "cp-app/supabase/migrations/20261211220000_paired_medication.sql";
+
+export const REVIEW_MED_SQL_MESSAGE =
+  "Pairing blood pressure and cholesterol medicine answers needs one SQL file. Paste the whole file cp-app/supabase/migrations/20261211220000_paired_medication.sql into the testing project (id starts with mwxc and ends with kiyv). If the editor shows [1 line collapsed], click the arrow beside the line numbers so the script opens. Click Run with nothing highlighted, then try again. Safe to re-run.";
+
+export const REVIEW_SHARE_SQL_FILE = "cp-app/supabase/migrations/20261211120000_review_share_numbers.sql";
+
+export const REVIEW_SHARE_SQL_MESSAGE =
+  "Sharing blood pressure or cholesterol numbers on a review needs one SQL file. Paste the whole file cp-app/supabase/migrations/20261211120000_review_share_numbers.sql into the testing project (id starts with mwxc and ends with kiyv). If the editor shows [1 line collapsed], click the arrow beside the line numbers so the script opens. Click Run with nothing highlighted, then refresh. Safe to re-run.";
 
 export const PUBLIC_BROWSE_SQL_FILE = "cp-app/supabase/migrations/20261210140000_public_browse.sql";
 

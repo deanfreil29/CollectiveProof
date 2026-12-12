@@ -3,7 +3,7 @@ import "server-only";
 import { challengeName, isRetiredChallenge } from "@/lib/missions/names";
 import { proofCategory } from "@/lib/reviews/diet";
 import { asMemberOutcome } from "@/lib/reviews/outcome";
-import { asScienceOutcome } from "@/lib/reviews/present";
+import { asScienceOutcome, emptyMedStart } from "@/lib/reviews/present";
 import { parseStanding } from "@/lib/reviews/standing";
 import type { LeaderRow, PublicReview, ReviewKind, ReviewListItem, ReviewPageData, Scorecard, ScoreStats } from "@/lib/reviews/types";
 import { createClient } from "@/lib/supabase/server";
@@ -186,7 +186,23 @@ function asScore(value: unknown): Scorecard {
     lowerIsBetter: row.lowerIsBetter !== false,
     clean: asStats(row.clean),
     combo: asStats(row.combo),
+    bpMed: asMedStart(row.bpMed),
+    cholesterolMed: asMedStart(row.cholesterolMed),
   };
+}
+
+function asMedStart(value: unknown) {
+  const row = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+  const answered = finite(row.answered, 0, 100000) ?? 0;
+  const started = finite(row.started, 0, 100000) ?? 0;
+  const ready = row.ready === true && answered >= 10;
+  const percent = finite(row.percent, 0, 100);
+
+  if (!ready || percent === null) {
+    return { ...emptyMedStart(), answered, started };
+  }
+
+  return { ready: true, answered, started, percent };
 }
 
 function asStats(value: unknown): ScoreStats {

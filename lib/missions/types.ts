@@ -1,3 +1,5 @@
+import type { PlanAnswer } from "@/lib/missions/plan-prompts";
+
 export type CatalogMission = {
   id: string;
   slug: string;
@@ -31,6 +33,7 @@ export type MemberMission = {
   skipDates: string[];
   checkInWeeks: number[];
   privatePlan: string | null;
+  planAnswers: PlanAnswer[];
   /** Milestone key → ISO completed_at. Private to this enrollment. */
   milestoneCompletions: Record<string, string>;
   withYou: number;
@@ -81,6 +84,11 @@ export const SHARED_READINGS_SQL_MESSAGE =
 export const SKIP_SQL_MESSAGE =
   "Skipping a day needs one more SQL file. Paste the whole file cp-app/supabase/migrations/20261203040000_challenge_day_skips.sql into the testing project (id starts with mwxc and ends with kiyv), click Run with nothing highlighted, then try the skip again.";
 
+export const PLAN_SQL_FILE = "cp-app/supabase/migrations/20261211210000_challenge_plan_answers.sql";
+
+export const PLAN_SQL_MESSAGE =
+  "Saving your plan needs one more SQL file. Paste the whole file cp-app/supabase/migrations/20261211210000_challenge_plan_answers.sql into the testing project (id starts with mwxc and ends with kiyv), click Run with nothing highlighted, then try again.";
+
 export const PRIVATE_PLAN_SQL_FILE = "cp-app/supabase/migrations/20261203173000_enrollment_private_plan.sql";
 
 export const PRIVATE_PLAN_SQL_MESSAGE =
@@ -95,6 +103,11 @@ export const MILESTONE_LOG_SQL_FILE = "cp-app/supabase/migrations/20261206203000
 
 export const MILESTONE_LOG_SQL_MESSAGE =
   "Saving an event date or undoing a milestone needs one more SQL file. Paste the whole file cp-app/supabase/migrations/20261206203000_milestone_event_date.sql into the testing project (id starts with mwxc and ends with kiyv), click Run with nothing highlighted, then try again.";
+
+export const FINISH_RATING_SQL_FILE = "cp-app/supabase/migrations/20261212030000_finish_mission_side_effects.sql";
+
+export const FINISH_RATING_SQL_MESSAGE =
+  "Leaving or finishing a challenge needs one more SQL file. Paste the whole file cp-app/supabase/migrations/20261212030000_finish_mission_side_effects.sql into the testing project (id starts with mwxc and ends with kiyv). If the editor shows [1 line collapsed], click the arrow beside the line numbers so the script opens. Click Run with nothing highlighted. You should see a Results row that says finish_mission updated, then try again.";
 
 export const UNMARK_SQL_FILE = "cp-app/supabase/migrations/20261204020000_unmark_done_and_propose_both.sql";
 

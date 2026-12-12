@@ -62,7 +62,9 @@ export function ReviewBoard({
   const [category, setCategory] = useState<(typeof categories)[number]["id"]>("all");
   const [sort, setSort] = useState<(typeof sortOptions)[number]["id"]>("science");
   const [sortOpen, setSortOpen] = useState(false);
+  const [gate, setGate] = useState<ReviewListItem | null>(null);
   const sortRef = useRef<HTMLDivElement>(null);
+  const gateRef = useRef<HTMLDialogElement>(null);
   const sortLabel = sortOptions.find((option) => option.id === sort)?.label ?? "Sort";
 
   useEffect(() => {
@@ -98,6 +100,27 @@ export function ReviewBoard({
 
     document.getElementById("your-review")?.scrollIntoView({ block: "start" });
   }, [reviewId]);
+
+  useEffect(() => {
+    const dialog = gateRef.current;
+
+    if (!dialog) {
+      return;
+    }
+
+    if (gate) {
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+
+      dialog.querySelector<HTMLButtonElement>(".history-close")?.focus();
+      return;
+    }
+
+    if (dialog.open) {
+      dialog.close();
+    }
+  }, [gate]);
 
   const ranked = useMemo(
     () =>
@@ -234,32 +257,43 @@ export function ReviewBoard({
             <ul className="review-list">
               {visible.map((item, index) => {
                 const photo = item.category === "med" || item.category === "supplement" ? null : challengePhoto(item.slug);
+                const body = (
+                  <>
+                    <span className="proof-rank">{index + 1}</span>
+                    <span className="review-photo" aria-hidden="true">
+                      {item.category === "med" ? (
+                        <RxBottleIcon />
+                      ) : item.category === "supplement" ? (
+                        <OtcBottleIcon />
+                      ) : photo ? (
+                        <img src={photo.src} alt="" />
+                      ) : (
+                        <MissionArt slug={item.slug} />
+                      )}
+                    </span>
+                    <span className="review-name">
+                      <strong>{item.name}</strong>
+                      <span className="badge-row">
+                        <span className={item.type === "community" ? "badge badge-community" : "badge"}>
+                          {categoryLabel(item.category, item.type)}
+                        </span>
+                      </span>
+                    </span>
+                    <MiniGauges gauges={gaugesFor(item, true)} />
+                  </>
+                );
 
                 return (
                   <li key={`${item.kind}-${item.slug}`}>
-                    <Link className="review-row" href={reviewHref(item)}>
-                      <span className="proof-rank">{index + 1}</span>
-                      <span className="review-photo" aria-hidden="true">
-                        {item.category === "med" ? (
-                          <RxBottleIcon />
-                        ) : item.category === "supplement" ? (
-                          <OtcBottleIcon />
-                        ) : photo ? (
-                          <img src={photo.src} alt="" />
-                        ) : (
-                          <MissionArt slug={item.slug} />
-                        )}
-                      </span>
-                      <span className="review-name">
-                        <strong>{item.name}</strong>
-                        <span className="badge-row">
-                          <span className={item.type === "community" ? "badge badge-community" : "badge"}>
-                            {categoryLabel(item.category, item.type)}
-                          </span>
-                        </span>
-                      </span>
-                      <MiniGauges gauges={gaugesFor(item, true)} />
-                    </Link>
+                    {guest ? (
+                      <button type="button" className="review-row" onClick={() => setGate(item)}>
+                        {body}
+                      </button>
+                    ) : (
+                      <Link className="review-row" href={reviewHref(item)}>
+                        {body}
+                      </Link>
+                    )}
                   </li>
                 );
               })}
@@ -267,6 +301,42 @@ export function ReviewBoard({
           </div>
         )}
       </section>
+      {guest ? (
+        <dialog
+          ref={gateRef}
+          className="update-dialog"
+          aria-labelledby="proof-gate-title"
+          onClose={() => setGate(null)}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              setGate(null);
+            }
+          }}
+        >
+          <div className="stack">
+            <div className="history-head">
+              <h2 id="proof-gate-title">Create an account to continue</h2>
+              <button type="button" className="history-close" onClick={() => setGate(null)}>
+                Close
+              </button>
+            </div>
+            <p>
+              {gate
+                ? `Opening ${gate.name} on the Proof Board needs an account.`
+                : "Opening a challenge on the Proof Board needs an account."}
+            </p>
+            <Link className="btn-primary btn-block" href="/signup">
+              Create account
+            </Link>
+            <Link
+              className="btn-secondary btn-block"
+              href={gate ? `/login?next=${encodeURIComponent(reviewHref(gate))}` : "/login"}
+            >
+              Log in
+            </Link>
+          </div>
+        </dialog>
+      ) : null}
     </div>
   );
 }

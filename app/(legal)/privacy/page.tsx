@@ -25,12 +25,30 @@ export default function PrivacyPage() {
         account, email <a href={`mailto:${LEGAL_EMAIL}`}>{LEGAL_EMAIL}</a> and we will close it.
       </p>
 
+      <h2>Browsing without an account</h2>
+      <p>
+        You can look around without creating an account. That Preview path shows a sample Dashboard
+        marked as sample numbers. Those figures are not your health data and are not another
+        member&apos;s personal readings.
+      </p>
+      <p>
+        Without an account we do not collect readings, challenge check-ins, a username, or a date of
+        birth. Starting a challenge, logging numbers, rating, posting a note, and opening a Proof Board
+        challenge detail need an account.
+      </p>
+      <p>
+        Anyone can read live challenge pages, Learn guides, Proof Board summary scores, community
+        outcome totals, and community notes. The named Proof Board leaderboard shows usernames and
+        point scores unless that member opted out.
+      </p>
+
       <h2>Information you give us</h2>
       <ul className="article-points">
         <li>Account details: username, email address, password, and date of birth.</li>
         <li>Profile choices: whether you are working on blood pressure, cholesterol, or both, your unit preference, a reminder time if you set one, and whether you opt out of the Proof Board leaderboard.</li>
         <li>Numbers you log, such as blood pressure, cholesterol results (LDL, HDL, triglycerides, total cholesterol, and ApoB), the date and time, and whether that entry is private or shared.</li>
         <li>Challenge activity: challenges you join, days you mark done or skip, race or walk dates, and a personal plan you write for yourself.</li>
+        <li>When you finish or rate a challenge, whether blood pressure or cholesterol medicine changed during it. That is a yes or no. We do not store a prescription name unless you write one in a note.</li>
         <li>Season details: starting and finish numbers, the kinds of blood pressure or cholesterol treatment you select, a personal goal, and whether you keep that season entry off the public board.</li>
         <li>Notes, reviews, and experiment proposals you write, and email you send us.</li>
         <li>An email address you leave on a Learn article for newsletter updates, if you do not have an account.</li>
@@ -38,8 +56,12 @@ export default function PrivacyPage() {
 
       <h2>Information collected while you use the product</h2>
       <p>
-        A login cookie keeps you signed in. Our host may keep ordinary technical logs, such as the
-        time of a request, needed to run and protect the service. We do not sell browsing history.
+        A sign-in cookie keeps you signed in after you log in. After you dismiss the cookie banner, we
+        store a small note in your browser so we do not keep showing it. If you add {PRODUCT_NAME} to
+        your home screen, the browser may cache a few files so an offline page can load. Our host may
+        keep ordinary technical logs, such as the time of a request, needed to run and protect the
+        service. We do not use advertising cookies, we do not track you across other sites, and we do
+        not sell browsing history.
       </p>
 
       <h2>How we use information</h2>
@@ -73,8 +95,9 @@ export default function PrivacyPage() {
         medication answers stay private either way.
       </p>
       <p>
-        Notes and reviews you post can be read by other members. A review that may tell someone to
-        change a prescription can be held back from the public page until a reviewer looks at it.
+        Notes and reviews you post can be read by other people using the product, including people
+        browsing without an account. A review that may tell someone to change a prescription can be
+        held back from the public page until a reviewer looks at it.
       </p>
 
       <h2>Service providers</h2>
@@ -90,6 +113,14 @@ export default function PrivacyPage() {
         </li>
       </ul>
       <p>We do not sell your personal information or your health numbers.</p>
+
+      <h2>Your choices</h2>
+      <ul className="article-points">
+        <li>Each reading can be shared or kept private.</li>
+        <li>You can opt out of the named Proof Board leaderboard at signup or later in Settings.</li>
+        <li>You can keep a season entry off the public board.</li>
+        <li>Email <a href={`mailto:${LEGAL_EMAIL}`}>{LEGAL_EMAIL}</a> to ask what we have, to correct it, or to delete your account. If you subscribed to Learn updates without an account, email the same address to stop those messages.</li>
+      </ul>
 
       <h2>How long we keep information</h2>
       <p>

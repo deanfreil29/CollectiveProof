@@ -62,57 +62,50 @@ export function FindMissions({
 
   return (
     <div className="catalog-page">
-      <header className="catalog-hero">
-        <div>
-          <h1 className="page-title">Challenges</h1>
-          <p className="catalog-lead">
-            Science and community-backed challenges to improve your health today
-          </p>
-        </div>
-        <div className="catalog-hero-actions">
-          <label className="search find-search catalog-search">
-            <span className="sr-only">Search challenges</span>
-            <span className="search-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24">
-                <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" />
-                <path d="M16 16.5 20 20.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-              </svg>
-            </span>
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search"
-              type="search"
-            />
-            {query ? (
-              <button type="button" aria-label="Clear challenge search" onClick={() => setQuery("")}>
-                Clear
-              </button>
-            ) : null}
-          </label>
-          <Link className="btn-primary catalog-propose" href="/missions/propose">
-            <PlusIcon /> Propose challenge
-          </Link>
-        </div>
+      <header className="catalog-hero-copy">
+        <h1 className="page-title">Challenges</h1>
+        <p className="catalog-lead">
+          Science and community-backed challenges to improve your health today
+        </p>
       </header>
-
-      <div className="catalog-toolbar">
-        <div className="catalog-filters" role="group" aria-label="Filter challenges">
-          <FilterChip pressed={filter === "all"} onClick={() => setFilter("all")}>
-            All ({missions.length})
-          </FilterChip>
-          <FilterChip pressed={filter === "mine"} onClick={() => setFilter("mine")}>
-            My challenges ({yours.length})
-          </FilterChip>
-          <FilterChip pressed={filter === "blood_pressure"} onClick={() => setFilter("blood_pressure")}>
-            <BloodPressureCuffIcon /> Blood pressure ({missions.filter((mission) => isBloodPressure(mission)).length})
-          </FilterChip>
-          <FilterChip pressed={filter === "cholesterol"} onClick={() => setFilter("cholesterol")}>
-            <BloodTestTubeIcon /> Cholesterol ({missions.filter((mission) => isCholesterol(mission)).length})
-          </FilterChip>
-        </div>
-        <SortMenu sort={sort} onSort={setSort} />
+      <label className="search find-search catalog-search">
+        <span className="sr-only">Search challenges</span>
+        <span className="search-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" />
+            <path d="M16 16.5 20 20.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        </span>
+        <input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search"
+          type="search"
+        />
+        {query ? (
+          <button type="button" aria-label="Clear challenge search" onClick={() => setQuery("")}>
+            Clear
+          </button>
+        ) : null}
+      </label>
+      <Link className="btn-primary catalog-propose" href="/missions/propose">
+        <PlusIcon /> Propose challenge
+      </Link>
+      <div className="catalog-filters" role="group" aria-label="Filter challenges">
+        <FilterChip pressed={filter === "all"} onClick={() => setFilter("all")}>
+          All ({missions.length})
+        </FilterChip>
+        <FilterChip pressed={filter === "mine"} onClick={() => setFilter("mine")}>
+          My challenges ({yours.length})
+        </FilterChip>
+        <FilterChip pressed={filter === "blood_pressure"} onClick={() => setFilter("blood_pressure")}>
+          <BloodPressureCuffIcon /> Blood pressure ({missions.filter((mission) => isBloodPressure(mission)).length})
+        </FilterChip>
+        <FilterChip pressed={filter === "cholesterol"} onClick={() => setFilter("cholesterol")}>
+          <BloodTestTubeIcon /> Cholesterol ({missions.filter((mission) => isCholesterol(mission)).length})
+        </FilterChip>
       </div>
+      <SortMenu sort={sort} onSort={setSort} />
 
       <section className="catalog-section" aria-label="Challenges">
         {curated.length === 0 ? (
