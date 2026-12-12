@@ -103,9 +103,10 @@ def main() -> None:
     save_png(flatten(mark_on_cream(192)), ROOT / "app/icon.png")
     save_png(flatten(mark_on_cream(180)), ROOT / "app/apple-icon.png")
 
-    favicon = flatten(mark_on_cream(64))
+    # Next/Turbopack decodes app/favicon.ico and requires PNG frames in RGBA.
+    favicon = flatten(mark_on_cream(64)).convert("RGBA")
     for dest in (ROOT / "app/favicon.ico", ROOT / "public/favicon.ico"):
-        favicon.save(dest, sizes=[(16, 16), (32, 32), (48, 48)])
+        favicon.save(dest, format="ICO", sizes=[(16, 16), (32, 32), (48, 48)])
 
     save_png(make_og(), ROOT / "app/opengraph-image.png")
     (ROOT / "app/opengraph-image.alt.txt").write_text(
