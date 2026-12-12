@@ -276,6 +276,7 @@ const briefs: Record<string, ChallengeBrief> = {
     ],
     advice: [
       "Use a paper-lined drip machine, a pour-over cone, or instant coffee. You can also pour finished French press coffee through a paper-lined cone.",
+      "At a café, order drip, pour-over, or cold brew. Skip espresso, Americano, and French press.",
       "The LDL figure above is for about 6 cups a day. Keep your usual cup size and daily amount.",
     ],
   },

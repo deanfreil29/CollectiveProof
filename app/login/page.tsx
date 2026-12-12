@@ -31,6 +31,7 @@ export default async function LoginPage({
   return (
     <AuthShell
       title="Log in"
+      back
       notice={
         session.status === "unconfigured"
           ? `Add ${session.missing.join(", ")} to cp-app/.env.local, then restart the app.`

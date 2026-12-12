@@ -106,18 +106,17 @@ export function PrivatePlan({
   return (
     <section className="private-plan" aria-labelledby={titleId}>
       <div className="private-plan-head">
-        <span className="private-plan-lock" aria-hidden="true">
-          <LockIcon />
-        </span>
-        <h3 id={titleId} className="private-plan-title">
-          My personal plan
-          <span className="private-plan-note"> · Only visible to you</span>
-        </h3>
-        {editing ? null : (
-          <button type="button" className="private-plan-edit" onClick={startEdit}>
-            Edit
-          </button>
-        )}
+        <div className="private-plan-title-row">
+          <h3 id={titleId} className="private-plan-title">
+            My personal plan
+          </h3>
+          {editing ? null : (
+            <button type="button" className="private-plan-edit" onClick={startEdit}>
+              Edit
+            </button>
+          )}
+        </div>
+        <p className="private-plan-note">Only visible to you</p>
       </div>
       {editing ? (
         <div className="private-plan-editor">
@@ -161,19 +160,4 @@ function readStoredNote(missionId: string) {
   }
 
   return window.sessionStorage.getItem(privateNoteKey(missionId)) ?? "";
-}
-
-function LockIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
-      <rect x="3.5" y="7" width="9" height="6.5" rx="1.4" fill="none" stroke="currentColor" strokeWidth="1.4" />
-      <path
-        d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
 }

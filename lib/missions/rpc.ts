@@ -4,7 +4,7 @@ import { adminSetupNotice, MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 import { jsonNoStore } from "@/lib/http/respond";
 import { createClient } from "@/lib/supabase/server";
 
-type RpcError = { code?: string; message?: string };
+type RpcError = { code?: string; message?: string; details?: string; hint?: string };
 
 type RpcBody = {
   ok?: boolean;
@@ -16,6 +16,7 @@ type RpcBody = {
   resultTag?: string;
   reminder?: string | null;
   privatePlan?: string | null;
+  planAnswers?: { key?: string; value?: string; hidden?: boolean }[];
   enrollmentId?: string;
   milestoneCompletions?: Record<string, string>;
   helpful?: number;
@@ -32,12 +33,15 @@ export function missingMissionSql(error: RpcError | null) {
     return false;
   }
 
+  const detail = `${error.message ?? ""} ${error.details ?? ""} ${error.hint ?? ""}`;
+
   return (
     error.code === "PGRST202" ||
     error.code === "42501" ||
-    /permission denied/i.test(error.message ?? "") ||
-    /browse_missions|my_missions|mission_detail|start_mission|save_private_plan|complete_enrollment_milestone|clear_enrollment_milestone|mark_done|repeat_challenge|submit_challenge_review|Could not find the function/i.test(
-      error.message ?? "",
+    /permission denied/i.test(detail) ||
+    /mission_id does not exist/i.test(detail) ||
+    /browse_missions|my_missions|mission_detail|start_mission|save_private_plan|save_challenge_plan_answer|restore_challenge_plan_prompts|complete_enrollment_milestone|clear_enrollment_milestone|mark_done|repeat_challenge|submit_challenge_review|finish_mission|Could not find the function/i.test(
+      detail,
     )
   );
 }
@@ -55,11 +59,20 @@ export async function postRpc(name: string, args: Record<string, unknown>, missi
   const { data, error } = await supabase.rpc(name, args);
 
   if (error) {
+    const detail = `${error.message ?? ""} ${error.details ?? ""} ${error.hint ?? ""}`.trim();
+    console.error("rpc failed", name, error.code, detail);
+    console.log("rpc failed", name, error.code, detail);
     const missing = missingMissionSql(error);
+    const testing = process.env.NEXT_PUBLIC_APP_ENV !== "live";
+    const paste = missingMessage ? adminSetupNotice(missingMessage) : MEMBER_UNAVAILABLE;
+    const fallback = "Something went wrong. Try again.";
+    const showPaste = missing || (testing && Boolean(missingMessage) && name === "finish_mission");
+    const base = showPaste ? paste : fallback;
+    const message = testing && detail ? `${base} (${error.code ?? "error"}: ${detail})` : base;
     return jsonNoStore(
       {
         ok: false,
-        message: missing ? (missingMessage ? adminSetupNotice(missingMessage) : MEMBER_UNAVAILABLE) : "Something went wrong. Try again.",
+        message,
       },
       missing ? 503 : 500,
       cacheHeaders,
@@ -102,6 +115,7 @@ export async function postRpc(name: string, args: Record<string, unknown>, missi
       ...(typeof result.skipsUsed === "number" ? { skipsUsed: result.skipsUsed } : {}),
       ...(typeof result.skipsLeft === "number" ? { skipsLeft: result.skipsLeft } : {}),
       ...("privatePlan" in result ? { privatePlan: result.privatePlan ?? null } : {}),
+      ...("planAnswers" in result ? { planAnswers: result.planAnswers ?? [] } : {}),
       ...("milestoneCompletions" in result
         ? { milestoneCompletions: result.milestoneCompletions ?? {} }
         : {}),

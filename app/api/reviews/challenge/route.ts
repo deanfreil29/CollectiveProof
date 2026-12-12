@@ -1,8 +1,6 @@
 import { jsonNoStore } from "@/lib/http/respond";
 import { postRpc } from "@/lib/missions/rpc";
-
-const PASTE_MESSAGE =
-  "Saving a challenge review needs one more SQL file. Paste the whole file cp-app/supabase/migrations/20261209001000_science_grades.sql into the testing project (id starts with mwxc and ends with kiyv), click Run with nothing highlighted, then save again.";
+import { REVIEW_MED_SQL_MESSAGE } from "@/lib/reviews/types";
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -29,7 +27,14 @@ export async function POST(request: Request) {
       p_share: record.share === true,
       p_readings: record.readings,
       p_confirm_unusual: record.confirmUnusual === true,
+      p_bp_medication_changed: record.bpMedicationChanged === true ? true : record.bpMedicationChanged === false ? false : null,
+      p_cholesterol_medication_changed:
+        record.cholesterolMedicationChanged === true
+          ? true
+          : record.cholesterolMedicationChanged === false
+            ? false
+            : null,
     },
-    PASTE_MESSAGE,
+    REVIEW_MED_SQL_MESSAGE,
   );
 }

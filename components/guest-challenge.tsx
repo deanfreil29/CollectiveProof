@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { AccountGate } from "@/components/account-gate";
+import { YourPlan } from "@/components/challenge-plan";
 import { ChallengeForum } from "@/components/challenge-forum";
 import { GuestPagesSqlPaste } from "@/components/sql-paste";
 import { ChallengeBriefView } from "@/components/challenge-brief";
@@ -115,6 +116,7 @@ export async function GuestChallenge({ slug }: { slug: string }) {
         ) : null}
         <div className="challenge-columns">
           <div className="challenge-main">
+            <YourPlan slug={mission.slug} guest />
             {milestones ? (
               <MilestoneBoard plan={milestones} />
             ) : (

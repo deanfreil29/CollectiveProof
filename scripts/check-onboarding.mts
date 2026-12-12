@@ -64,8 +64,8 @@ assert.deepEqual(toggleExclusive(["statin"], "none", "none"), ["none"]);
 assert.deepEqual(toggleExclusive(["none"], "statin", "none"), ["statin"]);
 assert.equal(ldlDivision(142), "Started with LDL 130 to 159");
 assert.match(divisionCopy(base), /130 to 159/);
-assert.match(researchLine("build-a-dash-plate") ?? "", /BP: −5\.5\/−3\.0 mmHg/);
-assert.match(researchLine("mediterranean-diet") ?? "", /LDL: −5 to −10 mg\/dL/);
+assert.match(researchLine("build-a-dash-plate") ?? "", /BP: ↓5\.5\/↓3\.0 mmHg/);
+assert.match(researchLine("mediterranean-diet") ?? "", /LDL: ↓5 to ↓10 mg\/dL/);
 
 const readings = readingsFromDraft(base);
 assert.ok(!("error" in readings));

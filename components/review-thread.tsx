@@ -5,7 +5,15 @@ import { useState } from "react";
 import { FlagButton } from "@/components/flag-button";
 import type { PublicReview } from "@/lib/reviews/types";
 
-export function ReviewThread({ reviews, guest = false }: { reviews: PublicReview[]; guest?: boolean }) {
+export function ReviewThread({
+  reviews,
+  guest = false,
+  preview = false,
+}: {
+  reviews: PublicReview[];
+  guest?: boolean;
+  preview?: boolean;
+}) {
   if (reviews.length === 0) {
     return <p>No written ratings yet.</p>;
   }
@@ -14,7 +22,7 @@ export function ReviewThread({ reviews, guest = false }: { reviews: PublicReview
     <ul className="review-thread">
       {reviews.map((review) => (
         <li key={review.id} className="review-card stack">
-          <ReviewCard review={review} guest={guest} />
+          <ReviewCard review={review} guest={guest || preview} />
         </li>
       ))}
     </ul>

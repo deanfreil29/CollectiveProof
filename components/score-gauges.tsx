@@ -5,8 +5,18 @@ export function ScoreGauges({
   layout = "meters",
 }: {
   gauges: GaugeView[];
-  layout?: "meters" | "cards";
+  layout?: "meters" | "cards" | "rows";
 }) {
+  if (layout === "rows") {
+    return (
+      <div className="score-rows">
+        {gauges.map((gauge) => (
+          <ScoreRow key={gauge.label} gauge={gauge} />
+        ))}
+      </div>
+    );
+  }
+
   if (layout === "cards") {
     return (
       <div className="score-cards">
@@ -23,6 +33,29 @@ export function ScoreGauges({
         <Gauge key={gauge.label} gauge={gauge} />
       ))}
     </div>
+  );
+}
+
+function ScoreRow({ gauge }: { gauge: GaugeView }) {
+  const place = gauge.place === null ? null : Math.min(1, Math.max(0, gauge.place));
+  const value = inlineScore(gauge.value);
+
+  return (
+    <figure className="score-row">
+      <p className="score-row-line" aria-hidden="true">
+        <span className="score-row-label">{gauge.label}:</span>{" "}
+        <strong className="score-row-value">{value}</strong>
+      </p>
+      <div className="meter" aria-hidden="true">
+        <div className="meter-track">
+          {gauge.worseZone ? <span className="meter-worse" /> : null}
+        </div>
+        {place !== null ? <span className="meter-tick" style={{ left: `${place * 100}%` }} /> : null}
+      </div>
+      <figcaption className="sr-only">
+        {gauge.label}: {spokenScore(value)}
+      </figcaption>
+    </figure>
   );
 }
 
@@ -101,7 +134,7 @@ function Gauge({ gauge, mini = false }: { gauge: GaugeView; mini?: boolean }) {
           {gauge.value}
         </strong>
         <figcaption className="sr-only">
-          {miniLabel(gauge.label)}: {gauge.value}
+          {miniLabel(gauge.label)}: {spokenScore(gauge.value)}
         </figcaption>
       </figure>
     );
@@ -125,6 +158,17 @@ function Gauge({ gauge, mini = false }: { gauge: GaugeView; mini?: boolean }) {
       </figcaption>
     </figure>
   );
+}
+
+function inlineScore(value: string) {
+  return value
+    .replace(/\n+/g, ", ")
+    .replace(/([^,\s])\s+(LDL:|TG:|HDL:)/g, "$1, $2")
+    .trim();
+}
+
+function spokenScore(value: string) {
+  return value.replaceAll("↓", "down ").replaceAll("↑", "up ");
 }
 
 function miniLabel(label: string) {

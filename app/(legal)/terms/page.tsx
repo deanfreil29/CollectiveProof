@@ -14,7 +14,7 @@ export default function TermsPage() {
     <LegalPage title="Terms and medical disclaimer">
       <p>
         These terms are an agreement between you and GatherWith LLC for {PRODUCT_NAME}. By creating an
-        account or using the product, you agree to these terms and the{" "}
+        account, browsing Preview, or otherwise using the product, you agree to these terms and the{" "}
         <Link href="/privacy">Privacy policy</Link>.
       </p>
 

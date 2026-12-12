@@ -63,14 +63,14 @@ function bothReductions(text: string) {
 function bloodPressureRate(text: string) {
   const match = text.match(/(\d+(?:\.\d+)?)\s*mmHg\s+lower\s+blood\s+pressure\s+per\s+kilogram/i);
 
-  return match ? `BP: −${match[1]} mmHg per kg` : null;
+  return match ? `BP: ↓${match[1]} mmHg per kg` : null;
 }
 
 function bloodPressureLabel(cleaned: string) {
   const dual = cleaned.match(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)\s*mmHg/i);
 
   if (dual) {
-    return `BP: −${dual[1]}/−${dual[2]} mmHg`;
+    return `BP: ↓${dual[1]}/↓${dual[2]} mmHg`;
   }
 
   const topBottom = cleaned.match(
@@ -78,19 +78,19 @@ function bloodPressureLabel(cleaned: string) {
   );
 
   if (topBottom) {
-    return `BP: −${topBottom[1]}/−${topBottom[2]} mmHg`;
+    return `BP: ↓${topBottom[1]}/↓${topBottom[2]} mmHg`;
   }
 
   const range = cleaned.match(/(?:about\s+)?(\d+(?:\.\d+)?)\s+to\s+(\d+(?:\.\d+)?)\s*mmHg/i);
 
   if (range) {
-    return `BP: −${range[1]} to −${range[2]} mmHg`;
+    return `BP: ↓${range[1]} to ↓${range[2]} mmHg`;
   }
 
   const single = cleaned.match(/(?:about\s+)?(\d+(?:\.\d+)?)\s*mmHg/i);
 
   if (single) {
-    return `BP: −${single[1]} mmHg`;
+    return `BP: ↓${single[1]} mmHg`;
   }
 
   return null;
@@ -101,7 +101,7 @@ function ldlLabel(cleaned: string) {
 
   if (range) {
     const unit = range[3] === "%" ? "%" : " mg/dL";
-    const sign = /higher\s+LDL/i.test(range[0]) ? "+" : "−";
+    const sign = /higher\s+LDL/i.test(range[0]) ? "↑" : "↓";
     return `LDL: ${sign}${range[1]} to ${sign}${range[2]}${unit}`;
   }
 
@@ -109,7 +109,7 @@ function ldlLabel(cleaned: string) {
 
   if (single) {
     const unit = single[2] === "%" ? "%" : " mg/dL";
-    const sign = /higher\s+LDL/i.test(single[0]) ? "+" : "−";
+    const sign = /higher\s+LDL/i.test(single[0]) ? "↑" : "↓";
     return `LDL: ${sign}${single[1]}${unit}`;
   }
 
@@ -123,14 +123,14 @@ function triglycerideLabel(cleaned: string) {
 
   if (range) {
     const unit = range[3] === "%" ? "%" : " mg/dL";
-    return `TG: −${range[1]} to −${range[2]}${unit}`;
+    return `TG: ↓${range[1]} to ↓${range[2]}${unit}`;
   }
 
   const single = cleaned.match(/(?:about\s+)?(\d+(?:\.\d+)?)\s*(%|mg\/dL)\s+lower\s+triglycerides/i);
 
   if (single) {
     const unit = single[2] === "%" ? "%" : " mg/dL";
-    return `TG: −${single[1]}${unit}`;
+    return `TG: ↓${single[1]}${unit}`;
   }
 
   return null;
@@ -148,7 +148,7 @@ function compactMetric(text: string) {
   );
 
   if (dual) {
-    return `−${dual[1]}/−${dual[2]} mmHg`;
+    return `↓${dual[1]}/↓${dual[2]} mmHg`;
   }
 
   const topBottom = cleaned.match(
@@ -156,7 +156,7 @@ function compactMetric(text: string) {
   );
 
   if (topBottom) {
-    return `−${topBottom[1]}/−${topBottom[2]} mmHg`;
+    return `↓${topBottom[1]}/↓${topBottom[2]} mmHg`;
   }
 
   const bpRange = cleaned.match(
@@ -164,14 +164,14 @@ function compactMetric(text: string) {
   );
 
   if (bpRange && /mmHg/i.test(cleaned)) {
-    return `−${bpRange[1]} to −${bpRange[2]} mmHg`;
+    return `↓${bpRange[1]} to ↓${bpRange[2]} mmHg`;
   }
 
   const bpSingle = cleaned.match(/(?:about\s+)?(\d+(?:\.\d+)?)\s*mmHg(?:\s+lower\s+blood\s+pressure)?/i);
 
   if (bpSingle && /mmHg/i.test(cleaned) && !/mg\/dL|%/i.test(cleaned.split(/and/i)[0] ?? "")) {
     const per = cleaned.match(/per\s+([^.,]+)/i);
-    return per ? `−${bpSingle[1]} mmHg / ${tidy(per[1])}` : `−${bpSingle[1]} mmHg`;
+    return per ? `↓${bpSingle[1]} mmHg / ${tidy(per[1])}` : `↓${bpSingle[1]} mmHg`;
   }
 
   const ldlRange = cleaned.match(
@@ -180,7 +180,7 @@ function compactMetric(text: string) {
 
   if (ldlRange) {
     const unit = ldlRange[3] === "%" ? "%" : "mg/dL";
-    const sign = /higher/i.test(cleaned) ? "+" : "−";
+    const sign = /higher/i.test(cleaned) ? "↑" : "↓";
     return `${sign}${ldlRange[1]} to ${sign}${ldlRange[2]}${unit === "%" ? "%" : ` ${unit}`} LDL`;
   }
 
@@ -188,10 +188,10 @@ function compactMetric(text: string) {
 
   if (ldlSingle) {
     const unit = ldlSingle[2] === "%" ? "%" : "mg/dL";
-    const sign = /higher/i.test(cleaned) ? "+" : "−";
+    const sign = /higher/i.test(cleaned) ? "↑" : "↓";
     // Filtered-coffee briefs describe unfiltered as higher; tile shows the filtered benefit.
     if (/higher/i.test(cleaned) && /filter/i.test(cleaned)) {
-      return `−${ldlSingle[1]}${unit === "%" ? "%" : ` ${unit}`} LDL`;
+      return `↓${ldlSingle[1]}${unit === "%" ? "%" : ` ${unit}`} LDL`;
     }
     return `${sign}${ldlSingle[1]}${unit === "%" ? "%" : ` ${unit}`} LDL`;
   }
@@ -202,14 +202,14 @@ function compactMetric(text: string) {
 
   if (triRange) {
     const unit = triRange[3] === "%" ? "%" : "mg/dL";
-    return `−${triRange[1]} to −${triRange[2]}${unit === "%" ? "%" : ` ${unit}`} TG`;
+    return `↓${triRange[1]} to ↓${triRange[2]}${unit === "%" ? "%" : ` ${unit}`} TG`;
   }
 
   const triSingle = cleaned.match(/(?:about\s+)?(\d+(?:\.\d+)?)\s*(%|mg\/dL)\s+lower\s+triglycerides/i);
 
   if (triSingle) {
     const unit = triSingle[2] === "%" ? "%" : "mg/dL";
-    return `−${triSingle[1]}${unit === "%" ? "%" : ` ${unit}`} TG`;
+    return `↓${triSingle[1]}${unit === "%" ? "%" : ` ${unit}`} TG`;
   }
 
   if (/large drop in heart attack and stroke risk/i.test(cleaned)) {

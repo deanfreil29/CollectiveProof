@@ -78,6 +78,7 @@ function sampleEnrollment(
     skipDates: [],
     checkInWeeks: spec.startedAgo >= 7 ? [1] : [],
     privatePlan: null,
+    planAnswers: [],
     milestoneCompletions: {},
     withYou: spec.withYou,
     checkedInToday: spec.logAgo.includes(0) ? 1 : 0,

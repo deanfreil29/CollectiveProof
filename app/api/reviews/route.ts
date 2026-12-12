@@ -1,6 +1,7 @@
 import { jsonNoStore } from "@/lib/http/respond";
 import { decorateHeldReview, screenReview } from "@/lib/moderation/check";
 import { postRpc } from "@/lib/missions/rpc";
+import { REVIEW_MED_SQL_MESSAGE, REVIEW_SHARE_SQL_MESSAGE } from "@/lib/reviews/types";
 import { createClient } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
@@ -29,14 +30,29 @@ export async function POST(request: Request) {
   } = await supabase.auth.getUser();
   if (missionId) {
     const screening = await screenReview(review);
-    const saved = await postRpc("submit_mission_review", {
+    const points = Array.isArray(record.points) ? record.points : [];
+    const args: Record<string, unknown> = {
       p_mission_id: missionId,
       p_stars: Number(record.stars),
       p_review: review,
       p_medication_changed: record.medicationChanged,
       p_effects: Array.isArray(record.effects) ? record.effects : [],
       p_hidden: screening === "hold",
-    });
+      p_bp_medication_changed: asOptionalBool(record.bpMedicationChanged),
+      p_cholesterol_medication_changed: asOptionalBool(record.cholesterolMedicationChanged),
+    };
+
+    if (points.length > 0) {
+      args.p_share = record.share === true;
+      args.p_points = points;
+      args.p_confirm_unusual = record.confirmUnusual === true;
+    }
+
+    const saved = await postRpc(
+      "submit_mission_review",
+      args,
+      REVIEW_MED_SQL_MESSAGE,
+    );
 
     if (screening !== "hold") {
       return saved;
@@ -63,16 +79,22 @@ export async function POST(request: Request) {
       : saved;
   }
 
-  const saved = await postRpc("submit_item_review", {
-    p_item_id: itemId,
-    p_stars: Number(record.stars),
-    p_review: review,
-    p_medication_changed: record.medicationChanged,
-    p_effects: Array.isArray(record.effects) ? record.effects : [],
-    p_share: record.share === true,
-    p_points: Array.isArray(record.points) ? record.points : [],
-    p_confirm_unusual: record.confirmUnusual === true,
-  });
+  const saved = await postRpc(
+    "submit_item_review",
+    {
+      p_item_id: itemId,
+      p_stars: Number(record.stars),
+      p_review: review,
+      p_medication_changed: record.medicationChanged,
+      p_effects: Array.isArray(record.effects) ? record.effects : [],
+      p_share: record.share === true,
+      p_points: Array.isArray(record.points) ? record.points : [],
+      p_confirm_unusual: record.confirmUnusual === true,
+      p_bp_medication_changed: asOptionalBool(record.bpMedicationChanged),
+      p_cholesterol_medication_changed: asOptionalBool(record.cholesterolMedicationChanged),
+    },
+    REVIEW_MED_SQL_MESSAGE,
+  );
 
   if (!user) {
     return saved;
@@ -83,4 +105,16 @@ export async function POST(request: Request) {
     memberId: user.id,
     itemId: itemId ?? undefined,
   });
+}
+
+function asOptionalBool(value: unknown) {
+  if (value === true) {
+    return true;
+  }
+
+  if (value === false) {
+    return false;
+  }
+
+  return null;
 }

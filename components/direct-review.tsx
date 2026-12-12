@@ -3,6 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
+import { AmountField, BpPair, MedToggle, OutcomeCompare } from "@/components/outcome-compare";
+import { anyMedicationChanged } from "@/lib/reviews/medication";
+
 export function DirectReviewForm({
   itemId,
   missionId,
@@ -18,11 +21,13 @@ export function DirectReviewForm({
   const [stars, setStars] = useState(0);
   const [review, setReview] = useState("");
   const [medicationChanged, setMedicationChanged] = useState<boolean | null>(null);
+  const [bpMedicationChanged, setBpMedicationChanged] = useState<boolean | null>(null);
+  const [cholesterolMedicationChanged, setCholesterolMedicationChanged] = useState<boolean | null>(null);
   const [none, setNone] = useState(true);
   const [other, setOther] = useState("");
   const [otherStopped, setOtherStopped] = useState(false);
-  const [withNumbers, setWithNumbers] = useState(false);
-  const [share, setShare] = useState(false);
+  const [reportBp, setReportBp] = useState(false);
+  const [reportLdl, setReportLdl] = useState(false);
   const [unit, setUnit] = useState(unitPreference);
   const [before, setBefore] = useState("");
   const [after, setAfter] = useState("");
@@ -30,25 +35,48 @@ export function DirectReviewForm({
   const [beforeDia, setBeforeDia] = useState("");
   const [afterSys, setAfterSys] = useState("");
   const [afterDia, setAfterDia] = useState("");
-  const [beforeDate, setBeforeDate] = useState("");
-  const [afterDate, setAfterDate] = useState("");
+  const [bpBeforeDate, setBpBeforeDate] = useState("");
+  const [bpAfterDate, setBpAfterDate] = useState("");
+  const [ldlBeforeDate, setLdlBeforeDate] = useState("");
+  const [ldlAfterDate, setLdlAfterDate] = useState("");
   const [confirm, setConfirm] = useState(false);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
   const [flags, setFlags] = useState<string[]>([]);
-  const pressure = target === "blood_pressure";
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     const effects = none || !other.trim()
       ? [{ effect: "None", stopped: false }]
       : [{ effect: other.trim(), stopped: otherStopped }];
-    const points = withNumbers ? buildPoints() : [];
+    const problem = numbersProblem();
 
-    if (withNumbers && points.length === 0) {
-      setMessage(pressure ? "Enter both blood pressure numbers before and after." : "Enter the before and after numbers.");
+    if (problem) {
+      setMessage(problem);
       return;
     }
+
+    if (reportBp && bpMedicationChanged === null) {
+      setMessage("Say whether you started or changed a blood pressure medicine.");
+      return;
+    }
+
+    if (reportLdl && cholesterolMedicationChanged === null) {
+      setMessage("Say whether you started or changed a cholesterol medicine.");
+      return;
+    }
+
+    if (!reportBp && !reportLdl && medicationChanged === null) {
+      setMessage("Say whether you started or changed a medicine.");
+      return;
+    }
+
+    const points = buildPoints();
+    const pairedMedication = anyMedicationChanged(
+      reportBp ? bpMedicationChanged : null,
+      reportLdl ? cholesterolMedicationChanged : null,
+      medicationChanged,
+    );
 
     setPending(true);
     setMessage("");
@@ -62,9 +90,11 @@ export function DirectReviewForm({
           missionId,
           stars,
           review,
-          medicationChanged,
+          medicationChanged: pairedMedication,
+          bpMedicationChanged: reportBp ? bpMedicationChanged : null,
+          cholesterolMedicationChanged: reportLdl ? cholesterolMedicationChanged : null,
           effects,
-          share,
+          share: points.length > 0,
           points,
           confirmUnusual: confirm,
         }),
@@ -109,31 +139,39 @@ export function DirectReviewForm({
     }
   }
 
+  function numbersProblem() {
+    if (!reportBp && !reportLdl) {
+      return "";
+    }
+
+    if (reportBp && (!beforeSys || !beforeDia || !afterSys || !afterDia || !bpBeforeDate || !bpAfterDate)) {
+      return "Enter both blood pressure numbers before and after, with dates.";
+    }
+
+    if (reportLdl && (!before || !after || !ldlBeforeDate || !ldlAfterDate)) {
+      return "Enter the cholesterol (LDL) numbers before and after, with dates.";
+    }
+
+    return "";
+  }
+
   function buildPoints() {
-    if (!beforeDate || !afterDate) {
-      return [];
-    }
-
-    if (pressure) {
-      if (!beforeSys || !beforeDia || !afterSys || !afterDia) {
-        return [];
-      }
-
-      return [
-        point("systolic", "start", beforeSys, "mmhg", beforeDate),
-        point("diastolic", "start", beforeDia, "mmhg", beforeDate),
-        point("systolic", "end", afterSys, "mmhg", afterDate),
-        point("diastolic", "end", afterDia, "mmhg", afterDate),
-      ];
-    }
-
-    if (!before || !after) {
+    if (numbersProblem()) {
       return [];
     }
 
     return [
-      point(target, "start", before, unit, beforeDate),
-      point(target, "end", after, unit, afterDate),
+      ...(reportBp
+        ? [
+            point("systolic", "start", beforeSys, "mmhg", bpBeforeDate),
+            point("diastolic", "start", beforeDia, "mmhg", bpBeforeDate),
+            point("systolic", "end", afterSys, "mmhg", bpAfterDate),
+            point("diastolic", "end", afterDia, "mmhg", bpAfterDate),
+          ]
+        : []),
+      ...(reportLdl
+        ? [point("ldl", "start", before, unit, ldlBeforeDate), point("ldl", "end", after, unit, ldlAfterDate)]
+        : []),
     ];
   }
 
@@ -183,98 +221,154 @@ export function DirectReviewForm({
           </button>
         ) : null}
       </fieldset>
-      <div>
-        <p className="stat-label">Did you start or change any blood pressure or cholesterol medication?</p>
-        <p className="stat-note">A yes keeps this result out of community outcome totals.</p>
-        <div className="pill-row" role="group" aria-label="Medication change">
-          <button type="button" className="pill" aria-pressed={medicationChanged === false} onClick={() => setMedicationChanged(false)}>
-            No
+      <fieldset className="stack review-share">
+        <legend>Share numbers with the community</legend>
+        <p className="stat-note">
+          Optional. Choose blood pressure, cholesterol, or both. Shared numbers get a Verified numbers badge. Only
+          pooled averages are public, not your name next to the values.
+          {target === "blood_pressure" ? " This challenge is usually tracked with blood pressure." : null}
+          {target === "ldl" ||
+          target === "hdl" ||
+          target === "triglycerides" ||
+          target === "total_cholesterol" ||
+          target === "apob"
+            ? " This page is usually tracked with cholesterol."
+            : null}
+        </p>
+        <div className="pill-row" role="group" aria-label="Numbers to share">
+          <button type="button" className="pill" aria-pressed={reportBp} onClick={() => setReportBp((value) => !value)}>
+            Blood pressure
           </button>
-          <button type="button" className="pill" aria-pressed={medicationChanged === true} onClick={() => setMedicationChanged(true)}>
-            Yes
+          <button type="button" className="pill" aria-pressed={reportLdl} onClick={() => setReportLdl((value) => !value)}>
+            Cholesterol
           </button>
         </div>
-      </div>
-      {!missionId ? (
-        <button type="button" className="choice" aria-pressed={withNumbers} onClick={() => setWithNumbers((value) => !value)}>
-          Add before-and-after numbers
-        </button>
-      ) : null}
-      {withNumbers && !missionId ? (
-        <div className="stack">
-          {pressure ? (
-            <>
-              <p className="stat-label">First reading, mmHg</p>
-              <div className="split-fields">
-                <label>
-                  Top
-                  <input className="field" inputMode="decimal" value={beforeSys} onChange={(event) => setBeforeSys(event.target.value)} required />
-                </label>
-                <label>
-                  Bottom
-                  <input className="field" inputMode="decimal" value={beforeDia} onChange={(event) => setBeforeDia(event.target.value)} required />
-                </label>
-              </div>
-              <label>
-                Date of the first reading
-                <input className="field" type="date" value={beforeDate} max={today()} onChange={(event) => setBeforeDate(event.target.value)} required />
-              </label>
-              <p className="stat-label">Follow-up, mmHg</p>
-              <div className="split-fields">
-                <label>
-                  Top
-                  <input className="field" inputMode="decimal" value={afterSys} onChange={(event) => setAfterSys(event.target.value)} required />
-                </label>
-                <label>
-                  Bottom
-                  <input className="field" inputMode="decimal" value={afterDia} onChange={(event) => setAfterDia(event.target.value)} required />
-                </label>
-              </div>
-              <label>
-                Date of the follow-up
-                <input className="field" type="date" value={afterDate} max={today()} onChange={(event) => setAfterDate(event.target.value)} required />
-              </label>
-            </>
-          ) : (
-            <>
-              <label>
-                Unit
-                <select className="field" value={unit} onChange={(event) => setUnit(event.target.value === "mmol_l" ? "mmol_l" : "mg_dl")}>
-                  <option value="mg_dl">mg/dL</option>
-                  <option value="mmol_l">mmol/L</option>
-                </select>
-              </label>
-              <label>
-                Before
-                <input className="field" inputMode="decimal" value={before} onChange={(event) => setBefore(event.target.value)} required />
-              </label>
-              <label>
-                Date of the first test
-                <input className="field" type="date" value={beforeDate} max={today()} onChange={(event) => setBeforeDate(event.target.value)} required />
-              </label>
-              <label>
-                After
-                <input className="field" inputMode="decimal" value={after} onChange={(event) => setAfter(event.target.value)} required />
-              </label>
-              <label>
-                Date of the follow-up
-                <input className="field" type="date" value={afterDate} max={today()} onChange={(event) => setAfterDate(event.target.value)} required />
-              </label>
-            </>
-          )}
-          <button type="button" className="choice" aria-pressed={share} onClick={() => setShare((value) => !value)}>
-            Allow Collective Proof to use my numbers anonymously in pooled results
-          </button>
-          <p className="stat-note">Only pooled averages are ever public. This starts off.</p>
-        </div>
-      ) : null}
+        {reportBp ? (
+          <div className="stack outcome-metric">
+            <p className="stat-label">Blood pressure, mmHg</p>
+            <OutcomeCompare
+              before={{
+                body: (
+                  <BpPair
+                    named="Before"
+                    systolic={beforeSys}
+                    diastolic={beforeDia}
+                    onSystolic={setBeforeSys}
+                    onDiastolic={setBeforeDia}
+                    required
+                  />
+                ),
+              }}
+              after={{
+                body: (
+                  <BpPair
+                    named="After"
+                    systolic={afterSys}
+                    diastolic={afterDia}
+                    onSystolic={setAfterSys}
+                    onDiastolic={setAfterDia}
+                    required
+                  />
+                ),
+              }}
+            />
+            <label>
+              Date of the first reading
+              <input className="field" type="date" value={bpBeforeDate} max={today()} onChange={(event) => setBpBeforeDate(event.target.value)} required />
+            </label>
+            <label>
+              Date of the follow-up
+              <input className="field" type="date" value={bpAfterDate} max={today()} onChange={(event) => setBpAfterDate(event.target.value)} required />
+            </label>
+            <p className="stat-note">The follow-up needs to be at least a week after the first reading.</p>
+            <MedToggle
+              id="direct-bp-med"
+              question="Did you start or change a blood pressure medicine?"
+              note="A yes keeps these blood pressure numbers out of community outcome totals."
+              value={bpMedicationChanged}
+              onChange={setBpMedicationChanged}
+            />
+          </div>
+        ) : null}
+        {reportLdl ? (
+          <div className="stack outcome-metric">
+            <p className="stat-label">Cholesterol (LDL)</p>
+            <label className="unit-field">
+              Unit
+              <select className="field" value={unit} onChange={(event) => setUnit(event.target.value === "mmol_l" ? "mmol_l" : "mg_dl")}>
+                <option value="mg_dl">mg/dL</option>
+                <option value="mmol_l">mmol/L</option>
+              </select>
+            </label>
+            <OutcomeCompare
+              before={{
+                body: (
+                  <AmountField
+                    label="Before LDL"
+                    value={before}
+                    onChange={setBefore}
+                    required
+                    decimal={unit === "mmol_l"}
+                  />
+                ),
+              }}
+              after={{
+                body: (
+                  <AmountField
+                    label="After LDL"
+                    value={after}
+                    onChange={setAfter}
+                    required
+                    decimal={unit === "mmol_l"}
+                  />
+                ),
+              }}
+            />
+            <label>
+              Date of the first test
+              <input className="field" type="date" value={ldlBeforeDate} max={today()} onChange={(event) => setLdlBeforeDate(event.target.value)} required />
+            </label>
+            <label>
+              Date of the follow-up
+              <input className="field" type="date" value={ldlAfterDate} max={today()} onChange={(event) => setLdlAfterDate(event.target.value)} required />
+            </label>
+            <p className="stat-note">The follow-up needs to be at least 4 weeks after the first test.</p>
+            <MedToggle
+              id="direct-chol-med"
+              question="Did you start or change a cholesterol medicine?"
+              note="A yes keeps these cholesterol numbers out of community outcome totals."
+              value={cholesterolMedicationChanged}
+              onChange={setCholesterolMedicationChanged}
+            />
+          </div>
+        ) : null}
+      </fieldset>
+      {reportBp || reportLdl ? null : (
+        <MedToggle
+          id="direct-med"
+          question="Did you start or change a blood pressure or cholesterol medicine?"
+          note="A yes keeps this result out of community outcome totals."
+          value={medicationChanged}
+          onChange={setMedicationChanged}
+        />
+      )}
       {flags.map((flag) => (
         <p key={flag} className="alert-flag">
           {flag}
         </p>
       ))}
       {message ? <p className={message === "Saved." ? "stat-note" : "form-error"}>{message}</p> : null}
-      <button className="btn-primary" type="submit" disabled={pending || stars < 1 || medicationChanged === null}>
+      <button
+        className="btn-primary"
+        type="submit"
+        disabled={
+          pending ||
+          stars < 1 ||
+          (reportBp && bpMedicationChanged === null) ||
+          (reportLdl && cholesterolMedicationChanged === null) ||
+          (!reportBp && !reportLdl && medicationChanged === null)
+        }
+      >
         {pending ? "Saving…" : confirm ? "Yes, save this review" : "Post review"}
       </button>
     </form>

@@ -31,7 +31,7 @@ export function BandScale({
           {current.label} ({current.range})
         </p>
       ) : null}
-      <div className="ldl-scale-labels">
+      <div className="ldl-scale-labels" data-count={bands.length}>
         {bands.map((band) => (
           <span
             key={band.id}

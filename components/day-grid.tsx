@@ -1,9 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
-import { MAX_SKIPS } from "@/lib/missions/marks";
+import { MAX_SKIPS, skipsLeft } from "@/lib/missions/marks";
 import { MARK_PAST_DAY_SQL_MESSAGE, UNDO_SKIP_SQL_MESSAGE } from "@/lib/missions/types";
 import { challengeDays } from "@/lib/missions/progress";
 
@@ -37,12 +37,18 @@ export function DayGrid({
   const [pendingKey, setPendingKey] = useState<string | null>(null);
   const [localDone, setLocalDone] = useState<string[]>([]);
   const [localUndone, setLocalUndone] = useState<string[]>([]);
+  const [localSkipped, setLocalSkipped] = useState<string[]>([]);
   const [localUnskipped, setLocalUnskipped] = useState<string[]>([]);
+  const [menuKey, setMenuKey] = useState<string | null>(null);
   const [toggleError, setToggleError] = useState("");
+  const menuRef = useRef<HTMLDivElement>(null);
   const effectiveLogs = Array.from(
     new Set([...logDates, ...alsoDone, ...localDone].filter((date) => !localUndone.includes(date))),
   );
-  const effectiveSkips = skipDates.filter((date) => !localUnskipped.includes(date));
+  const effectiveSkips = Array.from(
+    new Set([...skipDates, ...localSkipped].filter((date) => !localUnskipped.includes(date))),
+  );
+  const left = skipsLeft(effectiveSkips.length);
   const days = startedAt
     ? challengeDays(startedAt, duration, effectiveLogs, new Date(), [], effectiveSkips).map((day) => ({
         ...day,
@@ -61,6 +67,7 @@ export function DayGrid({
 
     pendingRef.current = true;
     setPendingKey(dayKey);
+    setMenuKey(null);
     setToggleError("");
 
     try {
@@ -97,13 +104,14 @@ export function DayGrid({
     }
   }
 
-  async function undoSkip(dayKey: string) {
+  async function toggleSkip(dayKey: string) {
     if (!enrollmentId || !active || pendingRef.current) {
       return;
     }
 
     pendingRef.current = true;
     setPendingKey(dayKey);
+    setMenuKey(null);
     setToggleError("");
 
     try {
@@ -118,27 +126,83 @@ export function DayGrid({
         setToggleError(
           body.message === "That date does not look right." && process.env.NEXT_PUBLIC_APP_ENV !== "live"
             ? UNDO_SKIP_SQL_MESSAGE
-            : body.message || "That skip could not be removed. Try again.",
+            : body.message || "Something went wrong. Try again.",
         );
         return;
       }
 
-      if (body.skipped !== false) {
-        setToggleError(
-          process.env.NEXT_PUBLIC_APP_ENV !== "live"
-            ? UNDO_SKIP_SQL_MESSAGE
-            : "That skip could not be removed. Try again.",
-        );
-        return;
+      if (body.skipped) {
+        setLocalSkipped((current) => Array.from(new Set([...current, dayKey])));
+        setLocalUnskipped((current) => current.filter((date) => date !== dayKey));
+      } else {
+        setLocalUnskipped((current) => Array.from(new Set([...current, dayKey])));
+        setLocalSkipped((current) => current.filter((date) => date !== dayKey));
       }
 
-      setLocalUnskipped((current) => Array.from(new Set([...current, dayKey])));
       router.refresh();
     } finally {
       pendingRef.current = false;
       setPendingKey(null);
     }
   }
+
+  function onDayClick(day: { key: string; logged: boolean; skipped: boolean }) {
+    if (day.skipped) {
+      void toggleSkip(day.key);
+      return;
+    }
+
+    if (day.logged) {
+      void toggleDay(day.key);
+      return;
+    }
+
+    setMenuKey((current) => (current === day.key ? null : day.key));
+  }
+
+  useEffect(() => {
+    if (!menuKey) {
+      return;
+    }
+
+    function onPointerDown(event: PointerEvent) {
+      const target = event.target;
+      if (!(target instanceof Element)) {
+        return;
+      }
+      if (target.closest(".day-slot.is-menu")) {
+        return;
+      }
+      setMenuKey(null);
+    }
+
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMenuKey(null);
+      }
+    }
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuKey]);
+
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    if (!menuKey || !menu) {
+      return;
+    }
+
+    menu.classList.remove("is-end");
+    const board = menu.closest(".day-board")?.getBoundingClientRect();
+    const maxRight = (board?.right ?? window.innerWidth) - 12;
+    if (menu.getBoundingClientRect().right > maxRight) {
+      menu.classList.add("is-end");
+    }
+  }, [menuKey]);
 
   return (
     <section className="protocol-card day-board" aria-label="Days done">
@@ -172,9 +236,13 @@ export function DayGrid({
         {days.map((day) => {
           const missed = !day.logged && !day.skipped && !day.future && !day.today && !day.start;
           const canToggle = Boolean(active && enrollmentId && !day.start && !day.future);
+          const menuOpen = menuKey === day.key;
 
           return (
-            <li key={day.key} className={["day-slot", day.start ? "is-start" : ""].filter(Boolean).join(" ")}>
+            <li
+              key={day.key}
+              className={["day-slot", day.start ? "is-start" : "", menuOpen ? "is-menu" : ""].filter(Boolean).join(" ")}
+            >
               <div
                 className={[
                   "day-pill",
@@ -199,17 +267,17 @@ export function DayGrid({
                   <button
                     type="button"
                     className="day-toggle"
-                    onClick={() => void (day.skipped ? undoSkip(day.key) : toggleDay(day.key))}
+                    onClick={() => onDayClick(day)}
                     disabled={pendingKey !== null}
-                    aria-pressed={day.logged}
+                    aria-haspopup={day.logged || day.skipped ? undefined : "menu"}
+                    aria-expanded={day.logged || day.skipped ? undefined : menuOpen}
+                    aria-pressed={day.logged || day.skipped ? day.logged : undefined}
                     aria-label={
                       day.skipped
                         ? `Day ${day.day}, skipped. Tap to undo the skip.`
                         : day.logged
                           ? `Day ${day.day}, done. Tap to unmark.`
-                          : day.today
-                            ? `Day ${day.day}, today. Tap to mark done.`
-                            : `Day ${day.day}, not marked. Tap to mark done.`
+                          : `Day ${day.day}${day.today ? ", today" : ""}. Tap for Mark Complete or Skip.`
                     }
                   >
                     <span aria-hidden="true" className="day-pill-face">
@@ -232,6 +300,28 @@ export function DayGrid({
                   </>
                 )}
               </div>
+              {menuOpen ? (
+                <div ref={menuRef} className="day-menu" role="menu" aria-label={`Day ${day.day} actions`}>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="day-menu-complete"
+                    disabled={pendingKey !== null}
+                    onClick={() => void toggleDay(day.key)}
+                  >
+                    Mark Complete
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="day-menu-skip"
+                    disabled={pendingKey !== null || left <= 0}
+                    onClick={() => void toggleSkip(day.key)}
+                  >
+                    {left <= 0 ? "No skips left" : "Skip"}
+                  </button>
+                </div>
+              ) : null}
             </li>
           );
         })}

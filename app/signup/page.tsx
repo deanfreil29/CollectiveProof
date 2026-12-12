@@ -29,6 +29,7 @@ export default async function SignupPage({
   return (
     <AuthShell
       title="Create account"
+      back
       notice={
         session.status === "unconfigured"
           ? `Add ${session.missing.join(", ")} to cp-app/.env.local, then restart the app. You can look through the form before that.`
