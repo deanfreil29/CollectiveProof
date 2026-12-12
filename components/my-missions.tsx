@@ -3,12 +3,15 @@
 import Link from "next/link";
 
 import { challengePhoto } from "@/components/mission-art";
+import { DoneButton } from "@/components/mission-controls";
+import { Photo } from "@/components/photo";
 import { RepeatChallenge } from "@/components/repeat-challenge";
 import { ReviewChallenge } from "@/components/review-challenge";
 import { withYouCopy } from "@/lib/engagement/present";
+import { challengeCheckInCta } from "@/lib/missions/check-in-cta";
 import { homeChallengeCopy } from "@/lib/missions/home-card";
 import { planSummaryLine } from "@/lib/missions/plan-prompts";
-import { weekMarks } from "@/lib/missions/progress";
+import { checkedToday, streakDays, weekMarks } from "@/lib/missions/progress";
 import type { MemberMission } from "@/lib/missions/types";
 
 export function MyMissions({
@@ -32,7 +35,7 @@ export function MyMissions({
     <div className="my-missions stack">
       <div className="home-bottom">
         <section className="week-strip week-strip-photo" aria-label="This week">
-          <img className="home-tile-photo" src="/dashboard/streak-photo.jpg" alt="" aria-hidden="true" />
+          <Photo className="home-tile-photo" src="/dashboard/streak-photo.jpg" alt="" priority />
           <div className="home-tile-shade" aria-hidden="true" />
           <div className="home-tile-body">
             <p className="home-kicker">Your Streak</p>
@@ -53,7 +56,7 @@ export function MyMissions({
           </div>
         </section>
         <Link className="find-quiet find-quiet-photo" href="/missions?view=find">
-          <img className="home-tile-photo" src="/dashboard/next-challenge-photo.jpg" alt="" aria-hidden="true" />
+          <Photo className="home-tile-photo" src="/dashboard/next-challenge-photo.jpg" alt="" priority />
           <div className="home-tile-shade" aria-hidden="true" />
           <span className="home-tile-body find-quiet-copy">
             <strong>Find your next challenge</strong>
@@ -101,20 +104,37 @@ export function MyMissions({
 
 function ActiveCard({ mission, preview = false }: { mission: MemberMission; preview?: boolean }) {
   const copy = homeChallengeCopy(mission);
+  const cta = challengeCheckInCta({ slug: mission.slug, name: mission.name });
   const withYou = withYouCopy(mission.withYou, mission.status === "active");
   const photo = challengePhoto(mission.slug);
   const planLine = planSummaryLine(mission.slug, mission.planAnswers);
+  const streak = streakDays(mission.logDates);
+  const todayDone = checkedToday(mission.logDates);
+  const oneTap = !copy.done && !copy.milestones;
+  const dayLine = oneTap && streak > 0 ? `${streak}-day streak · ${copy.line}` : copy.line;
 
   return (
     <article className="home-mission">
-      <span className={photo ? "mission-tile mission-tile-photo" : "mission-tile"} aria-hidden="true">
-        {photo ? <img className="mission-photo" src={photo.src} alt="" /> : <ChallengeGlyph slug={mission.slug} target={mission.target} />}
-      </span>
+      <div className={photo ? "home-mission-visual home-mission-visual-photo" : "home-mission-visual"}>
+        {photo ? (
+          <>
+            <Photo className="home-mission-photo" src={photo.src} alt="" />
+            <span className="home-mission-shade" aria-hidden="true" />
+          </>
+        ) : (
+          <span className="mission-tile" aria-hidden="true">
+            <ChallengeGlyph slug={mission.slug} target={mission.target} />
+          </span>
+        )}
+        <div className="home-mission-heading">
+          <h2>
+            <Link href={`/missions/${mission.slug}`}>{mission.name}</Link>
+          </h2>
+          {withYou ? <p className="belonging-note">{withYou}</p> : null}
+        </div>
+      </div>
       <div className="home-copy">
-        <h2>
-          <Link href={`/missions/${mission.slug}`}>{mission.name}</Link>
-        </h2>
-        <p className="day-line">{copy.line}</p>
+        <p className="day-line">{dayLine}</p>
         {planLine ? <p className="home-plan-line">{planLine}</p> : null}
         <div className="home-meter">
           <div className="progress" aria-hidden="true">
@@ -122,12 +142,15 @@ function ActiveCard({ mission, preview = false }: { mission: MemberMission; prev
           </div>
           <span>{copy.percent}%</span>
         </div>
-        {withYou ? <p className="stat-note home-note belonging-note">{withYou}</p> : null}
       </div>
       <div className="home-action">
-        <Link className="btn-quiet" href={preview ? "/signup" : `/missions/${mission.slug}`}>
-          {copy.action}
-        </Link>
+        {oneTap && !preview ? (
+          <DoneButton enrollmentId={mission.id} done={todayDone} idle={cta.label} doneLabel={cta.doneLabel} />
+        ) : (
+          <Link className={oneTap ? "btn-primary btn-check" : "btn-quiet"} href={`/missions/${mission.slug}`}>
+            {oneTap && todayDone ? cta.doneLabel : copy.action}
+          </Link>
+        )}
         {preview || !copy.done ? null : <ReviewChallenge enrollmentId={mission.id} />}
         {preview || !copy.done ? null : <RepeatChallenge enrollmentId={mission.id} />}
       </div>

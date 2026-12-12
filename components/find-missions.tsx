@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { BloodPressureCuffIcon, BloodTestTubeIcon } from "@/components/condition-icons";
 import { MissionArt } from "@/components/mission-art";
-import { withYouCopy } from "@/lib/engagement/present";
+import { withYouCopy, withYouShortCopy } from "@/lib/engagement/present";
 import { homeChallengeCopy } from "@/lib/missions/home-card";
 import { publishScienceScore } from "@/lib/missions/science-grades";
 import type { CatalogMission, MemberMission } from "@/lib/missions/types";
@@ -120,7 +120,7 @@ export function FindMissions({
             )}
           </p>
         ) : (
-          <div className="catalog-grid">
+          <div className="catalog-grid catalog-grid-squares">
             {curated.map((mission) => (
               <ChallengeCard
                 key={mission.id}
@@ -135,6 +135,18 @@ export function FindMissions({
   );
 }
 
+const catalogBelongingExample: Record<string, number> = {
+  "30-minute-daily-walk": 24,
+  "build-a-dash-plate": 31,
+};
+
+function catalogWithYou(mission: CatalogMission, enrollment: MemberMission | undefined) {
+  const live = mission.withYou || enrollment?.withYou || 0;
+  const example = catalogBelongingExample[mission.slug] ?? 0;
+
+  return Math.max(live, example);
+}
+
 function ChallengeCard({
   mission,
   enrollment,
@@ -142,7 +154,10 @@ function ChallengeCard({
   mission: CatalogMission;
   enrollment: MemberMission | undefined;
 }) {
-  const withYou = withYouCopy(mission.withYou || enrollment?.withYou, enrollment?.status === "active");
+  const count = catalogWithYou(mission, enrollment);
+  const enrolled = enrollment?.status === "active";
+  const withYou = withYouCopy(count, enrolled);
+  const withYouShort = withYouShortCopy(count, enrolled);
 
   return (
     <article className="protocol-tile">
@@ -152,7 +167,8 @@ function ChallengeCard({
         </span>
         <span className="protocol-body">
           <strong>{mission.name}</strong>
-          {withYou ? <span className="belonging-note">{withYou}</span> : null}
+          {withYou ? <span className="belonging-note belonging-full">{withYou}</span> : null}
+          {withYouShort ? <span className="belonging-note belonging-short">{withYouShort}</span> : null}
         </span>
       </Link>
       <div className="protocol-action">

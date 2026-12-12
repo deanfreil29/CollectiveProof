@@ -179,9 +179,16 @@ export function DoneButton({
 
   return (
     <div className="stack">
-      <button type="button" className={done ? "btn-quiet" : "btn-primary btn-check"} onClick={mark} disabled={pending || done}>
-        {done ? null : <CheckIcon />}
-        {done ? doneLabel : pending ? "Saving…" : idle}
+      <button
+        type="button"
+        className={done ? "btn-quiet" : "btn-primary btn-check"}
+        onClick={mark}
+        disabled={pending}
+        aria-pressed={done}
+        aria-label={done ? `Undo ${idle}` : idle}
+      >
+        {done || pending ? null : <CheckIcon />}
+        {pending ? (done ? "Undoing…" : "Saving…") : done ? doneLabel : idle}
       </button>
       {message ? <p className="form-error">{message}</p> : null}
     </div>

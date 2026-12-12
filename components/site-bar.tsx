@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 
+import { Photo } from "@/components/photo";
+
 export function SiteBar({
   href = "/",
   nav,
@@ -15,7 +17,7 @@ export function SiteBar({
       <div className="site site-bar-inner">
         <Link className="brand" href={href}>
           <span className="brand-mark" aria-hidden="true">
-            <img src="/logo.png?v=green" alt="" />
+            <Photo src="/logo.png?v=green" alt="" />
           </span>
           <span className="brand-name">Collective Proof</span>
         </Link>

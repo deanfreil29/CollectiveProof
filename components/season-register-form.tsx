@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { BpTechniqueButton } from "@/components/bp-technique-dialog";
 import { KeepReadingsPrivate } from "@/components/keep-readings-private";
 import { challengePhoto, MissionArt } from "@/components/mission-art";
+import { Photo } from "@/components/photo";
 import { DraftNote } from "@/components/sql-paste";
 import { seasonMedGroups, seasonMedKinds, seasonMeds } from "@/lib/seasons/meds";
 import { formatSeasonDate, goalWithinLimit, seasonFlair } from "@/lib/seasons/rules";
@@ -996,7 +997,7 @@ export function SeasonRegisterForm({
                       }
                     />
                     {photo ? (
-                      <img className="season-challenge-photo" src={photo.src} alt="" />
+                      <Photo className="season-challenge-photo" src={photo.src} alt="" />
                     ) : (
                       <MissionArt slug={mission.slug} />
                     )}

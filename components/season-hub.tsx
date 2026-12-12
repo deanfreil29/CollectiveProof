@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { Photo } from "@/components/photo";
 import { DraftNote } from "@/components/sql-paste";
 import { nextSeasonCountdown, seasonQuarterName, type SeasonQuarterName } from "@/lib/seasons/countdown";
 import {
@@ -178,7 +179,7 @@ function SeasonCard({
 
   return (
     <article className={`season-card season-card-${quarter.toLowerCase()}`}>
-      <img className="season-card-photo" src={photo} alt="" aria-hidden="true" />
+      <Photo className="season-card-photo" src={photo} alt="" />
       <div className="season-card-shade" aria-hidden="true" />
       <div className="season-card-body">
         <div className="season-card-copy stack">

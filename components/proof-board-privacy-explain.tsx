@@ -1,7 +1,11 @@
 import type { ReactNode } from "react";
 
+import { challengePhoto } from "@/components/mission-art";
+import { Photo } from "@/components/photo";
 import { MiniGauges } from "@/components/score-gauges";
 import type { GaugeView } from "@/lib/reviews/present";
+
+const walkPhoto = challengePhoto("30-minute-daily-walk");
 
 const communityGauges: GaugeView[] = [
   { label: "Science grade", value: "A", place: 0.88, worseZone: false, low: "D", high: "A" },
@@ -62,7 +66,12 @@ export function ProofBoardPrivacyExplain({ optOut }: { optOut: ReactNode }) {
           Group effect for a challenge. No username, and not your personal result.
         </figcaption>
         <div className="review-row privacy-community" aria-hidden="true">
-          <span className="proof-rank">1</span>
+          <span className="review-photo">
+            <span className="review-photo-media" aria-hidden="true">
+              {walkPhoto ? <Photo src={walkPhoto.src} alt="" /> : null}
+            </span>
+            <span className="proof-rank">1</span>
+          </span>
           <span className="review-name">
             <strong>30-Minute Daily Walk</strong>
             <span className="badge-row">

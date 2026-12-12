@@ -56,6 +56,7 @@ function sampleEnrollment(
     startedAgo: number;
     withYou: number;
     logAgo: number[];
+    planAnswers?: MemberMission["planAnswers"];
   },
 ): MemberMission {
   const started = addUtcDays(today, -spec.startedAgo);
@@ -78,7 +79,7 @@ function sampleEnrollment(
     skipDates: [],
     checkInWeeks: spec.startedAgo >= 7 ? [1] : [],
     privatePlan: null,
-    planAnswers: [],
+    planAnswers: spec.planAnswers ?? [],
     milestoneCompletions: {},
     withYou: spec.withYou,
     checkedInToday: spec.logAgo.includes(0) ? 1 : 0,
@@ -94,7 +95,11 @@ function sampleEnrollments(today: string): MemberMission[] {
       target: "blood_pressure",
       startedAgo: 11,
       withYou: 24,
-      logAgo: [0, 1, 2, 3],
+      logAgo: [1, 2, 3],
+      planAnswers: [
+        { key: "when", value: "7 a.m.", hidden: false },
+        { key: "anchor", value: "my coffee", hidden: false },
+      ],
     }),
     sampleEnrollment(today, {
       id: "preview-psyllium",

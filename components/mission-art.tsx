@@ -1,3 +1,5 @@
+import { Photo } from "@/components/photo";
+
 const challengePhotos: Record<string, string> = {
   "30-minute-daily-walk": "A tree-lined walking path",
   "7-day-bp-baseline": "A home blood pressure cuff on a table",
@@ -55,7 +57,7 @@ export function MissionArt({
   const photo = variant === "feature" ? challengePhoto(slug) : null;
 
   if (photo) {
-    return <img className="mission-photo" src={photo.src} alt="" />;
+    return <Photo className="mission-photo" src={photo.src} alt="" />;
   }
 
   return (

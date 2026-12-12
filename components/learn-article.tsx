@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { GuidePage } from "@/components/learn/guide-page";
+import { Photo } from "@/components/photo";
 import { LearnFigure } from "@/components/learn-figure";
 import { LearnNewsletter } from "@/components/learn-newsletter";
 import { learnCover } from "@/lib/learn/covers";
@@ -57,9 +58,7 @@ export function LearnArticleView({ article, signedIn }: { article: LearnArticle;
       ) : null}
       {cover ? (
         <figure className="learn-cover">
-          {/* Stored in public/learn/covers, same pattern as challenge photos. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={cover.src} alt={cover.alt} />
+          <Photo src={cover.src} alt={cover.alt} priority />
         </figure>
       ) : null}
       {article.keyNumber ? <p className="key-number">{article.keyNumber}</p> : null}

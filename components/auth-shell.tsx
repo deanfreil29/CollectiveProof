@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 
+import { LandingHeroPhoto, Photo } from "@/components/photo";
+
 const DEFAULT_TAGLINE = "Lower your numbers, one challenge at a time.";
 
 function BrandMark() {
   return (
     <span className="landing-brand-mark" aria-hidden="true">
-      <img src="/logo.png?v=green" alt="" />
+      <Photo src="/logo.png?v=green" alt="" priority />
     </span>
   );
 }
@@ -31,7 +33,7 @@ function PublicAuthFrame({
   return (
     <div className="landing">
       <div className="landing-hero" aria-hidden="true">
-        <div className="landing-hero-photo" />
+        <LandingHeroPhoto />
         <div className="landing-hero-veil" />
       </div>
       {trailing ? <div className="landing-trailing">{trailing}</div> : null}

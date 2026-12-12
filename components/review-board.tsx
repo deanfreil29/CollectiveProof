@@ -7,6 +7,7 @@ import { OtcBottleIcon, RxBottleIcon } from "@/components/bottle-art";
 import { ChallengeReviewForm } from "@/components/challenge-review-form";
 import { ConditionToggle } from "@/components/condition-toggle";
 import { challengePhoto, MissionArt } from "@/components/mission-art";
+import { Photo } from "@/components/photo";
 import { MiniGauges } from "@/components/score-gauges";
 import { ReviewChallenge } from "@/components/review-challenge";
 import { publishScienceScore } from "@/lib/missions/science-grades";
@@ -246,7 +247,6 @@ export function ReviewBoard({
         ) : (
           <div className="review-scroll">
             <div className="review-head" aria-hidden="true">
-              <span className="review-head-rank" />
               <span className="review-head-photo" />
               <span>Challenge / Therapeutic</span>
               <span>Science grade</span>
@@ -259,17 +259,19 @@ export function ReviewBoard({
                 const photo = item.category === "med" || item.category === "supplement" ? null : challengePhoto(item.slug);
                 const body = (
                   <>
-                    <span className="proof-rank">{index + 1}</span>
-                    <span className="review-photo" aria-hidden="true">
-                      {item.category === "med" ? (
-                        <RxBottleIcon />
-                      ) : item.category === "supplement" ? (
-                        <OtcBottleIcon />
-                      ) : photo ? (
-                        <img src={photo.src} alt="" />
-                      ) : (
-                        <MissionArt slug={item.slug} />
-                      )}
+                    <span className="review-photo">
+                      <span className="review-photo-media" aria-hidden="true">
+                        {item.category === "med" ? (
+                          <RxBottleIcon />
+                        ) : item.category === "supplement" ? (
+                          <OtcBottleIcon />
+                        ) : photo ? (
+                          <Photo src={photo.src} alt="" />
+                        ) : (
+                          <MissionArt slug={item.slug} />
+                        )}
+                      </span>
+                      <span className="proof-rank">{index + 1}</span>
                     </span>
                     <span className="review-name">
                       <strong>{item.name}</strong>

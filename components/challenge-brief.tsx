@@ -3,6 +3,7 @@
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { MealGuideButton } from "@/components/meal-guide";
+import { Photo } from "@/components/photo";
 import type { ChallengeBrief } from "@/lib/missions/briefs";
 import type { MealGuide } from "@/lib/missions/meal-guides";
 
@@ -124,7 +125,7 @@ export function ChallengeBriefView({
           <div className="instruction-main">
             <h2 className="sr-only">Tips</h2>
             {brief.adviceImage ? (
-              <img className="advice-photo" src={brief.adviceImage.src} alt={brief.adviceImage.alt} />
+              <Photo className="advice-photo" src={brief.adviceImage.src} alt={brief.adviceImage.alt} />
             ) : null}
             {brief.advice.length > 1 ? (
               <ul>

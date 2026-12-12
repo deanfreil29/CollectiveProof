@@ -13,6 +13,7 @@ import { GuideBarChart, GuideStackBar } from "@/components/learn/guide-charts";
 import { GuideProcessArt } from "@/components/learn/guide-graphics";
 import { GuideText } from "@/components/learn/guide-text";
 import { LearnNewsletter } from "@/components/learn-newsletter";
+import { Photo } from "@/components/photo";
 import { learnCover } from "@/lib/learn/covers";
 import type { GuideBlock, GuideSpec } from "@/lib/learn/guides/types";
 import { ldlHubForArticle } from "@/lib/ldl/learn";
@@ -49,9 +50,7 @@ export function GuidePage({
       <p className="ldl-kicker">{guide.kicker}</p>
       {cover ? (
         <figure className="guide-photo">
-          {/* Stored in public/learn/covers, same pattern as challenge photos. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={cover.src} alt={cover.alt} />
+          <Photo src={cover.src} alt={cover.alt} priority />
         </figure>
       ) : null}
 
@@ -130,8 +129,7 @@ function GuideBlockView({ block }: { block: GuideBlock }) {
   if (block.type === "photo") {
     return (
       <figure className="guide-photo">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={block.photo.src} alt={block.photo.alt} />
+        <Photo src={block.photo.src} alt={block.photo.alt} />
         <figcaption className="ldl-note">
           <GuideText text={block.photo.caption} />
         </figcaption>

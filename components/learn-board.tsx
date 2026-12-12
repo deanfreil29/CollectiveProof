@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import { ConditionToggle } from "@/components/condition-toggle";
+import { Photo } from "@/components/photo";
 import { learnCover } from "@/lib/learn/covers";
 import { matchesCondition, readTime } from "@/lib/learn/present";
 import {
@@ -154,7 +155,7 @@ function ScienceCard({ page }: { page: SciencePage }) {
       <Link className="learn-card-link" href={page.href}>
         <span className="learn-card-visual">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/learn/covers/science-${page.id}.jpg`} alt="" />
+          <Photo src={`/learn/covers/science-${page.id}.jpg`} alt="" />
         </span>
         <span className="learn-card-copy">
           <h2>{page.title}</h2>
@@ -175,7 +176,7 @@ function GuideCard({ article }: { article: LearnArticle }) {
         {cover ? (
           <span className="learn-card-visual">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={cover.src} alt="" />
+            <Photo src={cover.src} alt="" />
           </span>
         ) : null}
         <span className="learn-card-copy">

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { ChallengeBriefView } from "@/components/challenge-brief";
+import { LandingHeroPhoto, Photo } from "@/components/photo";
 import { challengeBrief } from "@/lib/missions/briefs";
 import {
   ONBOARDING_DRAFT_KEY,
@@ -283,7 +284,7 @@ export function OnboardingWizard({ guest = false }: { guest?: boolean }) {
   return (
     <div className="onboard">
       <div className="landing-hero" aria-hidden="true">
-        <div className="landing-hero-photo" />
+        <LandingHeroPhoto />
         <div className="landing-hero-veil" />
       </div>
       <div className="onboard-sheet">
@@ -296,7 +297,7 @@ export function OnboardingWizard({ guest = false }: { guest?: boolean }) {
           <span />
         )}
         <p className="onboard-logo">
-          <img src="/logo.png?v=green" alt="" width={33} height={33} />
+          <Photo src="/logo.png?v=green" alt="" width={33} height={33} priority />
           Collective Proof
         </p>
         <button type="button" className="onboard-skip-top" disabled={pending} onClick={() => void skipTutorial()}>
@@ -461,17 +462,18 @@ function Welcome({
     <section className="onboard-stack">
       <header className="onboard-brand">
         <span className="onboard-brand-lockup">
-          <img src="/logo.png?v=green" alt="" width={42} height={42} />
+          <Photo src="/logo.png?v=green" alt="" width={42} height={42} priority />
           Collective Proof
         </span>
         <button type="button" className="onboard-skip-top" disabled={pending} onClick={onSkip}>
           Skip
         </button>
       </header>
-      <img
+      <Photo
         className="onboard-welcome-photo"
         src="/onboarding/welcome-card.jpg"
         alt="A table with an open notebook, tea, and plants"
+        priority
       />
       <h1>A radically transparent experiment.</h1>
       <p>
@@ -537,7 +539,7 @@ function GoalStep({
           aria-pressed={cholesterol}
           onClick={() => onToggle("ldl")}
         >
-          <img src="/onboarding/goal-cholesterol.jpg" alt="A lab report and a blood-collection tube" />
+          <Photo src="/onboarding/goal-cholesterol.jpg" alt="A lab report and a blood-collection tube" />
           <span>
             <strong>Cholesterol</strong>
             <small>From your lipid panel</small>
@@ -549,7 +551,7 @@ function GoalStep({
           aria-pressed={pressure}
           onClick={() => onToggle("bp")}
         >
-          <img src="/onboarding/goal-bp.jpg" alt="A home blood pressure cuff" />
+          <Photo src="/onboarding/goal-bp.jpg" alt="A home blood pressure cuff" />
           <span>
             <strong>Blood pressure</strong>
             <small>From a home cuff or the doctor&apos;s office</small>
@@ -773,7 +775,7 @@ function HabitsStep({
               aria-pressed={pressed}
               onClick={() => onToggle(habit.id)}
             >
-              <img src={habit.src} alt={habit.alt} />
+              <Photo src={habit.src} alt={habit.alt} />
               <span>
                 <strong>{habit.label}</strong>
                 <small>{habit.detail}</small>
@@ -808,7 +810,7 @@ function PathStep({
       <p>Either way, you can change it any time.</p>
       <div className="onboard-paths" role="group" aria-label="How do you want to start?">
         <button type="button" className="onboard-path" aria-pressed={path === "starter"} onClick={() => onChoose("starter")}>
-          <img src="/onboarding/path-starter.jpg" alt="Five blank cards lined up in a row" />
+          <Photo src="/onboarding/path-starter.jpg" alt="Five blank cards lined up in a row" />
           <span>
             <strong>Suggest a starter list</strong>
             <span>A 12-week program with 5 challenges. One starts now, and the next ones are added every few weeks.</span>
@@ -816,7 +818,7 @@ function PathStep({
           </span>
         </button>
         <button type="button" className="onboard-path" aria-pressed={path === "pick"} onClick={() => onChoose("pick")}>
-          <img src="/onboarding/path-pick.jpg" alt="A hand choosing one card from a fan of cards" />
+          <Photo src="/onboarding/path-pick.jpg" alt="A hand choosing one card from a fan of cards" />
           <span>
             <strong>I&apos;ll pick my own</strong>
             <span>Browse challenges filtered by your answers and choose 1 to 3 to start now.</span>

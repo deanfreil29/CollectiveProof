@@ -54,22 +54,6 @@ export const viewport: Viewport = {
   themeColor: "#5c6756",
 };
 
-function EnvBanner() {
-  const env = process.env.NEXT_PUBLIC_APP_ENV;
-
-  if (env === "live") {
-    return null;
-  }
-
-  return (
-    <p className="bg-amber-pale px-4 py-2 text-center text-ink">
-      {env === "testing"
-        ? "Testing project"
-        : "Set NEXT_PUBLIC_APP_ENV to testing or live in .env.local."}
-    </p>
-  );
-}
-
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} h-full`}>
@@ -77,7 +61,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a className="skip-link" href="#main">
           Skip to content
         </a>
-        <EnvBanner />
         {children}
         <CookieNotice />
         <PwaRegister />

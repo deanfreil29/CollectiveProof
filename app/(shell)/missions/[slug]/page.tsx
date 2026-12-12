@@ -26,6 +26,7 @@ import { challengeBrief } from "@/lib/missions/briefs";
 import { dailyInstructionsFrom } from "@/lib/missions/daily-instructions";
 import { mealGuide } from "@/lib/missions/meal-guides";
 import { challengePhoto } from "@/components/mission-art";
+import { Photo } from "@/components/photo";
 import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 import { hasMemberReportedChange } from "@/lib/missions/science-change";
 import { publishScienceScore } from "@/lib/missions/science-grades";
@@ -138,7 +139,7 @@ export default async function MissionPage({
         <Link className="protocol-back" href="/missions?view=find">
           ← Back to Challenges
         </Link>
-        {photo ? <img className="challenge-photo" src={photo.src} alt={photo.alt} /> : null}
+        {photo ? <Photo className="challenge-photo" src={photo.src} alt={photo.alt} priority /> : null}
         <div className="protocol-head">
           <div className="protocol-copy">
             <h1 className="page-title">{mission.name}</h1>

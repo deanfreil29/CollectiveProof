@@ -1,6 +1,6 @@
 import type { ProofWin } from "@/lib/engagement/types";
 
-export function withYouCopy(count: number | null | undefined, enrolled = false) {
+function withYouCount(count: number | null | undefined, enrolled = false) {
   const total = Number(count) || 0;
   const others = enrolled ? total - 1 : total;
 
@@ -8,9 +8,31 @@ export function withYouCopy(count: number | null | undefined, enrolled = false) 
     return null;
   }
 
+  return others;
+}
+
+export function withYouCopy(count: number | null | undefined, enrolled = false) {
+  const others = withYouCount(count, enrolled);
+
+  if (others == null) {
+    return null;
+  }
+
   const noun = others === 1 ? "person" : "people";
 
   return `${others} other ${noun} doing this with you`;
+}
+
+export function withYouShortCopy(count: number | null | undefined, enrolled = false) {
+  const others = withYouCount(count, enrolled);
+
+  if (others == null) {
+    return null;
+  }
+
+  const noun = others === 1 ? "person" : "people";
+
+  return `${others} ${noun} with you`;
 }
 
 export function checkedInTodayCopy(count: number | null | undefined) {

@@ -11,6 +11,7 @@ import { DayGrid } from "@/components/day-grid";
 import { MilestoneBoard } from "@/components/milestone-board";
 import { publishScienceScore } from "@/lib/missions/science-grades";
 import { challengePhoto } from "@/components/mission-art";
+import { Photo } from "@/components/photo";
 import { ScoreGauges } from "@/components/score-gauges";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { challengeBrief } from "@/lib/missions/briefs";
@@ -82,7 +83,7 @@ export async function GuestChallenge({ slug }: { slug: string }) {
         </Link>
         {photo ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img className="challenge-photo" src={photo.src} alt={photo.alt} />
+          <Photo className="challenge-photo" src={photo.src} alt={photo.alt} priority />
         ) : null}
         <div className="protocol-head">
           <div className="protocol-copy">
