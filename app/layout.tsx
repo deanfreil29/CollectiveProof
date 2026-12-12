@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 
 import { CookieNotice } from "@/components/cookie-notice";
 import { PwaRegister } from "@/components/pwa-register";
+import { publicRobots, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({
@@ -13,26 +14,36 @@ const inter = Inter({
 
 export const dynamic = "force-dynamic";
 
+const SITE_TITLE = "Collective Proof";
+const SITE_DESCRIPTION = "Lower your numbers, one challenge at a time.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: {
-    default: "Collective Proof",
+    default: SITE_TITLE,
     template: "%s · Collective Proof",
   },
-  description: "Lower your numbers, one challenge at a time.",
-  applicationName: "Collective Proof",
-  robots:
-    process.env.NEXT_PUBLIC_APP_ENV === "live"
-      ? { index: true, follow: true }
-      : { index: false, follow: false },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_TITLE,
+  robots: publicRobots(),
   appleWebApp: {
     capable: true,
-    title: "Collective Proof",
+    title: SITE_TITLE,
     statusBarStyle: "default",
   },
   formatDetection: { telephone: false, email: false, address: false },
-  icons: {
-    icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
-    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "/",
+    siteName: SITE_TITLE,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
 };
 
@@ -40,7 +51,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#5B21B6",
+  themeColor: "#5c6756",
 };
 
 function EnvBanner() {
