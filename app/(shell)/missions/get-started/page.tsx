@@ -74,6 +74,7 @@ export default async function GetStartedPage() {
         seasons={seasonView.joined}
         hasActive={Boolean(active)}
         activeSlug={active?.slug ?? null}
+        keepPrivateDefault={!session.profile.share_community_readings}
       />
       <MedicalDisclaimer />
     </div>

@@ -5,7 +5,6 @@ import { useRef, type ReactNode } from "react";
 
 import { ConditionToggle } from "@/components/condition-toggle";
 import { LogReadingButton } from "@/components/log-reading-button";
-import { ReadingHistory } from "@/components/reading-history";
 import { historyLabels } from "@/lib/readings/history";
 import { readingAlerts } from "@/lib/readings/safety";
 import { cholesterolSummary, pressureSummary, type SummaryReading } from "@/lib/readings/summary";
@@ -20,6 +19,8 @@ export function NumbersCard({
   unitPreference,
   challenges,
   locked = false,
+  keepPrivateDefault = false,
+  className,
 }: {
   condition: "blood_pressure" | "cholesterol";
   onCondition: (condition: "blood_pressure" | "cholesterol") => void;
@@ -28,13 +29,15 @@ export function NumbersCard({
   unitPreference: "mg_dl" | "mmol_l";
   challenges: { id: string; name: string; target: string }[];
   locked?: boolean;
+  keepPrivateDefault?: boolean;
+  className?: string;
 }) {
   const rows = Array.isArray(readings) ? readings : [];
   const now = new Date(asOf).getTime();
   const alerts = readingAlerts(rows, condition);
   const pressure = pressureSummary(rows, now);
   const lipids = cholesterolSummary(rows, unitPreference);
-  const singleLipid = lipids.rows.length === 1 ? lipids.rows[0] : null;
+  const lipidPair = lipids.rows.slice(0, 2);
   const logButton = useRef<HTMLButtonElement>(null);
   const logName = condition === "blood_pressure" ? "blood pressure" : "cholesterol";
   const signup = "/signup";
@@ -44,98 +47,76 @@ export function NumbersCard({
   }
 
   return (
-    <section className="numbers-panel" aria-labelledby="your-numbers">
-      <p className="dashboard-date">{headingDate(asOf)}</p>
+    <section className={["numbers-panel", className].filter(Boolean).join(" ")} aria-labelledby="your-numbers">
       <h2 id="your-numbers" className="numbers-title">
         {locked ? "Sample numbers" : "Your numbers"}
       </h2>
       <div className="stat-card">
         <ConditionToggle condition={condition} onChange={onCondition} />
         {condition === "blood_pressure" ? (
-          <div className="stat-block stat-block-bp">
-            {pressure.text ? (
+          pressure.latest || pressure.average ? (
+            <div className="stat-pair">
               <StatOpen
                 locked={locked}
                 href={signup}
                 onOpen={openReadingLog}
-                label={`Open the ${logName} log. ${pressure.text} millimeters of mercury. ${pressure.averaged ? "7-day average" : "Latest"}.`}
+                label={`Open the ${logName} log. Latest ${pressure.latest ?? "unavailable"} millimeters of mercury.`}
               >
-                <span className="stat-value stat-value-bp">
-                  {pressure.text} <span className="stat-note">mmHg</span>
+                <span className="stat-figure">{pressure.latest ?? "—"}</span>
+                <span className="stat-note">
+                  Latest <span className="stat-unit">mmHg</span>
                 </span>
-                <span className="stat-note">{pressure.averaged ? "7-day average" : "Latest"}</span>
               </StatOpen>
-            ) : (
               <StatOpen
                 locked={locked}
                 href={signup}
                 onOpen={openReadingLog}
-                label={`Open the ${logName} log. No reading yet.`}
+                label={`Open the ${logName} log. 7-day average ${pressure.average ?? "unavailable"} millimeters of mercury.`}
               >
-                <span className="stat-note">No reading yet</span>
+                <span className="stat-figure">{pressure.average ?? "—"}</span>
+                <span className="stat-note">7-day average</span>
               </StatOpen>
-            )}
-            {pressure.weeklyDelta ? (
-              <p className="stat-change">
-                {weeklyDeltaLines(pressure.weeklyDelta).map((line) => (
-                  <strong key={line.spoken} aria-label={line.spoken}>
-                    {line.visual}
-                  </strong>
-                ))}
-              </p>
-            ) : null}
-          </div>
+            </div>
+          ) : (
+            <StatOpen
+              locked={locked}
+              href={signup}
+              onOpen={openReadingLog}
+              label={`Open the ${logName} log. No reading yet.`}
+            >
+              <span className="stat-note">No reading yet</span>
+            </StatOpen>
+          )
+        ) : lipids.rows.length === 0 ? (
+          <StatOpen
+            locked={locked}
+            href={signup}
+            onOpen={openReadingLog}
+            label={`Open the ${logName} log. No reading yet.`}
+          >
+            <span className="stat-note">No reading yet</span>
+          </StatOpen>
         ) : (
-          <div className="stat-block stat-block-chol">
-            {lipids.rows.length === 0 ? (
+          <div className={lipidPair.length > 1 ? "stat-pair" : "stat-pair is-single"}>
+            {lipidPair.map((row) => (
               <StatOpen
+                key={row.metric}
                 locked={locked}
                 href={signup}
                 onOpen={openReadingLog}
-                label={`Open the ${logName} log. No reading yet.`}
+                label={`Open the ${logName} log. Latest ${historyLabels[row.metric]} ${row.value} ${row.unit}.`}
               >
-                <span className="stat-note">No reading yet</span>
+                <span className="stat-figure">{row.value}</span>
+                <span className="stat-note">
+                  Latest {historyLabels[row.metric]} <span className="stat-unit">{row.unit}</span>
+                </span>
               </StatOpen>
-            ) : (
-              <StatOpen
-                locked={locked}
-                href={signup}
-                onOpen={openReadingLog}
-                label={`Open the ${logName} log. ${lipids.rows.map((row) => `${historyLabels[row.metric]} ${row.value} ${row.unit}`).join(", ")}.`}
-              >
-                {singleLipid ? (
-                  <>
-                    <span className="stat-value">
-                      {singleLipid.value} <span className="stat-note">{singleLipid.unit}</span>
-                    </span>
-                    <span className="stat-note">{historyLabels[singleLipid.metric]}</span>
-                  </>
-                ) : (
-                  <span className="lipid-rows">
-                    {lipids.rows.map((row) => (
-                      <span key={row.metric} className="lipid-row">
-                        <span className="lipid-name">{historyLabels[row.metric]}</span>
-                        <span className="lipid-value">
-                          {row.value} <span>{row.unit}</span>
-                        </span>
-                      </span>
-                    ))}
-                  </span>
-                )}
-              </StatOpen>
-            )}
-            {lipids.change ? (
-              <p className="stat-change">
-                <span>Change</span>
-                <strong>{lipids.change}</strong>
-              </p>
-            ) : null}
+            ))}
           </div>
         )}
-        <ReadingHistory condition={condition} readings={rows} asOf={asOf} />
         {locked ? (
           <Link className="btn-primary" href={signup}>
-            + Add reading
+            + Log reading
           </Link>
         ) : (
           <LogReadingButton
@@ -144,8 +125,9 @@ export function NumbersCard({
             challenges={challenges}
             readings={rows}
             buttonRef={logButton}
-            label="+ Add reading"
-            title="Add reading"
+            label="+ Log reading"
+            title="Log reading"
+            keepPrivateDefault={keepPrivateDefault}
           />
         )}
         {alerts.map((message) => (
@@ -184,35 +166,4 @@ function StatOpen({
       {children}
     </button>
   );
-}
-
-function weeklyDeltaLines(delta: string) {
-  return delta.split(" · ").map((line) => {
-    if (line.includes(" Down ")) {
-      return { spoken: line, visual: line.replace(" Down ", " ↓ ") };
-    }
-
-    if (line.includes(" Up ")) {
-      return { spoken: line, visual: line.replace(" Up ", " ↑ ") };
-    }
-
-    return { spoken: line, visual: line };
-  });
-}
-
-function headingDate(value: string) {
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return "";
-  }
-
-  return date
-    .toLocaleDateString("en-US", {
-      weekday: "long",
-      month: "long",
-      day: "numeric",
-      timeZone: "America/Los_Angeles",
-    })
-    .toUpperCase();
 }

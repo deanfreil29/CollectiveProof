@@ -326,14 +326,14 @@ export async function loadMyStanding() {
 function asLeaders(value: unknown): LeaderRow[] {
   const parsed = typeof value === "string" ? safeJson(value) : value;
 
-  return asArray(parsed).flatMap((item) => {
+  return leaderList(parsed).flatMap((item) => {
     if (!item || typeof item !== "object") {
       return [];
     }
 
     const row = item as Record<string, unknown>;
-    const rank = finite(row.rank, 1, 10);
-    const score = finite(row.score, 1, 100000);
+    const rank = finite(row.rank, 1, 10000);
+    const score = finite(row.score, 0, 100000);
 
     if (typeof row.username !== "string" || rank === null || score === null) {
       return [];
@@ -368,6 +368,25 @@ function safeJson(value: string) {
   } catch {
     return [];
   }
+}
+
+function leaderList(value: unknown): unknown[] {
+  if (Array.isArray(value)) {
+    return value;
+  }
+
+  if (!value || typeof value !== "object") {
+    return [];
+  }
+
+  const row = value as Record<string, unknown>;
+  const nested = row.rows ?? row.leaders ?? row.data;
+
+  if (typeof nested === "string") {
+    return asArray(safeJson(nested));
+  }
+
+  return asArray(nested);
 }
 
 function asArray(value: unknown) {

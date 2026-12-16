@@ -18,8 +18,8 @@ function webpSrc(src: string) {
   return query ? `${webp}?${query}` : webp;
 }
 
-export function LandingHeroPhoto() {
-  return <Photo className="landing-hero-photo" src="/login-hero-fullbleed.jpg" alt="" priority />;
+export function LandingHeroPhoto({ className = "landing-hero-photo" }: { className?: string }) {
+  return <Photo className={className} src="/login-hero-fullbleed.jpg" alt="" priority />;
 }
 
 export function Photo({ src, alt, className, width, height, priority = false }: PhotoProps) {

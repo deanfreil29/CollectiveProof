@@ -11,7 +11,6 @@ import { RenderBoundary } from "@/components/render-boundary";
 import type { LocalBoard } from "@/lib/events/types";
 import { NumbersCard, type ReadingRow } from "@/components/numbers-card";
 import { ProofLeaderboard } from "@/components/proof-leaderboard";
-import { RankCard } from "@/components/rank-card";
 import { SeasonHome } from "@/components/season-home";
 import { type CatalogMission, type MemberMission } from "@/lib/missions/types";
 import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
@@ -50,6 +49,7 @@ export function MissionsDashboard({
   unitPreference,
   localEvents,
   preview = false,
+  shareCommunityReadings = true,
 }: {
   focus: "blood_pressure" | "cholesterol" | "both" | null;
   readings: ReadingRow[];
@@ -75,6 +75,7 @@ export function MissionsDashboard({
   unitPreference: "mg_dl" | "mmol_l";
   localEvents: LocalBoard;
   preview?: boolean;
+  shareCommunityReadings?: boolean;
 }) {
   return (
     <RenderBoundary fallback={<p className="card">Your dashboard could not be loaded. Refresh and try again.</p>}>
@@ -99,6 +100,7 @@ export function MissionsDashboard({
         unitPreference={unitPreference}
         localEvents={localEvents}
         preview={preview}
+        shareCommunityReadings={shareCommunityReadings}
       />
     </RenderBoundary>
   );
@@ -121,6 +123,7 @@ function MissionsDashboardView({
   unitPreference,
   localEvents,
   preview = false,
+  shareCommunityReadings = true,
 }: {
   focus: "blood_pressure" | "cholesterol" | "both" | null;
   readings: ReadingRow[];
@@ -146,6 +149,7 @@ function MissionsDashboardView({
   unitPreference: "mg_dl" | "mmol_l";
   localEvents: LocalBoard;
   preview?: boolean;
+  shareCommunityReadings?: boolean;
 }) {
   const params = useSearchParams();
   const view = params.get("view");
@@ -175,6 +179,7 @@ function MissionsDashboardView({
         {current === "mine" ? (
           <div className="home-side">
             <NumbersCard
+              className="home-numbers"
               condition={progressCondition}
               onCondition={setCondition}
               readings={readings}
@@ -184,30 +189,32 @@ function MissionsDashboardView({
                 .filter((mission) => mission.status === "active")
                 .map((mission) => ({ id: mission.id, name: mission.name, target: mission.target }))}
               locked={preview}
-            />
-            <RankCard
-              standing={standing.standing}
-              needsSql={standing.needsSql}
-              failed={standing.failed}
-              sample={preview}
+              keepPrivateDefault={!shareCommunityReadings}
             />
             <ProofLeaderboard
               rows={leaders.rows}
-              needsSql={leaders.needsSql}
-              failed={leaders.failed}
+              standing={standing.standing}
+              username={username}
+              needsSql={leaders.needsSql || standing.needsSql}
+              failed={leaders.failed || standing.failed}
+              sample={preview}
+              condition={progressCondition}
+              onCondition={setCondition}
             />
             {SEASONS_VISIBLE && seasonHome ? (
-              <SeasonHome
-                joined={seasonHome.joined}
-                joinHref={seasonHome.joinHref}
-                joinLabel={seasonHome.joinLabel}
-                showJoin={seasonHome.showJoin}
-                failed={seasonHome.failed}
-                nextLabel={seasonHome.nextLabel}
-                enrollmentOpen={seasonHome.enrollmentOpen}
-                registrationOpensLabel={seasonHome.registrationOpensLabel}
-                pendingSql={seasonHome.pendingSql}
-              />
+              <div className="home-season">
+                <SeasonHome
+                  joined={seasonHome.joined}
+                  joinHref={seasonHome.joinHref}
+                  joinLabel={seasonHome.joinLabel}
+                  showJoin={seasonHome.showJoin}
+                  failed={seasonHome.failed}
+                  nextLabel={seasonHome.nextLabel}
+                  enrollmentOpen={seasonHome.enrollmentOpen}
+                  registrationOpensLabel={seasonHome.registrationOpensLabel}
+                  pendingSql={seasonHome.pendingSql}
+                />
+              </div>
             ) : null}
           </div>
         ) : null}

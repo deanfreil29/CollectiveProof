@@ -34,7 +34,11 @@ export default async function LogPage() {
         ← Challenges
       </Link>
       <h1 className="page-title">Log numbers</h1>
-      <LogDesk enrollments={home.enrollments} unitPreference={session.profile.unit_preference} />
+      <LogDesk
+        enrollments={home.enrollments}
+        unitPreference={session.profile.unit_preference}
+        keepPrivateDefault={!session.profile.share_community_readings}
+      />
       <MedicalDisclaimer />
     </div>
   );

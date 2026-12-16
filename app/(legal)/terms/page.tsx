@@ -59,7 +59,8 @@ export default function TermsPage() {
         You are responsible for the readings, dates, and notes you enter. We show them back to you.
         When you choose to share a reading, or when a season entry is public, we use and display that
         information as the <Link href="/privacy">Privacy policy</Link> describes. You can ask us to
-        delete your account by emailing <a href={`mailto:${LEGAL_EMAIL}`}>{LEGAL_EMAIL}</a>.
+        delete your account in Settings, or by emailing{" "}
+        <a href={`mailto:${LEGAL_EMAIL}`}>{LEGAL_EMAIL}</a>.
       </p>
 
       <h2>Community rules</h2>

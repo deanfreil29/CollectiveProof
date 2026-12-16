@@ -25,6 +25,7 @@ export function GetStarted({
   seasons,
   hasActive,
   activeSlug,
+  keepPrivateDefault = false,
 }: {
   missions: CatalogMission[];
   reminder: string | null;
@@ -33,6 +34,7 @@ export function GetStarted({
   seasons: DashboardSeason[];
   hasActive: boolean;
   activeSlug: string | null;
+  keepPrivateDefault?: boolean;
 }) {
   const suggested = useMemo(() => {
     const preferred = picks
@@ -123,6 +125,7 @@ export function GetStarted({
                 title="Baseline numbers"
                 detail="Keep taking prescribed medicines. Do not stop or change them."
                 confirmCopy="Saved. That baseline is on your record for the season."
+                keepPrivateDefault={keepPrivateDefault}
               />
             </>
           ) : (

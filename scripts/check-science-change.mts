@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { challengeBrief, challengeSlugs } from "../lib/missions/briefs.ts";
 import {
   SCIENCE_BACKED_LABEL,
+  catalogOutcomeLine,
   hasMemberReportedChange,
   scienceBackedChange,
 } from "../lib/missions/science-change.ts";
@@ -70,6 +71,15 @@ for (const slug of challengeSlugs()) {
 for (const [slug, phrase] of Object.entries(expected)) {
   assert.equal(scienceBackedChange(slug), phrase, slug);
 }
+
+assert.equal(catalogOutcomeLine("build-a-dash-plate", "blood_pressure"), "SBP ↓ 5.5 mmHg");
+assert.equal(catalogOutcomeLine("30-minute-daily-walk", "blood_pressure"), "SBP ↓ 4–5 mmHg");
+assert.equal(catalogOutcomeLine("30-minute-daily-walk", "ldl"), "LDL ↓ 3–4 mg/dL");
+assert.equal(catalogOutcomeLine("cut-sodium", "blood_pressure"), "SBP ↓ 5–8 mmHg");
+assert.equal(catalogOutcomeLine("wall-sits", "blood_pressure"), "SBP ↓ 7 mmHg");
+assert.equal(catalogOutcomeLine("oats-every-morning", "ldl"), "LDL ↓ 5 mg/dL");
+assert.equal(catalogOutcomeLine("plant-sterols-2g-a-day", "ldl"), "LDL ↓ 10%");
+assert.equal(catalogOutcomeLine("not-a-challenge", "blood_pressure"), null);
 
 assert.doesNotMatch(scienceBackedChange("quit-smoking") ?? "", /mmHg|mg\/dL/);
 assert.doesNotMatch(scienceBackedChange("quit-vaping") ?? "", /mmHg|mg\/dL/);

@@ -17,6 +17,7 @@ export function LogReadingButton({
   detail,
   buttonClass = "btn-primary",
   confirmCopy,
+  keepPrivateDefault = false,
 }: {
   condition: "blood_pressure" | "cholesterol";
   unitPreference: "mg_dl" | "mmol_l";
@@ -28,6 +29,7 @@ export function LogReadingButton({
   detail?: string;
   buttonClass?: string;
   confirmCopy?: string;
+  keepPrivateDefault?: boolean;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -77,6 +79,7 @@ export function LogReadingButton({
           embedded
           showHeading={false}
           successCopy={confirmCopy}
+          keepPrivateDefault={keepPrivateDefault}
           onModeChange={setShown}
         />
         {readings ? <ReadingHistoryPanel condition={shown} readings={readings} /> : null}

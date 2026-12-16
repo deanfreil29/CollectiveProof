@@ -5,18 +5,22 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { OtcBottleIcon, RxBottleIcon } from "@/components/bottle-art";
 import { ChallengeReviewForm } from "@/components/challenge-review-form";
-import { ConditionToggle } from "@/components/condition-toggle";
+import { BloodPressureCuffIcon, BloodTestTubeIcon } from "@/components/condition-icons";
 import { challengePhoto, MissionArt } from "@/components/mission-art";
 import { Photo } from "@/components/photo";
-import { MiniGauges } from "@/components/score-gauges";
 import { ReviewChallenge } from "@/components/review-challenge";
 import { publishScienceScore } from "@/lib/missions/science-grades";
 import { gaugesFor } from "@/lib/reviews/present";
 import type { MemberOutcome } from "@/lib/reviews/outcome";
 import { categoryLabel, reviewHref, type ReviewListItem } from "@/lib/reviews/types";
 
+const conditions = [
+  { id: "blood_pressure" as const, label: "Blood pressure" },
+  { id: "cholesterol" as const, label: "Cholesterol" },
+];
+
 const categories = [
-  { id: "all", label: "All" },
+  { id: "all", label: "All categories" },
   { id: "lifestyle", label: "Lifestyle" },
   { id: "diet", label: "Diet" },
   { id: "supplement", label: "Supplements" },
@@ -30,6 +34,8 @@ const sortOptions = [
   { id: "member", label: "Community grade" },
   { id: "effect", label: "Community outcome" },
 ] as const;
+
+const scienceLetters = new Set(["A", "B", "C", "D"]);
 
 export type FinishedChallenge = {
   enrollmentId: string;
@@ -62,26 +68,29 @@ export function ReviewBoard({
   );
   const [category, setCategory] = useState<(typeof categories)[number]["id"]>("all");
   const [sort, setSort] = useState<(typeof sortOptions)[number]["id"]>("science");
-  const [sortOpen, setSortOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<"category" | "sort" | null>(null);
+  const [infoOpen, setInfoOpen] = useState(false);
   const [gate, setGate] = useState<ReviewListItem | null>(null);
-  const sortRef = useRef<HTMLDivElement>(null);
+  const filtersRef = useRef<HTMLDivElement>(null);
   const gateRef = useRef<HTMLDialogElement>(null);
-  const sortLabel = sortOptions.find((option) => option.id === sort)?.label ?? "Sort";
+  const infoRef = useRef<HTMLDialogElement>(null);
+  const categoryLabelText = categories.find((option) => option.id === category)?.label ?? "All categories";
+  const sortLabel = sortOptions.find((option) => option.id === sort)?.label ?? "Science grade";
 
   useEffect(() => {
-    if (!sortOpen) {
+    if (!openMenu) {
       return;
     }
 
     function closeOnOutsideClick(event: PointerEvent) {
-      if (event.target instanceof Node && !sortRef.current?.contains(event.target)) {
-        setSortOpen(false);
+      if (event.target instanceof Node && !filtersRef.current?.contains(event.target)) {
+        setOpenMenu(null);
       }
     }
 
     function closeOnEscape(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        setSortOpen(false);
+        setOpenMenu(null);
       }
     }
 
@@ -92,7 +101,7 @@ export function ReviewBoard({
       document.removeEventListener("pointerdown", closeOnOutsideClick);
       document.removeEventListener("keydown", closeOnEscape);
     };
-  }, [sortOpen]);
+  }, [openMenu]);
 
   useEffect(() => {
     if (!reviewId) {
@@ -123,6 +132,27 @@ export function ReviewBoard({
     }
   }, [gate]);
 
+  useEffect(() => {
+    const dialog = infoRef.current;
+
+    if (!dialog) {
+      return;
+    }
+
+    if (infoOpen) {
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+
+      dialog.querySelector<HTMLButtonElement>(".history-close")?.focus();
+      return;
+    }
+
+    if (dialog.open) {
+      dialog.close();
+    }
+  }, [infoOpen]);
+
   const ranked = useMemo(
     () =>
       items.map((item) =>
@@ -143,37 +173,58 @@ export function ReviewBoard({
 
   return (
     <div className="review-page">
-      <div className="page-head">
-        <div>
-          <h1 className="page-title">Proof Board</h1>
-          <p className="page-kicker">
-            Review and rate science or community-backed challenges and therapeutics.
-          </p>
-        </div>
+      <div className="proof-title-row">
+        <h1 className="page-title">Proof Board</h1>
+        <button type="button" className="proof-info-btn" aria-label="About the Proof Board" onClick={() => setInfoOpen(true)}>
+          <span aria-hidden="true">i</span>
+        </button>
       </div>
 
-      <ConditionToggle condition={condition} onChange={setCondition} />
-
-      <div className="chip-row" role="group" aria-label="Category">
-        {categories.map((item) => (
+      <div className="proof-scope" role="tablist" aria-label="Condition">
+        {conditions.map((item) => (
           <button
             key={item.id}
             type="button"
-            className="chip"
-            aria-pressed={category === item.id}
-            onClick={() => setCategory(item.id)}
+            className="proof-scope-tab"
+            role="tab"
+            aria-selected={condition === item.id}
+            onClick={() => setCondition(item.id)}
           >
+            {item.id === "blood_pressure" ? <BloodPressureCuffIcon /> : <BloodTestTubeIcon />}
             {item.label}
           </button>
         ))}
       </div>
 
-      {guest ? null : (
-      <section className="stack" id="your-review" aria-labelledby="your-review-title">
-        <h2 id="your-review-title">Your review</h2>
-        {finished.length === 0 ? (
-          <p className="card">Finish a challenge to add your community grade and outcome.</p>
-        ) : (
+      <div className="proof-filters" ref={filtersRef}>
+        <BoardMenu
+          id="proof-category-menu"
+          label="Category"
+          current={categoryLabelText}
+          options={[...categories]}
+          open={openMenu === "category"}
+          onOpenChange={(open) => setOpenMenu(open ? "category" : null)}
+          onSelect={(id) => setCategory(id as (typeof categories)[number]["id"])}
+        />
+        <BoardMenu
+          id="proof-sort-menu"
+          label="Sort proof board"
+          prefix="Sort by:"
+          current={sortLabel}
+          options={[...sortOptions]}
+          open={openMenu === "sort"}
+          onOpenChange={(open) => setOpenMenu(open ? "sort" : null)}
+          onSelect={(id) => setSort(id as (typeof sortOptions)[number]["id"])}
+        />
+      </div>
+
+      {guest || finished.length === 0 ? (
+        <p className="proof-review-banner">
+          <ClipIcon /> Open a challenge to leave a review.
+        </p>
+      ) : (
+        <section className="stack" id="your-review" aria-labelledby="your-review-title">
+          <h2 id="your-review-title">Your review</h2>
           <div className="finished-reviews">
             {finished.map((challenge) => {
               const open = challenge.enrollmentId === reviewId;
@@ -199,110 +250,56 @@ export function ReviewBoard({
               );
             })}
           </div>
-        )}
-      </section>
+        </section>
       )}
 
-      <section className="stack" aria-labelledby="top-reviewed">
-        <div className="review-ranked-head">
-          <h2 id="top-reviewed">Ranked challenges</h2>
-          <div className="review-tools">
-            <div className="catalog-sort-menu" ref={sortRef}>
-              <button
-                type="button"
-                className="catalog-sort-button"
-                aria-expanded={sortOpen}
-                aria-controls="review-sort-menu"
-                onClick={() => setSortOpen((open) => !open)}
-              >
-                <span>Sort</span>
-                <span className="catalog-sort-current">{sortLabel}</span>
-                <ChevronIcon />
-              </button>
-              {sortOpen ? (
-                <div id="review-sort-menu" className="catalog-sort-pop" role="menu" aria-label="Sort proof board">
-                  {sortOptions.map((option) => (
-                    <button
-                      key={option.id}
-                      type="button"
-                      className="catalog-sort-option"
-                      role="menuitemradio"
-                      aria-checked={sort === option.id}
-                      onClick={() => {
-                        setSort(option.id);
-                        setSortOpen(false);
-                      }}
-                    >
-                      <span>{option.label}</span>
-                      {sort === option.id ? <CheckIcon /> : null}
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-            </div>
-          </div>
-        </div>
+      <section className="proof-rankings" aria-labelledby="top-reviewed">
+        <h2 id="top-reviewed">Rankings</h2>
         {visible.length === 0 ? (
           <p className="card">{emptyCopy(category)}</p>
         ) : (
-          <div className="review-scroll">
-            <div className="review-head" aria-hidden="true">
-              <span className="review-head-photo" />
-              <span>Challenge / Therapeutic</span>
-              <span>Science grade</span>
-              <span>Science outcome</span>
-              <span>Community grade</span>
-              <span>Community outcome</span>
-            </div>
-            <ul className="review-list">
-              {visible.map((item, index) => {
-                const photo = item.category === "med" || item.category === "supplement" ? null : challengePhoto(item.slug);
-                const body = (
-                  <>
-                    <span className="review-photo">
-                      <span className="review-photo-media" aria-hidden="true">
-                        {item.category === "med" ? (
-                          <RxBottleIcon />
-                        ) : item.category === "supplement" ? (
-                          <OtcBottleIcon />
-                        ) : photo ? (
-                          <Photo src={photo.src} alt="" />
-                        ) : (
-                          <MissionArt slug={item.slug} />
-                        )}
-                      </span>
-                      <span className="proof-rank">{index + 1}</span>
-                    </span>
-                    <span className="review-name">
-                      <strong>{item.name}</strong>
-                      <span className="badge-row">
-                        <span className={item.type === "community" ? "badge badge-community" : "badge"}>
-                          {categoryLabel(item.category, item.type)}
-                        </span>
-                      </span>
-                    </span>
-                    <MiniGauges gauges={gaugesFor(item, true)} />
-                  </>
-                );
-
-                return (
-                  <li key={`${item.kind}-${item.slug}`}>
-                    {guest ? (
-                      <button type="button" className="review-row" onClick={() => setGate(item)}>
-                        {body}
-                      </button>
-                    ) : (
-                      <Link className="review-row" href={reviewHref(item)}>
-                        {body}
-                      </Link>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+          <ul className="proof-rank-list">
+            {visible.map((item, index) => (
+              <li key={`${item.kind}-${item.slug}`}>
+                {guest ? (
+                  <button type="button" className="proof-rank-card" onClick={() => setGate(item)}>
+                    <ProofRankCard item={item} rank={index + 1} condition={condition} />
+                  </button>
+                ) : (
+                  <Link className="proof-rank-card" href={reviewHref(item)}>
+                    <ProofRankCard item={item} rank={index + 1} condition={condition} />
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
         )}
       </section>
+      <dialog
+        ref={infoRef}
+        className="history-dialog"
+        aria-labelledby="proof-info-title"
+        onClose={() => setInfoOpen(false)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) {
+            setInfoOpen(false);
+          }
+        }}
+      >
+        <div className="history-head">
+          <h2 id="proof-info-title">About the Proof Board</h2>
+          <button type="button" className="history-close" onClick={() => setInfoOpen(false)}>
+            Close
+          </button>
+        </div>
+        <p>Challenges are ranked by research evidence and by what members report.</p>
+        <p>
+          <strong>Research</strong> is a science grade and the typical change reported in studies.
+        </p>
+        <p>
+          <strong>Community</strong> is member ratings and outcomes after people finish the challenge.
+        </p>
+      </dialog>
       {guest ? (
         <dialog
           ref={gateRef}
@@ -338,6 +335,122 @@ export function ReviewBoard({
             </Link>
           </div>
         </dialog>
+      ) : null}
+    </div>
+  );
+}
+
+function ProofRankCard({
+  item,
+  rank,
+  condition,
+}: {
+  item: ReviewListItem;
+  rank: number;
+  condition: "blood_pressure" | "cholesterol";
+}) {
+  const photo = item.category === "med" || item.category === "supplement" ? null : challengePhoto(item.slug);
+  const [grade, outcome, community, effect] = gaugesFor(item, true);
+  const letter = scienceLetters.has(grade.value) ? grade.value : null;
+  const scienceLine = compactScienceOutcome(outcome.value, condition);
+
+  return (
+    <>
+      <span className="proof-rank-hero">
+        <span className="proof-rank-media" aria-hidden="true">
+          {item.category === "med" ? (
+            <RxBottleIcon />
+          ) : item.category === "supplement" ? (
+            <OtcBottleIcon />
+          ) : photo ? (
+            <Photo src={photo.src} alt="" />
+          ) : (
+            <MissionArt slug={item.slug} variant="feature" />
+          )}
+        </span>
+        <span className="proof-rank-copy">
+          <strong>
+            #{rank} {item.name}
+          </strong>
+          <span>{categoryLabel(item.category, item.type)}</span>
+        </span>
+        <span className="proof-rank-chevron" aria-hidden="true">
+          <CardChevronIcon />
+        </span>
+      </span>
+      <span className="proof-rank-stats">
+        <span className="proof-rank-stat">
+          <span className="proof-rank-stat-label">Research</span>
+          <span className="proof-rank-stat-grade">
+            {letter ? <span className="proof-grade-letter">{letter}</span> : null}
+            <span>{letter ? "Science grade" : grade.value}</span>
+          </span>
+          {scienceLine ? <span className="proof-rank-stat-outcome">{scienceLine}</span> : null}
+        </span>
+        <span className="proof-rank-stat">
+          <span className="proof-rank-stat-label">Community</span>
+          <span className="proof-rank-stat-grade">{community.value}</span>
+          <span className="proof-rank-stat-outcome">{shortCommunityOutcome(effect.value)}</span>
+        </span>
+      </span>
+    </>
+  );
+}
+
+function BoardMenu({
+  id,
+  label,
+  prefix,
+  current,
+  options,
+  open,
+  onOpenChange,
+  onSelect,
+}: {
+  id: string;
+  label: string;
+  prefix?: string;
+  current: string;
+  options: { id: string; label: string }[];
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSelect: (id: string) => void;
+}) {
+  return (
+    <div className="proof-filter">
+      <button
+        type="button"
+        className="proof-filter-btn"
+        aria-label={label}
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => onOpenChange(!open)}
+      >
+        <span>
+          {prefix ? <span className="proof-filter-prefix">{prefix} </span> : null}
+          {current}
+        </span>
+        <ChevronIcon />
+      </button>
+      {open ? (
+        <div id={id} className="proof-filter-pop catalog-sort-pop" role="menu" aria-label={label}>
+          {options.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              className="catalog-sort-option"
+              role="menuitemradio"
+              aria-checked={option.label === current || option.id === current}
+              onClick={() => {
+                onSelect(option.id);
+                onOpenChange(false);
+              }}
+            >
+              <span>{option.label}</span>
+              {option.label === current ? <CheckIcon /> : null}
+            </button>
+          ))}
+        </div>
       ) : null}
     </div>
   );
@@ -388,6 +501,37 @@ function communityEffect(item: ReviewListItem) {
   return item.score.lowerIsBetter ? -change : change;
 }
 
+function compactScienceOutcome(value: string, condition: "blood_pressure" | "cholesterol") {
+  if (!value || value === "Not reported yet") {
+    return null;
+  }
+
+  const lines = value
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const match =
+    condition === "cholesterol"
+      ? lines.find((line) => /LDL|HDL|TG|Total|mg\/dL/i.test(line) && !/mmHg/i.test(line))
+      : lines.find((line) => /mmHg|BP:/i.test(line));
+  const chosen = match ?? (lines.length === 1 ? lines[0] : null);
+
+  if (!chosen) {
+    return null;
+  }
+
+  return chosen
+    .replace(/^(BP|LDL|HDL|TG|Total):\s*/i, "")
+    .replace(/\s+to\s+/gi, "-")
+    .replace(/\/↓/g, "/")
+    .replace(/-↓/g, "-")
+    .replace(/↓(?=\d)/g, "↓ ");
+}
+
+function shortCommunityOutcome(value: string) {
+  return value === "Not enough data yet" ? "Not enough data" : value;
+}
+
 function ChevronIcon() {
   return (
     <svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true">
@@ -396,10 +540,33 @@ function ChevronIcon() {
   );
 }
 
+function CardChevronIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+      <path d="m7 5 6 5-6 5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function CheckIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
       <path d="m4 10 4 4 8-8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function ClipIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M8.5 13.5 15 7a2.8 2.8 0 0 1 4 4l-8.2 8.3a4.2 4.2 0 0 1-6-6l8.5-8.6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

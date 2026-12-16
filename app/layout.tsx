@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import Script from "next/script";
 
 import { CookieNotice } from "@/components/cookie-notice";
 import { PwaRegister } from "@/components/pwa-register";
@@ -56,8 +57,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} h-full`}>
+    <html lang="en" className={`${inter.variable} h-full`} suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col bg-canvas font-sans text-ink antialiased">
+        <Script id="cp-text-size" strategy="beforeInteractive">
+          {`(function(){try{var s=localStorage.getItem("cp-text-size");if(s==="small"||s==="medium"||s==="large")document.documentElement.setAttribute("data-text-size",s);}catch(e){}})();`}
+        </Script>
         <a className="skip-link" href="#main">
           Skip to content
         </a>

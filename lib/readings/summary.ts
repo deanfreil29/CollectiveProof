@@ -108,9 +108,61 @@ function deltaText(recent: number, previous: number, label: string) {
 export type PressureSummary = {
   averaged: boolean;
   text: string | null;
+  latest: string | null;
+  average: string | null;
   weeklyChange: string | null;
   weeklyDelta: string | null;
 };
+
+function pairText(systolic: number | null, diastolic: number | null) {
+  if (systolic === null || diastolic === null) {
+    return null;
+  }
+
+  return `${Math.round(systolic)}/${Math.round(diastolic)}`;
+}
+
+function mean(values: number[]) {
+  return values.reduce((sum, value) => sum + value, 0) / values.length;
+}
+
+/** Latest complete systolic/diastolic pairs, newest first. */
+export function lastPressurePairs(readings: SummaryReading[], count = 7) {
+  const stamps = new Map<string, { systolic?: number; diastolic?: number; at: number }>();
+
+  for (const row of readings) {
+    if (row.metric !== "systolic" && row.metric !== "diastolic") {
+      continue;
+    }
+
+    const value = finiteValue(row);
+    const at = measuredAt(row);
+
+    if (value === null || at === null) {
+      continue;
+    }
+
+    const key = row.measured_at ?? String(at);
+    const current = stamps.get(key) ?? { at };
+
+    if (row.metric === "systolic") {
+      current.systolic = value;
+    } else {
+      current.diastolic = value;
+    }
+
+    stamps.set(key, current);
+  }
+
+  return [...stamps.values()]
+    .flatMap((row) =>
+      row.systolic !== undefined && row.diastolic !== undefined
+        ? [{ systolic: row.systolic, diastolic: row.diastolic, at: row.at }]
+        : [],
+    )
+    .sort((a, b) => b.at - a.at)
+    .slice(0, count);
+}
 
 export function pressureSummary(readings: SummaryReading[], now: number): PressureSummary {
   const recentSystolic = averageInWindow(readings, "systolic", 0, 7, now);
@@ -120,11 +172,20 @@ export function pressureSummary(readings: SummaryReading[], now: number): Pressu
   const averaged = recentSystolic !== null && recentDiastolic !== null;
   const latestSystolic = latestReading(readings, "systolic");
   const latestDiastolic = latestReading(readings, "diastolic");
-  const text = averaged
-    ? `${formatReadingNumber(recentSystolic)}/${formatReadingNumber(recentDiastolic)}`
-    : latestSystolic && latestDiastolic
-      ? `${formatReadingNumber(Number(latestSystolic.value))}/${formatReadingNumber(Number(latestDiastolic.value))}`
-      : null;
+  const pairs = lastPressurePairs(readings, 7);
+  const latestPair = pairs[0];
+  const latest =
+    latestPair !== undefined
+      ? pairText(latestPair.systolic, latestPair.diastolic)
+      : pairText(
+          latestSystolic ? Number(latestSystolic.value) : null,
+          latestDiastolic ? Number(latestDiastolic.value) : null,
+        );
+  const windowAverage = averaged ? pairText(recentSystolic, recentDiastolic) : null;
+  const availableAverage =
+    pairs.length > 0 ? pairText(mean(pairs.map((row) => row.systolic)), mean(pairs.map((row) => row.diastolic))) : null;
+  const average = windowAverage ?? availableAverage;
+  const text = windowAverage ?? latest;
   const changes = [
     recentSystolic !== null && pastSystolic !== null ? changeText(recentSystolic, pastSystolic, "Systolic") : null,
     recentDiastolic !== null && pastDiastolic !== null ? changeText(recentDiastolic, pastDiastolic, "Diastolic") : null,
@@ -137,6 +198,8 @@ export function pressureSummary(readings: SummaryReading[], now: number): Pressu
   return {
     averaged,
     text,
+    latest,
+    average,
     weeklyChange: changes.length > 0 ? changes.join(" · ") : null,
     weeklyDelta: deltas.length > 0 ? deltas.join(" · ") : null,
   };

@@ -5,6 +5,9 @@ import { redirect } from "next/navigation";
 import { missingPublicEnv } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
+const PROFILE_CORE =
+  "id, username, focus, unit_preference, onboarding_completed_at, suspended_at, role";
+
 export type Profile = {
   id: string;
   username: string;
@@ -13,6 +16,7 @@ export type Profile = {
   onboarding_completed_at: string | null;
   suspended_at: string | null;
   role: "member" | "moderator" | "admin";
+  share_community_readings: boolean;
 };
 
 export type SessionState =
@@ -38,26 +42,37 @@ export async function getSessionState(): Promise<SessionState> {
     return { status: "anonymous" };
   }
 
-  const { data, error } = await supabase
+  const withShare = await supabase
     .from("profiles")
-    .select("id, username, focus, unit_preference, onboarding_completed_at, suspended_at, role")
+    .select(`${PROFILE_CORE}, share_community_readings`)
     .eq("id", user.id)
     .maybeSingle();
+  const result = withShare.error
+    ? await supabase.from("profiles").select(PROFILE_CORE).eq("id", user.id).maybeSingle()
+    : withShare;
 
-  if (error) {
+  if (result.error) {
     return {
       status: "unavailable",
       message: "Run the Phase 1 SQL migration in your Supabase SQL editor, then refresh this page.",
     };
   }
 
-  if (!data) {
+  if (!result.data) {
     return { status: "missing-profile" };
   }
 
+  const data = result.data as Profile & { share_community_readings?: boolean | null };
   const role = data.role === "admin" || data.role === "moderator" ? data.role : "member";
 
-  return { status: "ready", profile: { ...(data as Profile), role } };
+  return {
+    status: "ready",
+    profile: {
+      ...data,
+      role,
+      share_community_readings: data.share_community_readings !== false,
+    },
+  };
 }
 
 export function redirectTarget(

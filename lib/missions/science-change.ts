@@ -16,6 +16,105 @@ export function hasMemberReportedChange(score: MemberChangeScore | undefined) {
   return Boolean(clean?.ready && clean.medianPercent !== undefined && clean.medianAbsolute !== undefined);
 }
 
+const lipidTargets = new Set(["ldl", "hdl", "triglycerides", "total_cholesterol", "apob"]);
+
+export type CatalogOutcome = {
+  amount: string;
+  metric: string;
+};
+
+export function catalogOutcomeParts(slug: string, target: string): CatalogOutcome | null {
+  const raw = scienceBackedChange(slug);
+
+  if (!raw) {
+    return null;
+  }
+
+  return formatCatalogOutcome(raw, target);
+}
+
+export function catalogOutcomeLine(slug: string, target: string) {
+  const parts = catalogOutcomeParts(slug, target);
+
+  if (!parts) {
+    return null;
+  }
+
+  return parts.metric ? `${parts.metric} ${parts.amount}` : parts.amount;
+}
+
+export function formatCatalogOutcome(raw: string, target: string): CatalogOutcome {
+  const lines = raw
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const preferLipid = lipidTargets.has(target);
+  const picked = pickCatalogLine(lines, preferLipid) ?? lines[0] ?? "";
+
+  return compactCatalogParts(picked);
+}
+
+function pickCatalogLine(lines: string[], preferLipid: boolean) {
+  const lipidLine = lines.find((line) => /LDL|TG|triglyceride|mg\/dL|%/i.test(line) && !/mmHg/i.test(line));
+  const bpLine =
+    lines.find((line) => /mmHg/i.test(line) && !/per\s+kg/i.test(line)) ??
+    lines.find((line) => /mmHg/i.test(line));
+
+  return preferLipid ? lipidLine ?? bpLine : bpLine ?? lipidLine;
+}
+
+function compactCatalogParts(line: string): CatalogOutcome {
+  const dual = line.match(/(?:BP:\s*)?↓?(\d+(?:\.\d+)?)\/↓?(\d+(?:\.\d+)?)\s*mmHg/i);
+
+  if (dual) {
+    return { amount: `↓ ${dual[1]} mmHg`, metric: "SBP" };
+  }
+
+  const range = line.match(/(?:BP:\s*)?↓?(\d+(?:\.\d+)?)\s*to\s*↓?(\d+(?:\.\d+)?)\s*mmHg/i);
+
+  if (range) {
+    return { amount: `↓ ${range[1]}–${range[2]} mmHg`, metric: "SBP" };
+  }
+
+  const perKg = line.match(/(?:BP:\s*)?↓?(\d+(?:\.\d+)?)\s*mmHg\s+per\s+kg/i);
+
+  if (perKg) {
+    return { amount: `↓ ${perKg[1]} mmHg per kg`, metric: "SBP" };
+  }
+
+  const singleBp = line.match(/(?:BP:\s*)?↓?(\d+(?:\.\d+)?)\s*mmHg/i);
+
+  if (singleBp) {
+    return { amount: `↓ ${singleBp[1]} mmHg`, metric: "SBP" };
+  }
+
+  const ldlRange = line.match(/(?:LDL:\s*)?↓?(\d+(?:\.\d+)?)\s*to\s*↓?(\d+(?:\.\d+)?)\s*(mg\/dL|%)(?:\s*LDL)?/i);
+
+  if (ldlRange && /LDL/i.test(line)) {
+    const unit = ldlRange[3] === "%" ? "%" : " mg/dL";
+    return { amount: `↓ ${ldlRange[1]}–${ldlRange[2]}${unit}`, metric: "LDL" };
+  }
+
+  const ldl = line.match(/(?:LDL:\s*)?↓?(\d+(?:\.\d+)?)\s*(mg\/dL|%)(?:\s*LDL)?/i);
+
+  if (ldl && /LDL/i.test(line)) {
+    const unit = ldl[2] === "%" ? "%" : " mg/dL";
+    return { amount: `↓ ${ldl[1]}${unit}`, metric: "LDL" };
+  }
+
+  const tgRange = line.match(/(?:TG:\s*)?↓?(\d+(?:\.\d+)?)\s*to\s*↓?(\d+(?:\.\d+)?)\s*(%|mg\/dL)/i);
+
+  if (tgRange && /TG|triglyceride/i.test(line)) {
+    const unit = tgRange[3] === "%" ? "%" : " mg/dL";
+    return { amount: `↓ ${tgRange[1]}–${tgRange[2]}${unit}`, metric: "TG" };
+  }
+
+  const cleaned = line.replace(/^BP:\s*/i, "").replace(/↓(?=\S)/g, "↓ ").replace(/\s+/g, " ").trim();
+  const metric = /^SBP\b/i.test(line) ? "SBP" : /^LDL\b/i.test(line) ? "LDL" : /^TG\b/i.test(line) ? "TG" : "";
+
+  return { amount: cleaned.replace(/^(SBP|LDL|TG)\s+/i, ""), metric };
+}
+
 export function scienceBackedChange(slug: string) {
   const brief = challengeBrief(slug);
 

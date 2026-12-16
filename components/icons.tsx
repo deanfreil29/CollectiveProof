@@ -11,6 +11,29 @@ export function DashboardIcon({ className }: IconProps) {
   );
 }
 
+export function HomeIcon({ className }: IconProps) {
+  return (
+    <svg className={className} width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M4.2 11.2 12 4.4l7.8 6.8"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M6.4 10.2V19.2h11.2V10.2"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function ChallengeIcon({ className }: IconProps) {
   return (
     <svg className={className} width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
@@ -33,12 +56,21 @@ export function ChallengeIcon({ className }: IconProps) {
   );
 }
 
+export function DiscoverIcon({ className }: IconProps) {
+  return (
+    <svg className={className} width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="10.75" cy="10.75" r="6.25" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path d="m15.4 15.4 4.3 4.3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function ProofBoardIcon({ className }: IconProps) {
   return (
     <svg className={className} width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="4.5" y="12" width="4.5" height="7" rx="1" fill="none" stroke="currentColor" strokeWidth="2" />
-      <rect x="9.75" y="5" width="4.5" height="14" rx="1" fill="none" stroke="currentColor" strokeWidth="2" />
-      <rect x="15" y="9" width="4.5" height="10" rx="1" fill="none" stroke="currentColor" strokeWidth="2" />
+      <rect x="4.6" y="13.2" width="4" height="6.4" rx="1.1" fill="currentColor" />
+      <rect x="10" y="5.4" width="4" height="14.2" rx="1.1" fill="currentColor" />
+      <rect x="15.4" y="9.2" width="4" height="10.4" rx="1.1" fill="currentColor" />
     </svg>
   );
 }

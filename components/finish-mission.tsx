@@ -29,9 +29,11 @@ export function FinishMission({
   const [leftChallenge, setLeftChallenge] = useState(false);
   const [confirmReview, setConfirmReview] = useState(false);
   const reviewRef = useRef<ChallengeReviewDraft | null>(null);
+  const [draft, setDraft] = useState<ChallengeReviewDraft | null>(null);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
   const finishing = outcome === "completed";
+  const submitDisabled = pending || !draft || draft.stars < 1 || Boolean(draft.problem);
 
   useEffect(() => {
     if (!outcome) {
@@ -49,24 +51,19 @@ export function FinishMission({
     }
 
     const reason = stoppedReason.trim();
-    const draft = reviewRef.current;
+    const current = reviewRef.current ?? draft;
 
-    if (!reason) {
-      setMessage("Write a short public review of this challenge.");
+    if (!current || current.stars < 1) {
+      setMessage("Choose a star rating from 1 to 5.");
       return;
     }
 
-    if (!draft || draft.stars < 1) {
-      setMessage("Choose how effective you would rate this challenge, from 1 to 5.");
+    if (current.problem) {
+      setMessage(current.problem);
       return;
     }
 
-    if (draft.problem) {
-      setMessage(draft.problem);
-      return;
-    }
-
-    if (draft.readings.length > 0 && draft.medicationChanged === null) {
+    if (current.readings.length > 0 && current.medicationChanged === null) {
       setMessage("Say whether you started or changed a medicine.");
       return;
     }
@@ -84,12 +81,12 @@ export function FinishMission({
           body: JSON.stringify({
             enrollmentId,
             outcome,
-            stars: draft.stars,
+            stars: current.stars,
             review: reason,
-            stoppedReason: outcome === "ended_early" ? reason : "",
-            medicationChanged: draft.medicationChanged === true,
-            bpMedicationChanged: draft.bpMedicationChanged,
-            cholesterolMedicationChanged: draft.cholesterolMedicationChanged,
+            stoppedReason: outcome === "ended_early" ? reason.slice(0, 500) || "Left early" : "",
+            medicationChanged: current.readings.length > 0 ? current.medicationChanged === true : false,
+            bpMedicationChanged: current.bpMedicationChanged,
+            cholesterolMedicationChanged: current.cholesterolMedicationChanged,
             effects: [{ effect: "None", stopped: false }],
           }),
         });
@@ -104,15 +101,15 @@ export function FinishMission({
         setLeftChallenge(true);
       }
 
-      if (draft.readings.length > 0) {
+      if (current.readings.length > 0) {
         const saved = await saveChallengeReview({
           enrollmentId,
-          stars: draft.stars,
-          medicationChanged: draft.medicationChanged === true,
-          bpMedicationChanged: draft.bpMedicationChanged,
-          cholesterolMedicationChanged: draft.cholesterolMedicationChanged,
-          share: draft.share,
-          readings: draft.readings,
+          stars: current.stars,
+          medicationChanged: current.medicationChanged === true,
+          bpMedicationChanged: current.bpMedicationChanged,
+          cholesterolMedicationChanged: current.cholesterolMedicationChanged,
+          share: current.readings.length > 0,
+          readings: current.readings,
           confirmUnusual: confirmReview,
         });
 
@@ -148,24 +145,15 @@ export function FinishMission({
         </button>
       </div>
       {outcome ? (
-        <form ref={leaveFormRef} className="card stack protocol-form" onSubmit={submit}>
+        <form ref={leaveFormRef} className="card stack review-compose protocol-form" onSubmit={submit}>
           <h2>{finishing ? "Finish this challenge" : "Leave this challenge"}</h2>
-          <p className="stat-note">
+          <p className="review-compose-lead">
             {finishing
-              ? "This marks the challenge complete. You can join again later from Find Challenges."
-              : "This ends your enrollment. You can join again later from Find Challenges."}
+              ? "This marks the challenge complete. Rate it so others can learn from your experience."
+              : "This ends your enrollment. Rate it so others can learn from your experience."}
           </p>
-          <label>
-            Leave a public review for others to learn from your experience
-            <textarea
-              className="field"
-              value={stoppedReason}
-              onChange={(event) => setStoppedReason(event.target.value)}
-              required
-              maxLength={500}
-            />
-          </label>
           <ChallengeReviewForm
+            compact
             embedded
             enrollmentId={enrollmentId}
             name={missionName}
@@ -173,37 +161,37 @@ export function FinishMission({
             conditions={conditions}
             unitPreference={unitPreference}
             existing={null}
-            onDraft={(draft) => {
+            reviewNote={stoppedReason}
+            onReviewNote={setStoppedReason}
+            onDraft={(next) => {
               const previous = reviewRef.current;
-              reviewRef.current = draft;
-              if (previous && JSON.stringify(previous.readings) !== JSON.stringify(draft.readings)) {
+              reviewRef.current = next;
+              setDraft(next);
+              if (previous && JSON.stringify(previous.readings) !== JSON.stringify(next.readings)) {
                 setConfirmReview(false);
               }
             }}
           />
           {message ? <p className="form-error">{message}</p> : null}
-          <button className="btn-primary" type="submit" disabled={pending}>
+          <button className="btn-primary review-submit" type="submit" disabled={submitDisabled}>
             {pending
-              ? finishing
-                ? "Finishing…"
-                : "Leaving…"
+              ? "Submitting…"
               : confirmReview
                 ? "Yes, save this review"
                 : leftChallenge
                   ? "Save review"
-                  : finishing
-                    ? "Submit and Finish Challenge"
-                    : "Submit and Leave Challenge"}
+                  : "Submit review"}
           </button>
           <button
             type="button"
-            className="btn-secondary"
+            className="review-compose-back"
             onClick={() => {
               setOutcome(null);
               setMessage("");
               setStoppedReason("");
               setLeftChallenge(false);
               setConfirmReview(false);
+              setDraft(null);
             }}
           >
             Back

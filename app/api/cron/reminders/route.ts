@@ -1,4 +1,5 @@
 import { reminderCronSecret, reminderNeeds } from "@/lib/reminders/config";
+import { runDueLdlRetests } from "@/lib/reminders/ldl";
 import { runDueReminders } from "@/lib/reminders/run";
 import { runSeasonNotices } from "@/lib/seasons/notify";
 import { SEASONS_VISIBLE } from "@/lib/seasons/visible";
@@ -16,6 +17,7 @@ async function handle(request: Request) {
   }
 
   const result = await runDueReminders();
+  const ldl = await runDueLdlRetests();
   const seasons = SEASONS_VISIBLE
     ? await runSeasonNotices()
     : { ok: true, message: "Seasons are hidden.", sent: 0, failed: 0 };
@@ -28,6 +30,7 @@ async function handle(request: Request) {
       sent: result.sent,
       skipped: result.skipped,
       failed: result.failed,
+      ldl,
       seasons,
     },
     status,

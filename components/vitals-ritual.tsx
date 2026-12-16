@@ -6,11 +6,13 @@ export function VitalsRitual({
   unitPreference,
   challenges,
   seasons,
+  keepPrivateDefault = false,
 }: {
   condition: "blood_pressure" | "cholesterol";
   unitPreference: "mg_dl" | "mmol_l";
   challenges: { id: string; name: string; target: string }[];
   seasons: DashboardSeason[];
+  keepPrivateDefault?: boolean;
 }) {
   const focus = seasons[0] ?? null;
 
@@ -47,6 +49,7 @@ export function VitalsRitual({
         title="Update numbers"
         detail="Saved readings can count toward your season when you are enrolled. Keep taking prescribed medicines."
         confirmCopy="Saved. That reading is on your record for challenges and, when enrolled, for your season."
+        keepPrivateDefault={keepPrivateDefault}
       />
     </section>
   );

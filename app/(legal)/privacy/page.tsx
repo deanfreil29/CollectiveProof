@@ -116,17 +116,18 @@ export default function PrivacyPage() {
 
       <h2>Your choices</h2>
       <ul className="article-points">
-        <li>Each reading can be shared or kept private.</li>
+        <li>Each reading can be shared or kept private. Settings can count or uncount your readings in unnamed community averages.</li>
         <li>You can opt out of the named Proof Board leaderboard at signup or later in Settings.</li>
         <li>You can keep a season entry off the public board.</li>
-        <li>Email <a href={`mailto:${LEGAL_EMAIL}`}>{LEGAL_EMAIL}</a> to ask what we have, to correct it, or to delete your account. If you subscribed to Learn updates without an account, email the same address to stop those messages.</li>
+        <li>You can download a copy of your readings, challenges, and notes from Settings.</li>
+        <li>You can delete your account in Settings, or email <a href={`mailto:${LEGAL_EMAIL}`}>{LEGAL_EMAIL}</a>. If you subscribed to Learn updates without an account, email the same address to stop those messages.</li>
       </ul>
 
       <h2>How long we keep information</h2>
       <p>
         We keep account and health information while your account is open, and for as long as we need
         it to operate the product, keep a record of a season, resolve a dispute, or meet a legal duty.
-        Email <a href={`mailto:${LEGAL_EMAIL}`}>{LEGAL_EMAIL}</a> to ask us to delete your account.
+        You can delete your account in Settings, or email <a href={`mailto:${LEGAL_EMAIL}`}>{LEGAL_EMAIL}</a>.
       </p>
 
       <h2>Security</h2>

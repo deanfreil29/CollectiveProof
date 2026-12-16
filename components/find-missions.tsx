@@ -5,14 +5,14 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { BloodPressureCuffIcon, BloodTestTubeIcon } from "@/components/condition-icons";
 import { MissionArt } from "@/components/mission-art";
-import { withYouCopy, withYouShortCopy } from "@/lib/engagement/present";
-import { homeChallengeCopy } from "@/lib/missions/home-card";
+import { catalogOutcomeParts } from "@/lib/missions/science-change";
 import { publishScienceScore } from "@/lib/missions/science-grades";
 import type { CatalogMission, MemberMission } from "@/lib/missions/types";
 import { emptyScore } from "@/lib/reviews/present";
 import type { ReviewListItem, Scorecard } from "@/lib/reviews/types";
 
-type Filter = "all" | "mine" | "blood_pressure" | "cholesterol";
+type Scope = "all" | "mine";
+type ConditionFilter = "all" | "blood_pressure" | "cholesterol";
 
 const sortOptions = [
   { id: "impact", label: "Highest impact", group: "list" },
@@ -37,8 +37,10 @@ export function FindMissions({
   scores?: ReviewListItem[];
 }) {
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<Filter>("all");
+  const [scope, setScope] = useState<Scope>("all");
+  const [condition, setCondition] = useState<ConditionFilter>("all");
   const [sort, setSort] = useState<Sort>("impact");
+  const [sortOpen, setSortOpen] = useState(false);
   const yours = enrollments.filter((mission) => mission.status === "active" || mission.status === "completed");
   const joinedKey = yours
     .map((mission) => mission.slug)
@@ -55,57 +57,97 @@ export function FindMissions({
 
   const curated = useMemo(() => {
     const joinedSlugs = new Set(joinedKey ? joinedKey.split("|") : []);
-    const listed = missions.filter((mission) => matchesQuery(mission.name, term) && matchesCatalog(mission, filter, joinedSlugs));
+    const listed = missions.filter(
+      (mission) => matchesQuery(mission.name, term) && matchesCatalog(mission, scope, condition, joinedSlugs),
+    );
 
     return [...listed].sort((a, b) => compareMissions(a, b, sort, scores));
-  }, [filter, joinedKey, missions, scores, sort, term]);
+  }, [condition, joinedKey, missions, scope, scores, sort, term]);
 
   return (
     <div className="catalog-page">
       <header className="catalog-hero-copy">
-        <h1 className="page-title">Challenges</h1>
-        <p className="catalog-lead">
-          Science and community-backed challenges to improve your health today
-        </p>
+        <div className="catalog-title-row">
+          <h1 className="page-title">Challenges</h1>
+          <Link className="catalog-propose-link" href="/missions/propose">
+            + Propose
+          </Link>
+        </div>
       </header>
-      <label className="search find-search catalog-search">
-        <span className="sr-only">Search challenges</span>
-        <span className="search-icon" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" />
-            <path d="M16 16.5 20 20.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-        </span>
-        <input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search"
-          type="search"
-        />
-        {query ? (
-          <button type="button" aria-label="Clear challenge search" onClick={() => setQuery("")}>
-            Clear
-          </button>
-        ) : null}
-      </label>
-      <Link className="btn-primary catalog-propose" href="/missions/propose">
-        <PlusIcon /> Propose challenge
-      </Link>
-      <div className="catalog-filters" role="group" aria-label="Filter challenges">
-        <FilterChip pressed={filter === "all"} onClick={() => setFilter("all")}>
-          All ({missions.length})
-        </FilterChip>
-        <FilterChip pressed={filter === "mine"} onClick={() => setFilter("mine")}>
+      <div className="catalog-scope" role="tablist" aria-label="Challenge lists">
+        <button
+          type="button"
+          className="catalog-scope-tab"
+          role="tab"
+          aria-selected={scope === "all"}
+          onClick={() => setScope("all")}
+        >
+          All challenges ({missions.length})
+        </button>
+        <button
+          type="button"
+          className="catalog-scope-tab"
+          role="tab"
+          aria-selected={scope === "mine"}
+          onClick={() => setScope("mine")}
+        >
           My challenges ({yours.length})
-        </FilterChip>
-        <FilterChip pressed={filter === "blood_pressure"} onClick={() => setFilter("blood_pressure")}>
-          <BloodPressureCuffIcon /> Blood pressure ({missions.filter((mission) => isBloodPressure(mission)).length})
-        </FilterChip>
-        <FilterChip pressed={filter === "cholesterol"} onClick={() => setFilter("cholesterol")}>
-          <BloodTestTubeIcon /> Cholesterol ({missions.filter((mission) => isCholesterol(mission)).length})
-        </FilterChip>
+        </button>
       </div>
-      <SortMenu sort={sort} onSort={setSort} />
+      <div className="catalog-toolbar-row">
+        <div className="catalog-search-row">
+          <label className="search find-search catalog-search">
+            <span className="sr-only">Search challenges</span>
+            <span className="search-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" />
+                <path d="M16 16.5 20 20.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            </span>
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search challenges"
+              type="search"
+            />
+            {query ? (
+              <button type="button" aria-label="Clear challenge search" onClick={() => setQuery("")}>
+                Clear
+              </button>
+            ) : null}
+          </label>
+          <button
+            type="button"
+            className="catalog-filter-btn"
+            aria-label="Sort challenges"
+            aria-expanded={sortOpen}
+            aria-controls="challenge-sort-menu"
+            onClick={() => setSortOpen((value) => !value)}
+          >
+            <SlidersIcon />
+          </button>
+        </div>
+        <div className="catalog-filters" role="group" aria-label="Filter by condition">
+          <FilterChip
+            pressed={condition === "blood_pressure"}
+            onClick={() => setCondition((value) => (value === "blood_pressure" ? "all" : "blood_pressure"))}
+          >
+            <BloodPressureCuffIcon /> Blood pressure
+            <span className="catalog-chip-count">({missions.filter((mission) => isBloodPressure(mission)).length})</span>
+          </FilterChip>
+          <FilterChip
+            pressed={condition === "cholesterol"}
+            onClick={() => setCondition((value) => (value === "cholesterol" ? "all" : "cholesterol"))}
+          >
+            <BloodTestTubeIcon /> Cholesterol
+            <span className="catalog-chip-count">({missions.filter((mission) => isCholesterol(mission)).length})</span>
+          </FilterChip>
+        </div>
+        <div className="catalog-meta">
+          <p className="catalog-count">{curated.length} challenges</p>
+          <SortMenu sort={sort} onSort={setSort} open={sortOpen} onOpenChange={setSortOpen} />
+        </div>
+      </div>
 
       <section className="catalog-section" aria-label="Challenges">
         {curated.length === 0 ? (
@@ -155,39 +197,52 @@ function ChallengeCard({
   enrollment: MemberMission | undefined;
 }) {
   const count = catalogWithYou(mission, enrollment);
-  const enrolled = enrollment?.status === "active";
-  const withYou = withYouCopy(count, enrolled);
-  const withYouShort = withYouShortCopy(count, enrolled);
+  const outcome = catalogOutcomeParts(mission.slug, mission.target);
+  const members =
+    count > 0 ? `${count} ${count === 1 ? "participant" : "participants"}` : null;
 
   return (
     <article className="protocol-tile">
       <Link className="protocol-tile-main" href={`/missions/${mission.slug}`}>
         <span className="protocol-art">
           <MissionArt slug={mission.slug} variant="feature" />
+          {members ? (
+            <span className="catalog-members">
+              <PeopleIcon />
+              {members}
+            </span>
+          ) : null}
         </span>
         <span className="protocol-body">
           <strong>{mission.name}</strong>
-          {withYou ? <span className="belonging-note belonging-full">{withYou}</span> : null}
-          {withYouShort ? <span className="belonging-note belonging-short">{withYouShort}</span> : null}
+          {outcome ? (
+            <span className="catalog-outcome">
+              {outcome.amount}
+              {outcome.metric ? ` ${outcome.metric}` : ""}
+            </span>
+          ) : (
+            <span />
+          )}
+          <span className="catalog-card-go" aria-hidden="true">
+            <CardArrowIcon />
+          </span>
         </span>
       </Link>
-      <div className="protocol-action">
-        {enrollment ? (
-          <Link className="check-in-protocol" href={`/missions/${mission.slug}`}>
-            {catalogAction(enrollment)}
-          </Link>
-        ) : (
-          <Link className="view-protocol" href={`/missions/${mission.slug}`}>
-            View challenge
-          </Link>
-        )}
-      </div>
     </article>
   );
 }
 
-function SortMenu({ sort, onSort }: { sort: Sort; onSort: (sort: Sort) => void }) {
-  const [open, setOpen] = useState(false);
+function SortMenu({
+  sort,
+  onSort,
+  open,
+  onOpenChange,
+}: {
+  sort: Sort;
+  onSort: (sort: Sort) => void;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const menuRef = useRef<HTMLDivElement>(null);
   const current = sortOptions.find((option) => option.id === sort)?.label ?? "Sort";
 
@@ -197,14 +252,24 @@ function SortMenu({ sort, onSort }: { sort: Sort; onSort: (sort: Sort) => void }
     }
 
     function closeOnOutsideClick(event: PointerEvent) {
-      if (event.target instanceof Node && !menuRef.current?.contains(event.target)) {
-        setOpen(false);
+      if (!(event.target instanceof Node)) {
+        return;
       }
+
+      if (menuRef.current?.contains(event.target)) {
+        return;
+      }
+
+      if (event.target instanceof Element && event.target.closest(".catalog-filter-btn")) {
+        return;
+      }
+
+      onOpenChange(false);
     }
 
     function closeOnEscape(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        setOpen(false);
+        onOpenChange(false);
       }
     }
 
@@ -215,7 +280,7 @@ function SortMenu({ sort, onSort }: { sort: Sort; onSort: (sort: Sort) => void }
       document.removeEventListener("pointerdown", closeOnOutsideClick);
       document.removeEventListener("keydown", closeOnEscape);
     };
-  }, [open]);
+  }, [onOpenChange, open]);
 
   return (
     <div className="catalog-sort-menu" ref={menuRef}>
@@ -224,9 +289,8 @@ function SortMenu({ sort, onSort }: { sort: Sort; onSort: (sort: Sort) => void }
         className="catalog-sort-button"
         aria-expanded={open}
         aria-controls="challenge-sort-menu"
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => onOpenChange(!open)}
       >
-        <span>Sort</span>
         <span className="catalog-sort-current">{current}</span>
         <ChevronIcon />
       </button>
@@ -241,7 +305,7 @@ function SortMenu({ sort, onSort }: { sort: Sort; onSort: (sort: Sort) => void }
               aria-checked={sort === option.id}
               onClick={() => {
                 onSort(option.id);
-                setOpen(false);
+                onOpenChange(false);
               }}
             >
               <span>{option.label}</span>
@@ -290,16 +354,21 @@ function matchesQuery(name: string, term: string) {
   return !term || name.toLowerCase().includes(term);
 }
 
-function matchesCatalog(mission: CatalogMission, filter: Filter, joinedSlugs: Set<string>) {
-  if (filter === "mine") {
-    return joinedSlugs.has(mission.slug);
+function matchesCatalog(
+  mission: CatalogMission,
+  scope: Scope,
+  condition: ConditionFilter,
+  joinedSlugs: Set<string>,
+) {
+  if (scope === "mine" && !joinedSlugs.has(mission.slug)) {
+    return false;
   }
 
-  if (filter === "blood_pressure") {
+  if (condition === "blood_pressure") {
     return isBloodPressure(mission);
   }
 
-  if (filter === "cholesterol") {
+  if (condition === "cholesterol") {
     return isCholesterol(mission);
   }
 
@@ -394,26 +463,56 @@ function impactRank(score: Scorecard | undefined) {
   return grade * 1000 + change;
 }
 
-function catalogAction(enrollment: MemberMission) {
-  const copy = homeChallengeCopy(enrollment);
-
-  if (!copy.done) {
-    return "Check in";
-  }
-
-  return copy.action;
-}
-
 function scoreFor(scores: ReviewListItem[], mission: CatalogMission) {
   const found = scores.find((item) => item.kind === "mission" && item.slug === mission.slug)?.score;
 
   return publishScienceScore(mission.slug, mission.type, found ?? emptyScore(mission.target !== "hdl"));
 }
 
-function PlusIcon() {
+function SlidersIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 7h16M4 17h16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="9" cy="7" r="2.2" fill="#fffcfb" stroke="currentColor" strokeWidth="2" />
+      <circle cx="15" cy="17" r="2.2" fill="#fffcfb" stroke="currentColor" strokeWidth="2" />
+    </svg>
+  );
+}
+
+function PeopleIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="9" cy="8" r="2.8" fill="none" stroke="currentColor" strokeWidth="1.9" />
+      <path
+        d="M4.1 18.8c.45-2.9 2.4-4.4 4.9-4.4s4.45 1.5 4.9 4.4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+      />
+      <circle cx="16.6" cy="9.1" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.9" />
+      <path
+        d="M13.4 18.8c.35-2.1 1.8-3.3 4-3.3 2.15 0 3.65 1.2 4 3.3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function CardArrowIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <path
+        d="M9 6l6 6-6 6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

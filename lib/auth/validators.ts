@@ -3,6 +3,20 @@ import { parseEmail } from "@/lib/auth/email";
 
 const USERNAME = /^[A-Za-z0-9_]{3,20}$/;
 
+export function parseUsername(value: unknown): FieldParse<string> {
+  const username = typeof value === "string" ? value.trim() : "";
+
+  if (!USERNAME.test(username)) {
+    return {
+      ok: false,
+      field: "username",
+      message: "Use 3 to 20 letters, numbers, or underscores.",
+    };
+  }
+
+  return { ok: true, value: username };
+}
+
 export type SignupField = "username" | "email" | "password" | "dateOfBirth";
 
 export type SignupValues = {
@@ -40,14 +54,10 @@ export function parseSignup(input: {
   dateOfBirth?: unknown;
   leaderboardOptOut?: unknown;
 }): FieldParse<SignupValues> {
-  const username = typeof input.username === "string" ? input.username.trim() : "";
+  const username = parseUsername(input.username);
 
-  if (!USERNAME.test(username)) {
-    return {
-      ok: false,
-      field: "username",
-      message: "Use 3 to 20 letters, numbers, or underscores.",
-    };
+  if (!username.ok) {
+    return { ok: false, field: username.field, message: username.message };
   }
 
   const email = parseEmail(input.email);
@@ -72,7 +82,7 @@ export function parseSignup(input: {
   return {
     ok: true,
     value: {
-      username,
+      username: username.value,
       email: email.value,
       password,
       dateOfBirth,

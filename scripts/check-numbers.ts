@@ -26,6 +26,8 @@ const pressure = pressureSummary(
 
 assert.equal(pressure.averaged, true);
 assert.equal(pressure.text, "135/85");
+assert.equal(pressure.latest, "130/80");
+assert.equal(pressure.average, "135/85");
 assert.equal(pressure.weeklyChange, "Systolic −12.9% · Diastolic +6.3%");
 assert.equal(pressure.weeklyDelta, "Systolic Down 20 mmHg · Diastolic Up 5 mmHg");
 
@@ -39,8 +41,22 @@ const singlePressure = pressureSummary(
 
 assert.equal(singlePressure.averaged, false);
 assert.equal(singlePressure.text, "128/82");
+assert.equal(singlePressure.latest, "128/82");
+assert.equal(singlePressure.average, "128/82");
 assert.equal(singlePressure.weeklyChange, null);
 assert.equal(singlePressure.weeklyDelta, null);
+
+const olderPressure = pressureSummary(
+  [
+    { metric: "systolic", value: 144, unit: "mmhg", measured_at: "2026-10-01T08:00:00Z" },
+    { metric: "diastolic", value: 88, unit: "mmhg", measured_at: "2026-10-01T08:00:00Z" },
+  ],
+  now,
+);
+
+assert.equal(olderPressure.averaged, false);
+assert.equal(olderPressure.latest, "144/88");
+assert.equal(olderPressure.average, "144/88");
 
 const closeLabs = cholesterolSummary(
   [

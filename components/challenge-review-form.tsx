@@ -59,6 +59,9 @@ export function ChallengeReviewForm({
   unitPreference,
   existing,
   embedded = false,
+  compact = false,
+  reviewNote,
+  onReviewNote,
   onDraft,
 }: {
   enrollmentId: string;
@@ -69,6 +72,9 @@ export function ChallengeReviewForm({
   existing: { stars: number; outcome: MemberOutcome | null } | null;
   /** Renders the fields inside a parent form, without a second submit button. */
   embedded?: boolean;
+  compact?: boolean;
+  reviewNote?: string;
+  onReviewNote?: (value: string) => void;
   onDraft?: (draft: ChallengeReviewDraft) => void;
 }) {
   const router = useRouter();
@@ -79,7 +85,7 @@ export function ChallengeReviewForm({
   const savedLdl =
     existing?.outcome?.ldl ??
     (existing?.outcome && existing.outcome.unit !== "mmhg" && existing.outcome.beforeDia === undefined ? existing.outcome : null);
-  const [shareOutcomes, setShareOutcomes] = useState<boolean | null>(embedded ? null : true);
+  const [shareOutcomes, setShareOutcomes] = useState<boolean | null>(compact ? false : embedded ? null : true);
   const [reportBp, setReportBp] = useState(existing ? Boolean(existing.outcome && (existing.outcome.unit === "mmhg" || existing.outcome.beforeDia !== undefined)) : true);
   const [reportLdl, setReportLdl] = useState(existing ? Boolean(savedLdl) : true);
   const [stars, setStars] = useState(existing?.stars ?? 0);
@@ -256,30 +262,74 @@ export function ChallengeReviewForm({
   const fields: ReactNode = (
     <>
       {embedded ? null : <h3>{name}</h3>}
-      {existing?.outcome ? (
+      {compact || !existing?.outcome ? null : (
         <p className="stat-note">
           Saved grade: {existing.stars} of 5. Outcome: {outcomeSummary(existing.outcome)}.
         </p>
-      ) : null}
-      <div>
-        <p className="stat-label" id={`${enrollmentId}-grade`}>
-          How effective would you rate this challenge?
-        </p>
-        <div className="review-grade" role="group" aria-labelledby={`${enrollmentId}-grade`}>
-          {[1, 2, 3, 4, 5].map((value) => (
-            <button
-              key={value}
-              type="button"
-              className="pill"
-              aria-pressed={stars === value}
-              onClick={() => setStars(value)}
-            >
-              {value}
-            </button>
-          ))}
+      )}
+      {compact ? (
+        <div>
+          <p className="sr-only" id={`${enrollmentId}-grade`}>
+            Star rating
+          </p>
+          <div className="review-star-row" role="group" aria-labelledby={`${enrollmentId}-grade`}>
+            {[1, 2, 3, 4, 5].map((value) => (
+              <button
+                key={value}
+                type="button"
+                className="review-star-btn"
+                aria-label={`${value} of 5 stars`}
+                aria-pressed={stars >= value}
+                onClick={() => setStars(value)}
+              >
+                <ReviewStar filled={stars >= value} />
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
-      {embedded && measurable ? (
+      ) : (
+        <div>
+          <p className="stat-label" id={`${enrollmentId}-grade`}>
+            How effective would you rate this challenge?
+          </p>
+          <div className="review-grade" role="group" aria-labelledby={`${enrollmentId}-grade`}>
+            {[1, 2, 3, 4, 5].map((value) => (
+              <button
+                key={value}
+                type="button"
+                className="pill"
+                aria-pressed={stars === value}
+                onClick={() => setStars(value)}
+              >
+                {value}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {compact && onReviewNote ? (
+        <label>
+          Your review (optional)
+          <textarea
+            className="field"
+            value={reviewNote ?? ""}
+            onChange={(event) => onReviewNote(event.target.value)}
+            maxLength={2000}
+            placeholder="What worked? What was difficult?"
+          />
+        </label>
+      ) : null}
+      {compact && measurable ? (
+        <button
+          type="button"
+          className="review-add-readings"
+          aria-expanded={shareOutcomes === true}
+          onClick={() => setShareOutcomes((value) => (value === true ? false : true))}
+        >
+          {shareOutcomes === true ? "Hide before & after readings" : "+ Add before & after readings"}
+        </button>
+      ) : null}
+      {compact || !embedded || !measurable ? null : (
         <div>
           <p className="stat-label" id={`${enrollmentId}-share-outcomes`}>
             Would you like to share your outcomes? (Encouraged)
@@ -293,7 +343,7 @@ export function ChallengeReviewForm({
             </button>
           </div>
         </div>
-      ) : null}
+      )}
       {dual && wantOutcomes ? (
         <div>
           <p className="stat-label" id={`${enrollmentId}-outcomes`}>
@@ -466,9 +516,11 @@ export function ChallengeReviewForm({
           ) : null}
         </fieldset>
       ) : null}
-      <button type="button" className="choice" aria-pressed={share} onClick={() => setShare((value) => !value)}>
-        I understand my feedback will be incorporated into the community ranking for this challenge
-      </button>
+      {compact ? null : (
+        <button type="button" className="choice" aria-pressed={share} onClick={() => setShare((value) => !value)}>
+          I understand my feedback will be incorporated into the community ranking for this challenge
+        </button>
+      )}
       {embedded || !message ? null : <p className={message === "Saved." ? "stat-note" : "form-error"}>{message}</p>}
       {embedded ? null : (
         <button className="btn-primary" type="submit" disabled={pending || !measurable || stars < 1 || Boolean(problem)}>
@@ -479,13 +531,27 @@ export function ChallengeReviewForm({
   );
 
   if (embedded) {
-    return <div className="stack challenge-review-form">{fields}</div>;
+    return <div className={compact ? "review-compose-fields" : "stack challenge-review-form"}>{fields}</div>;
   }
 
   return (
     <form className="stack challenge-review-form" onSubmit={submit}>
       {fields}
     </form>
+  );
+}
+
+function ReviewStar({ filled }: { filled: boolean }) {
+  return (
+    <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6-5.4-2.9-5.4 2.9 1-6-4.4-4.3 6.1-.9L12 3Z"
+        fill={filled ? "currentColor" : "none"}
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 

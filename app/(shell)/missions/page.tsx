@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 
 import { AccountGate } from "@/components/account-gate";
+import { DashboardSkeleton } from "@/components/dashboard-skeleton";
 import { GuestPagesSqlPaste } from "@/components/sql-paste";
 import { FindMissions } from "@/components/find-missions";
 import { MissionsDashboard } from "@/components/missions-dashboard";
@@ -72,7 +73,7 @@ export default async function MissionsPage({
 
     return (
       <div className="dash">
-        <Suspense fallback={<p className="card">Loading challenges…</p>}>
+        <Suspense fallback={<DashboardSkeleton />}>
           <MissionsDashboard
             preview
             focus={sample.focus}
@@ -160,7 +161,7 @@ export default async function MissionsPage({
 
     return (
       <div className="dash">
-        <Suspense fallback={<p className="card">Loading challenges…</p>}>
+        <Suspense fallback={<DashboardSkeleton />}>
         <MissionsDashboard
           focus={dashboard.focus}
           readings={dashboard.readings}
@@ -177,6 +178,7 @@ export default async function MissionsPage({
           username={dashboard.username}
           unitPreference={dashboard.unitPreference}
           localEvents={dashboard.localEvents}
+          shareCommunityReadings={session.profile.share_community_readings}
         />
         </Suspense>
         <MedicalDisclaimer />

@@ -30,6 +30,7 @@ export function ReadingForm({
   showHeading = true,
   successCopy,
   onModeChange,
+  keepPrivateDefault = false,
 }: {
   challenges?: ShareChallenge[];
   unitPreference: "mg_dl" | "mmol_l";
@@ -39,6 +40,7 @@ export function ReadingForm({
   showHeading?: boolean;
   successCopy?: string;
   onModeChange?: (mode: Mode) => void;
+  keepPrivateDefault?: boolean;
 }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>(initialMode ?? (suggested === "cholesterol" || (suggested && lipidTargets.has(suggested)) ? "cholesterol" : "blood_pressure"));
@@ -46,7 +48,7 @@ export function ReadingForm({
   const [time, setTime] = useState(currentTime());
   const [unit, setUnit] = useState(unitPreference);
   const [values, setValues] = useState<Record<string, string>>({});
-  const [keepPrivate, setKeepPrivate] = useState(false);
+  const [keepPrivate, setKeepPrivate] = useState(keepPrivateDefault);
   const [pending, setPending] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [message, setMessage] = useState("");
