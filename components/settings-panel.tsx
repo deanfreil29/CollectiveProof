@@ -17,7 +17,7 @@ export function SettingsPanel({ initial }: { initial: MemberSettings }) {
     setTextSize(readTextSize());
   }, []);
 
-  async function saveToggle(field: "shareCommunityReadings" | "showOnLeaderboard" | "ldlRetestReminder", value: boolean) {
+  async function saveToggle(field: "shareCommunityReadings" | "showOnLeaderboard", value: boolean) {
     const previous = settings[field];
     setSettings((current) => ({ ...current, [field]: value }));
     setMessage(null);
@@ -86,8 +86,8 @@ export function SettingsPanel({ initial }: { initial: MemberSettings }) {
         </div>
       </section>
 
-      <section className="settings-block" aria-labelledby="settings-reading">
-        <h2 id="settings-reading">Reading and reminders</h2>
+      <section className="settings-block" aria-labelledby="settings-display">
+        <h2 id="settings-display">Display</h2>
         <div className="settings-card">
           <SettingsRow title="Text size">
             <div className="settings-type" role="group" aria-label="Text size">
@@ -105,14 +105,6 @@ export function SettingsPanel({ initial }: { initial: MemberSettings }) {
                 </button>
               ))}
             </div>
-          </SettingsRow>
-          <SettingsRow title="Remind me to retest" detail="An email when your next LDL test is due.">
-            <SettingsSwitch
-              label="Remind me to retest"
-              checked={settings.ldlRetestReminder}
-              disabled={busy === "ldlRetestReminder"}
-              onChange={(value) => void saveToggle("ldlRetestReminder", value)}
-            />
           </SettingsRow>
         </div>
       </section>

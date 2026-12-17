@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { ArticleEditor, DeskState } from "@/components/admin-desk";
-import { loadStaff } from "@/lib/admin/load";
+import { loadStaffArticles } from "@/lib/admin/load";
 import { LEARN_SQL_MESSAGE } from "@/lib/learn/types";
 
 export const metadata: Metadata = { title: "Learn articles" };
@@ -24,7 +24,7 @@ type Article = {
 };
 
 export default async function AdminArticlesPage() {
-  const loaded = await loadStaff("staff_learn_articles");
+  const loaded = await loadStaffArticles();
 
   if (loaded.state !== "ready") {
     return <DeskState state={loaded.state} message={loaded.data.message} sqlMessage={LEARN_SQL_MESSAGE} />;

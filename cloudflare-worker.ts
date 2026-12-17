@@ -51,7 +51,7 @@ export default {
       return;
     }
 
-    const origin = (env.NEXT_PUBLIC_SITE_URL || "https://collectiveproof.com").replace(/\/$/, "");
+    const origin = (env.NEXT_PUBLIC_SITE_URL || "https://collectiveproof.com").trim().replace(/\/$/, "");
     await handler.fetch(
       new Request(`${origin}/api/cron/reminders`, {
         method: "POST",

@@ -40,6 +40,7 @@ export function MissionsDashboard({
   seasonHome,
   missions,
   enrollments,
+  savedMissions = [],
   scores = [],
   needsSql,
   initialView = "mine",
@@ -66,6 +67,7 @@ export function MissionsDashboard({
   seasonHome?: SeasonHomeCard;
   missions: CatalogMission[];
   enrollments: MemberMission[];
+  savedMissions?: CatalogMission[];
   scores?: ReviewListItem[];
   needsSql: boolean;
   initialView?: MissionView;
@@ -91,6 +93,7 @@ export function MissionsDashboard({
         seasonHome={seasonHome}
         missions={Array.isArray(missions) ? missions : []}
         enrollments={Array.isArray(enrollments) ? enrollments : []}
+        savedMissions={Array.isArray(savedMissions) ? savedMissions : []}
         scores={Array.isArray(scores) ? scores : []}
         needsSql={needsSql}
         initialView={initialView}
@@ -114,6 +117,7 @@ function MissionsDashboardView({
   seasonHome,
   missions,
   enrollments,
+  savedMissions = [],
   scores = [],
   needsSql,
   initialView = "mine",
@@ -140,6 +144,7 @@ function MissionsDashboardView({
   seasonHome?: SeasonHomeCard;
   missions: CatalogMission[];
   enrollments: MemberMission[];
+  savedMissions?: CatalogMission[];
   scores?: ReviewListItem[];
   needsSql: boolean;
   initialView?: MissionView;
@@ -227,11 +232,19 @@ function MissionsDashboardView({
               force={params.get("welcome") === "1"}
             />
           ) : null}
-          {current === "mine" ? <p className="home-kicker">My progress</p> : null}
           <h2 id="mission-view-title" className={current === "mine" ? "home-title" : "sr-only"}>
             {current === "find" ? "Find Challenges" : current === "local" ? "Local events" : "My Challenges"}
           </h2>
-          {current === "mine" ? <MyMissions enrollments={enrollments} condition="all" preview={preview} /> : null}
+          {current === "mine" ? (
+            <MyMissions
+              enrollments={enrollments}
+              savedMissions={savedMissions}
+              missions={missions}
+              condition="all"
+              preview={preview}
+              shareCommunityReadings={shareCommunityReadings}
+            />
+          ) : null}
         </section>
       </div>
     </>

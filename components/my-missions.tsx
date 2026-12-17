@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 import { challengePhoto } from "@/components/mission-art";
 import { DoneButton } from "@/components/mission-controls";
@@ -12,21 +14,66 @@ import { challengeCheckInCta } from "@/lib/missions/check-in-cta";
 import { homeChallengeCopy } from "@/lib/missions/home-card";
 import { planSummaryLine } from "@/lib/missions/plan-prompts";
 import { checkedToday, streakDays, weekMarks } from "@/lib/missions/progress";
-import type { MemberMission } from "@/lib/missions/types";
+import type { CatalogMission, MemberMission } from "@/lib/missions/types";
+import { ONBOARDING_PLAN_KEY, type OnboardingPlan } from "@/lib/onboarding/catalog";
 
 export function MyMissions({
   enrollments,
+  savedMissions = [],
+  missions = [],
   condition,
   preview = false,
+  shareCommunityReadings = true,
 }: {
   enrollments: MemberMission[];
+  savedMissions?: CatalogMission[];
+  missions?: CatalogMission[];
   condition: "blood_pressure" | "cholesterol" | "all";
   preview?: boolean;
+  shareCommunityReadings?: boolean;
 }) {
+  const [planSlugs, setPlanSlugs] = useState<string[]>([]);
+
+  useEffect(() => {
+    const raw = sessionStorage.getItem(ONBOARDING_PLAN_KEY);
+
+    if (!raw) {
+      return;
+    }
+
+    try {
+      const saved = JSON.parse(raw) as OnboardingPlan;
+      const slugs = Array.isArray(saved.slugs)
+        ? saved.slugs.filter((slug): slug is string => typeof slug === "string")
+        : saved.currentSlug
+          ? [saved.currentSlug]
+          : [];
+      setPlanSlugs(slugs);
+    } catch {
+      sessionStorage.removeItem(ONBOARDING_PLAN_KEY);
+    }
+  }, []);
+
   const visible =
     condition === "all" ? enrollments : enrollments.filter((mission) => mission.conditions.includes(condition));
   const active = visible.filter((mission) => mission.status === "active");
   const finished = visible.filter((mission) => mission.status !== "active");
+  const enrolledSlugs = new Set(enrollments.map((mission) => mission.slug));
+  const fromAnswers = savedMissions.filter((mission) => !enrolledSlugs.has(mission.slug));
+  const fromPlan = planSlugs
+    .map((slug) => missions.find((mission) => mission.slug === slug) ?? fromAnswers.find((mission) => mission.slug === slug))
+    .filter((mission): mission is CatalogMission => Boolean(mission))
+    .filter((mission) => !enrolledSlugs.has(mission.slug));
+  const merged = [...fromAnswers];
+
+  for (const mission of fromPlan) {
+    if (!merged.some((item) => item.slug === mission.slug)) {
+      merged.push(mission);
+    }
+  }
+
+  const saved =
+    condition === "all" ? merged : merged.filter((mission) => mission.conditions.includes(condition));
   const logDates = active.flatMap((mission) => mission.logDates);
   const week = weekMarks(logDates);
   const loggedCount = week.filter((day) => day.logged).length;
@@ -65,7 +112,7 @@ export function MyMissions({
           <ArrowIcon />
         </Link>
       </div>
-      {active.length === 0 ? (
+      {saved.length === 0 && active.length === 0 ? (
         <section className="card mission-empty dashboard-empty">
           <div>
             <h3>Choose your first challenge</h3>
@@ -76,9 +123,19 @@ export function MyMissions({
           </Link>
         </section>
       ) : (
-        active.map((mission) => (
-          <ActiveCard key={mission.id} mission={mission} preview={preview} />
-        ))
+        <>
+          {saved.map((mission) => (
+            <SavedCard
+              key={mission.id}
+              mission={mission}
+              preview={preview}
+              share={shareCommunityReadings}
+            />
+          ))}
+          {active.map((mission) => (
+            <ActiveCard key={mission.id} mission={mission} preview={preview} />
+          ))}
+        </>
       )}
       {finished.length > 0 ? (
         <section className="stack">
@@ -98,6 +155,99 @@ export function MyMissions({
           ))}
         </section>
       ) : null}
+    </div>
+  );
+}
+
+function SavedCard({
+  mission,
+  preview,
+  share,
+}: {
+  mission: CatalogMission;
+  preview: boolean;
+  share: boolean;
+}) {
+  const photo = challengePhoto(mission.slug);
+  const withYou = withYouCopy(mission.withYou, true);
+
+  return (
+    <article className="home-mission">
+      <div className={photo ? "home-mission-visual home-mission-visual-photo" : "home-mission-visual"}>
+        {photo ? (
+          <>
+            <Photo className="home-mission-photo" src={photo.src} alt="" />
+            <span className="home-mission-shade" aria-hidden="true" />
+          </>
+        ) : (
+          <span className="mission-tile" aria-hidden="true">
+            <ChallengeGlyph slug={mission.slug} target={mission.target} />
+          </span>
+        )}
+        <div className="home-mission-heading">
+          <h2>
+            <Link href={`/missions/${mission.slug}`}>{mission.name}</Link>
+          </h2>
+          {withYou ? <p className="belonging-note">{withYou}</p> : null}
+        </div>
+      </div>
+      <div className="home-copy">
+        <p className="day-line">Not started yet</p>
+        <p className="home-plan-line">Start on a day that works for you. The {mission.days}-day window begins then.</p>
+      </div>
+      <div className="home-action">
+        {preview ? (
+          <Link className="btn-primary btn-check" href="/signup">
+            Start
+          </Link>
+        ) : (
+          <StartSavedChallenge missionId={mission.id} share={share} />
+        )}
+      </div>
+    </article>
+  );
+}
+
+function StartSavedChallenge({ missionId, share }: { missionId: string; share: boolean }) {
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  async function start() {
+    if (pending) {
+      return;
+    }
+
+    setPending(true);
+    setMessage(null);
+
+    try {
+      const response = await fetch("/api/missions/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ missionId, share }),
+      });
+      const body = (await response.json().catch(() => null)) as { ok?: boolean; message?: string } | null;
+
+      if (!response.ok || !body?.ok) {
+        setMessage(body?.message ?? "Something went wrong. Try again.");
+        return;
+      }
+
+      router.refresh();
+    } catch {
+      setMessage("Something went wrong. Try again.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className="stack">
+      <button type="button" className="btn-primary btn-check" disabled={pending} onClick={() => void start()}>
+        {pending ? "Starting…" : "Start"}
+      </button>
+      {message ? <p className="form-error">{message}</p> : null}
     </div>
   );
 }

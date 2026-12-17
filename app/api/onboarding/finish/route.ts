@@ -1,7 +1,7 @@
 import { parseOnboardingBody } from "@/lib/auth/onboarding-input";
 import {
   challengeBySlug,
-  challengesToStart,
+  challengesToSave,
   focusForGoal,
   readingsFromDraft,
   type Habit,
@@ -12,7 +12,6 @@ import {
   type StarterCard,
 } from "@/lib/onboarding/catalog";
 import { jsonNoStore } from "@/lib/http/respond";
-import { postRpc } from "@/lib/missions/rpc";
 import { missingEnvMessage, missingServerEnv } from "@/lib/supabase/admin-env";
 import { createClient } from "@/lib/supabase/server";
 
@@ -174,7 +173,7 @@ export async function POST(request: Request) {
       p_answers: { skipped: true, path: null, goal: null, habits: [] },
     });
 
-    return jsonNoStore({ ok: true, skipped: true, started: [], startNotes: [] }, 200, cacheHeaders);
+    return jsonNoStore({ ok: true, skipped: true, started: [], saved: [], startNotes: [] }, 200, cacheHeaders);
   }
 
   const draft = draftFromBody(body);
@@ -274,43 +273,13 @@ export async function POST(request: Request) {
   const saved = await supabase.rpc("save_onboarding_answers", { p_answers: answers });
   const answersMissing = saved.error?.code === "PGRST202" || (saved.error?.message ?? "").includes("save_onboarding_answers");
 
-  const started: string[] = [];
-  const startNotes: string[] = [];
-
-  for (const slug of challengesToStart(draft)) {
-    const challenge = challengeBySlug(slug);
-
-    if (!challenge) {
-      continue;
-    }
-
-    const detail = await supabase.rpc("mission_detail", { p_slug: slug });
-    const missionId = (detail.data as { mission?: { id?: string } } | null)?.mission?.id;
-
-    if (detail.error || !missionId) {
-      startNotes.push(`${challenge.name} is not available to start yet.`);
-      continue;
-    }
-
-    const response = await postRpc("start_mission", {
-      p_mission_id: missionId,
-      p_share: draft.shareResults,
-    });
-    const payloadJson = (await response.json()) as { ok?: boolean; message?: string };
-
-    if (payloadJson.ok) {
-      started.push(slug);
-    } else if (payloadJson.message && !/already/i.test(payloadJson.message)) {
-      startNotes.push(payloadJson.message);
-    }
-  }
-
   return jsonNoStore(
     {
       ok: true,
       redFlags: result.red_flags ?? [],
-      started,
-      startNotes,
+      started: [] as string[],
+      saved: challengesToSave(draft),
+      startNotes: [] as string[],
       answersSaved: !saved.error,
       answersMessage: answersMissing
         ? `Paste the whole file ${ANSWERS_SQL} into the testing project, click Run with nothing highlighted, then save again if these answers are missing from the profile.`

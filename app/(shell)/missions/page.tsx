@@ -14,6 +14,7 @@ import { emptyLocalBoard } from "@/lib/events/types";
 import { loadSeasonCohorts } from "@/lib/engagement/load";
 import { loadMissionHome } from "@/lib/missions/load";
 import { loadPublicCatalog } from "@/lib/missions/public";
+import { savedChallengeSlugs } from "@/lib/onboarding/catalog";
 import { sampleDashboard } from "@/lib/preview/dashboard";
 import { loadMyStanding, loadProofLeaders, loadReviewCatalog } from "@/lib/reviews/load";
 import { nextSeasonCountdown } from "@/lib/seasons/countdown";
@@ -67,7 +68,7 @@ export default async function MissionsPage({
       );
     }
 
-    const sample = sampleDashboard();
+    const sample = sampleDashboard(catalog.missions);
     const today = seasonToday();
     const seasonHome = SEASONS_VISIBLE ? seasonHomeFrom(seasons, today, {}) : undefined;
 
@@ -142,6 +143,16 @@ export default async function MissionsPage({
           .limit(200)
       : null;
     const readings = asReadingRows(plain ? plain.data : withPrivacy.data);
+    const answers = await supabase
+      .from("profiles")
+      .select("onboarding_answers")
+      .eq("id", session.profile.id)
+      .maybeSingle();
+    const enrolledSlugs = new Set(home.enrollments.map((mission) => mission.slug));
+    const savedMissions = savedChallengeSlugs(answers.data?.onboarding_answers)
+      .map((slug) => home.missions.find((mission) => mission.slug === slug))
+      .filter((mission): mission is (typeof home.missions)[number] => Boolean(mission))
+      .filter((mission) => !enrolledSlugs.has(mission.slug));
     const dashboard = jsonPlain({
       focus: session.profile.focus,
       readings,
@@ -150,6 +161,7 @@ export default async function MissionsPage({
       seasonHome,
       missions: home.missions,
       enrollments: home.enrollments,
+      savedMissions,
       scores: catalog.items,
       needsSql: home.needsSql,
       asOf: new Date().toISOString(),
@@ -170,6 +182,7 @@ export default async function MissionsPage({
           seasonHome={dashboard.seasonHome}
           missions={dashboard.missions}
           enrollments={dashboard.enrollments}
+          savedMissions={dashboard.savedMissions}
           scores={dashboard.scores}
           needsSql={dashboard.needsSql}
           initialView={initialView}

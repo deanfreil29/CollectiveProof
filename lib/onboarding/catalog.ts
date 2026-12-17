@@ -78,6 +78,7 @@ export type StarterCard = {
 export type OnboardingPlan = {
   path: StartPath;
   currentSlug: string | null;
+  slugs?: string[];
   upNext: { name: string; week: number } | null;
   total: number;
   seasonName: string | null;
@@ -401,13 +402,70 @@ export function toggleExclusive<T extends string>(current: T[], value: T, none: 
   return withoutNone.includes(value) ? withoutNone.filter((item) => item !== value) : [...withoutNone, value];
 }
 
-export function challengesToStart(draft: Pick<OnboardingDraft, "path" | "starter" | "picked">) {
+export function challengesToSave(draft: Pick<OnboardingDraft, "path" | "starter" | "picked">) {
   if (draft.path === "pick") {
-    return draft.picked.slice(0, 3);
+    return uniqueSlugs(draft.picked.slice(0, 3));
   }
 
-  const first = draft.starter.find((card) => !card.paused);
-  return first ? [first.slug] : [];
+  if (draft.path === "starter") {
+    return uniqueSlugs(draft.starter.filter((card) => !card.paused).map((card) => card.slug));
+  }
+
+  return [];
+}
+
+export function challengesToStart(draft: Pick<OnboardingDraft, "path" | "starter" | "picked">) {
+  return challengesToSave(draft);
+}
+
+export function savedChallengeSlugs(answers: unknown) {
+  if (!answers || typeof answers !== "object" || Array.isArray(answers)) {
+    return [];
+  }
+
+  const row = answers as Record<string, unknown>;
+  const path = row.path === "starter" || row.path === "pick" ? row.path : null;
+  const picked = Array.isArray(row.picked)
+    ? row.picked.filter((slug): slug is string => typeof slug === "string")
+    : [];
+  const starter = Array.isArray(row.starter)
+    ? row.starter.flatMap((item) => {
+        if (!item || typeof item !== "object") {
+          return [];
+        }
+
+        const card = item as { slug?: unknown; paused?: unknown; startWeek?: unknown };
+        if (typeof card.slug !== "string") {
+          return [];
+        }
+
+        const week = card.startWeek;
+        const startWeek: StarterCard["startWeek"] =
+          week === 1 || week === 4 || week === 7 || week === 8 || week === 10 || week === 12
+            ? (week as StarterCard["startWeek"])
+            : 1;
+
+        return [{ slug: card.slug, startWeek, paused: card.paused === true }];
+      })
+    : [];
+
+  return challengesToSave({ path, picked, starter });
+}
+
+function uniqueSlugs(slugs: string[]) {
+  const seen = new Set<string>();
+  const next: string[] = [];
+
+  for (const slug of slugs) {
+    if (!slug || seen.has(slug) || !challengeBySlug(slug)) {
+      continue;
+    }
+
+    seen.add(slug);
+    next.push(slug);
+  }
+
+  return next;
 }
 
 function finite(value: string) {

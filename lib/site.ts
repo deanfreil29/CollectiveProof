@@ -1,6 +1,8 @@
 export function siteUrl() {
-  if (process.env.NEXT_PUBLIC_SITE_URL) {
-    return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, "");
+
+  if (configured) {
+    return configured;
   }
 
   return process.env.NEXT_PUBLIC_APP_ENV === "live" ? "https://collectiveproof.com" : "http://localhost:3000";

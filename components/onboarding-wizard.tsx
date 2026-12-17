@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
@@ -12,6 +11,7 @@ import {
   ONBOARDING_PLAN_KEY,
   buildStarter,
   challengeBySlug,
+  challengesToSave,
   eligibleChallenges,
   emptyDraft,
   measuredOn,
@@ -248,10 +248,7 @@ export function OnboardingWizard({ guest = false }: { guest?: boolean }) {
         return;
       }
 
-      const active = draft.starter.filter((card) => !card.paused);
-      const currentSlug = draft.path === "pick" ? (draft.picked[0] ?? null) : (active[0]?.slug ?? null);
-      const nextCard = draft.path === "starter" ? active[1] : undefined;
-      const nextChallenge = nextCard ? challengeBySlug(nextCard.slug) : null;
+      const savedSlugs = challengesToSave(draft);
       const note = [
         ...(body.redFlags ?? []).map((flag) => flag.message),
         body.answersMessage,
@@ -261,9 +258,10 @@ export function OnboardingWizard({ guest = false }: { guest?: boolean }) {
         .join(" ");
       const plan: OnboardingPlan = {
         path: draft.path ?? "pick",
-        currentSlug,
-        upNext: nextChallenge && nextCard ? { name: nextChallenge.name, week: nextCard.startWeek } : null,
-        total: draft.path === "pick" ? draft.picked.length : active.length,
+        currentSlug: savedSlugs[0] ?? null,
+        slugs: savedSlugs,
+        upNext: null,
+        total: savedSlugs.length,
         seasonName: null,
         seasonStartsOn: null,
         savedAt: Date.now(),
@@ -495,11 +493,8 @@ function Welcome({
         </li>
       </ul>
       <button type="button" className="btn-primary btn-block" onClick={onStart}>
-        Get started →
+        Next
       </button>
-      <Link className="btn-secondary btn-block" href="/login">
-        I already have an account
-      </Link>
       <p className="onboard-fine">
         For general wellness and education only. Not medical advice and not a substitute for your doctor&apos;s care.
       </p>
@@ -869,7 +864,7 @@ function StarterStep({
         })}
       </ol>
       <button type="button" className="btn-primary btn-block" disabled={pending} onClick={onContinue}>
-        {pending ? "Saving…" : confirmLabel ? "Save this number" : "Save my challenges"}
+        {pending ? "Saving…" : confirmLabel ? "Save this number" : "Save Challenges and Begin"}
       </button>
     </section>
   );
@@ -919,7 +914,7 @@ function PickStep({
         })}
       </ol>
       <button type="button" className="btn-primary btn-block" disabled={pending || draft.picked.length < 1} onClick={onContinue}>
-        {pending ? "Saving…" : confirmLabel ? "Save this number" : "Save my challenges"}
+        {pending ? "Saving…" : confirmLabel ? "Save this number" : "Save Challenges and Begin"}
       </button>
     </section>
   );

@@ -18,7 +18,7 @@ export default async function SettingsPage() {
     return (
       <AccountGate
         title="Sign in to change settings"
-        detail="Sharing, reminders, and account choices need an account."
+        detail="Sharing, display, and account choices need an account."
         next="/settings"
       />
     );

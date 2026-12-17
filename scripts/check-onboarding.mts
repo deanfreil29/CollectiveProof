@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   buildStarter,
   challengesToStart,
+  savedChallengeSlugs,
   divisionCopy,
   ldlDivision,
   readingsFromDraft,
@@ -86,6 +87,48 @@ const started = challengesToStart({
   picked: [],
 });
 assert.deepEqual(started, ["olive-oil-for-butter"]);
+
+assert.deepEqual(
+  challengesToStart({
+    path: "starter",
+    starter: [
+      { slug: "psyllium-10g-a-day", startWeek: 1, paused: false },
+      { slug: "olive-oil-for-butter", startWeek: 4, paused: false },
+    ],
+    picked: [],
+  }),
+  ["psyllium-10g-a-day", "olive-oil-for-butter"],
+);
+
+assert.deepEqual(
+  challengesToStart({
+    path: "pick",
+    starter: [],
+    picked: ["30-minute-daily-walk", "cut-sodium", "oats-every-morning"],
+  }),
+  ["30-minute-daily-walk", "cut-sodium", "oats-every-morning"],
+);
+
+assert.deepEqual(
+  savedChallengeSlugs({
+    path: "pick",
+    picked: ["30-minute-daily-walk", "cut-sodium", "oats-every-morning"],
+    starter: [],
+  }),
+  ["30-minute-daily-walk", "cut-sodium", "oats-every-morning"],
+);
+assert.deepEqual(
+  savedChallengeSlugs({
+    path: "starter",
+    picked: [],
+    starter: [
+      { slug: "psyllium-10g-a-day", startWeek: 1, paused: false },
+      { slug: "olive-oil-for-butter", startWeek: 4, paused: true },
+      { slug: "handful-of-nuts-daily", startWeek: 7, paused: false },
+    ],
+  }),
+  ["psyllium-10g-a-day", "handful-of-nuts-daily"],
+);
 
 const season = seasonOffer("2026-12-09");
 assert.equal(season?.slug, "winter-2027");

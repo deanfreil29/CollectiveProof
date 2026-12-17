@@ -99,19 +99,27 @@ export function MissionWelcome({
       </h2>
       <article className="card stack">
         <p className="onboard-kicker">
-          Challenge 1 of {count} · Day {day}
+          {active ? `Challenge 1 of ${count} · Day ${day}` : `${count === 1 ? "1 challenge" : `${count} challenges`} saved`}
         </p>
         <h3>{name}</h3>
-        <div className="onboard-meter" aria-hidden="true">
-          <span style={{ width: `${progress}%` }} />
-        </div>
-        <p className="stat-note">
-          Day {day} of {totalDays}
-        </p>
+        {active ? (
+          <>
+            <div className="onboard-meter" aria-hidden="true">
+              <span style={{ width: `${progress}%` }} />
+            </div>
+            <p className="stat-note">
+              Day {day} of {totalDays}
+            </p>
+          </>
+        ) : (
+          <p className="stat-note">Start each challenge on a day that works for you. The window does not begin until you tap Start.</p>
+        )}
         <div className="onboard-row">
-          <Link className="btn-primary" href={slug ? `/missions/${slug}` : "/missions"}>
-            Log today
-          </Link>
+          {active ? (
+            <Link className="btn-primary" href={slug ? `/missions/${slug}` : "/missions"}>
+              Log today
+            </Link>
+          ) : null}
           <a className="btn-secondary" href={calendarHref(name, today)} download={`${name}.ics`}>
             Add to calendar
           </a>
