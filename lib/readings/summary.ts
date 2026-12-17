@@ -3,6 +3,7 @@ import { chartNumber, unitLabel } from "./history.ts";
 export const LIPID_PANEL_GAP_MS = 28 * 86400000;
 
 export type SummaryReading = {
+  id?: string;
   metric: string;
   value: number | string;
   unit: string;

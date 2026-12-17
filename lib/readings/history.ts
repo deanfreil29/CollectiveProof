@@ -1,4 +1,5 @@
 export type HistoryReading = {
+  id?: string;
   metric: string;
   value: number | string;
   unit: string;
@@ -21,6 +22,16 @@ export const historyLabels: Record<string, string> = {
   apob: "ApoB",
 };
 
+export const historyShortLabels: Record<string, string> = {
+  systolic: "SBP",
+  diastolic: "DBP",
+  ldl: "LDL",
+  hdl: "HDL",
+  triglycerides: "TG",
+  total_cholesterol: "Total",
+  apob: "ApoB",
+};
+
 export function historyMetrics(condition: HistoryCondition) {
   return condition === "blood_pressure" ? pressureMetrics : lipidMetrics;
 }
@@ -38,13 +49,14 @@ export function unitLabel(unit: string) {
 export type HistoryEntry = {
   measuredAt: string;
   time: number;
+  ids: string[];
   values: Partial<Record<string, { value: number; unit: string }>>;
   privacy: "Private" | "Shared";
 };
 
 export function historyEntries(readings: HistoryReading[], condition: HistoryCondition): HistoryEntry[] {
   const allowed = new Set<string>(historyMetrics(condition));
-  const groups = new Map<string, Pick<HistoryEntry, "values" | "privacy">>();
+  const groups = new Map<string, Pick<HistoryEntry, "ids" | "values" | "privacy">>();
 
   for (const row of readings) {
     if (!row.measured_at || !allowed.has(row.metric)) {
@@ -57,7 +69,11 @@ export function historyEntries(readings: HistoryReading[], condition: HistoryCon
       continue;
     }
 
-    const group = groups.get(row.measured_at) ?? { values: {}, privacy: "Shared" as const };
+    const group = groups.get(row.measured_at) ?? { ids: [], values: {}, privacy: "Shared" as const };
+
+    if (typeof row.id === "string" && row.id && !group.ids.includes(row.id)) {
+      group.ids.push(row.id);
+    }
 
     if (!group.values[row.metric]) {
       group.values[row.metric] = { value, unit: row.unit };
@@ -78,7 +94,7 @@ export function historyEntries(readings: HistoryReading[], condition: HistoryCon
         return [];
       }
 
-      return [{ measuredAt, time, values: group.values, privacy: group.privacy }];
+      return [{ measuredAt, time, ids: group.ids, values: group.values, privacy: group.privacy }];
     })
     .sort((a, b) => b.time - a.time);
 }

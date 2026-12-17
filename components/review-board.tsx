@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { OtcBottleIcon, RxBottleIcon } from "@/components/bottle-art";
 import { ChallengeReviewForm } from "@/components/challenge-review-form";
-import { BloodPressureCuffIcon, BloodTestTubeIcon } from "@/components/condition-icons";
+import { ConditionToggle } from "@/components/condition-toggle";
 import { challengePhoto, MissionArt } from "@/components/mission-art";
 import { Photo } from "@/components/photo";
 import { ReviewChallenge } from "@/components/review-challenge";
@@ -13,11 +13,6 @@ import { publishScienceScore } from "@/lib/missions/science-grades";
 import { gaugesFor } from "@/lib/reviews/present";
 import type { MemberOutcome } from "@/lib/reviews/outcome";
 import { categoryLabel, reviewHref, type ReviewListItem } from "@/lib/reviews/types";
-
-const conditions = [
-  { id: "blood_pressure" as const, label: "Blood pressure" },
-  { id: "cholesterol" as const, label: "Cholesterol" },
-];
 
 const categories = [
   { id: "all", label: "All categories" },
@@ -180,21 +175,7 @@ export function ReviewBoard({
         </button>
       </div>
 
-      <div className="proof-scope" role="tablist" aria-label="Condition">
-        {conditions.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className="proof-scope-tab"
-            role="tab"
-            aria-selected={condition === item.id}
-            onClick={() => setCondition(item.id)}
-          >
-            {item.id === "blood_pressure" ? <BloodPressureCuffIcon /> : <BloodTestTubeIcon />}
-            {item.label}
-          </button>
-        ))}
-      </div>
+      <ConditionToggle condition={condition} onChange={setCondition} variant="scope" />
 
       <div className="proof-filters" ref={filtersRef}>
         <BoardMenu
@@ -220,7 +201,7 @@ export function ReviewBoard({
 
       {guest || finished.length === 0 ? (
         <p className="proof-review-banner">
-          <ClipIcon /> Open a challenge to leave a review.
+          <ClipIcon /> Complete a challenge to leave a review.
         </p>
       ) : (
         <section className="stack" id="your-review" aria-labelledby="your-review-title">

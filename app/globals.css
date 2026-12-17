@@ -1194,7 +1194,8 @@ button,
 }
 
 .splash-main-auth .splash-auth-panel {
-  justify-self: stretch;
+  justify-self: start;
+  width: 100%;
 }
 
 .splash-auth-panel .field {
@@ -1229,7 +1230,7 @@ button,
 
 @media (min-width: 64rem) {
   .splash-main-auth .splash-auth-panel {
-    justify-self: end;
+    justify-self: start;
   }
 }
 
@@ -1251,8 +1252,9 @@ button,
 
 @media (min-width: 64rem) {
   .splash-main-auth {
-    grid-template-columns: minmax(18rem, 1fr) minmax(16rem, 26.5rem);
-    gap: 2rem 2.5rem;
+    grid-template-columns: minmax(16rem, 26.5rem);
+    justify-content: start;
+    gap: 1.1rem;
     padding-bottom: 2rem;
   }
 }
@@ -1957,6 +1959,10 @@ button:disabled {
   grid-template-columns: 1fr;
 }
 
+.stat-pair.is-dense .stat-figure {
+  font-size: 1.35rem;
+}
+
 .stat-pair .stat-open {
   min-width: 0;
 }
@@ -2176,6 +2182,18 @@ button:disabled {
 .history-table-wrap {
   overflow-x: auto;
   margin-top: 0.85rem;
+}
+
+.history-remove {
+  width: 6.5rem;
+  text-align: right;
+}
+
+.history-remove-error {
+  margin: 0.65rem 0 0;
+  color: var(--color-danger);
+  font-size: 0.95rem;
+  font-weight: 650;
 }
 
 .history-table {
@@ -7116,7 +7134,119 @@ button.day-toggle:disabled {
 }
 
 .update-dialog.log-history-dialog {
-  width: min(48rem, calc(100vw - 2rem));
+  display: none;
+}
+
+.update-dialog.log-history-dialog[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 18.75rem) minmax(0, 1fr);
+  align-items: start;
+  column-gap: 1.1rem;
+  width: min(72rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 1.25rem);
+  overflow: hidden;
+}
+
+.log-history-dialog .history-head {
+  grid-column: 1 / -1;
+}
+
+.log-history-dialog .reading-form-embedded {
+  min-width: 0;
+  max-height: calc(100dvh - 6.5rem);
+  overflow: auto;
+  gap: 0.55rem;
+}
+
+.log-history-dialog .reading-form-embedded > .btn-primary {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin-top: 0.15rem;
+  background: #fffcfb;
+}
+
+.log-history-dialog .history-panel {
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+  margin-top: 0;
+}
+
+.log-history-dialog .history-panel-title {
+  margin: 0 0 0.35rem;
+  color: var(--color-muted-strong);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.log-history-dialog .history-table-wrap {
+  overflow: visible;
+  margin-top: 0;
+}
+
+.log-history-dialog .history-table {
+  font-size: 0.8rem;
+}
+
+.log-history-dialog .history-table th,
+.log-history-dialog .history-table td {
+  padding: 0.38rem 0.28rem;
+}
+
+.log-history-dialog .history-table .history-share {
+  font-size: 0.78rem;
+}
+
+.log-history-dialog .history-remove {
+  width: auto;
+  padding-right: 0;
+}
+
+.log-history-dialog .reading-form .lipid-fields {
+  gap: 0.4rem 0.65rem;
+}
+
+.log-history-dialog .reading-form .reading-privacy label {
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
+  font-size: 0.92rem;
+}
+
+.history-when {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  white-space: nowrap;
+}
+
+.history-when span:last-child {
+  color: var(--color-muted-strong);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+@media (max-width: 47.99rem) {
+  .update-dialog.log-history-dialog[open] {
+    grid-template-columns: minmax(0, 1fr);
+    overflow: auto;
+  }
+
+  .log-history-dialog .history-panel {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .log-history-dialog .reading-form-embedded {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .log-history-dialog .history-table-wrap {
+    overflow-x: auto;
+  }
 }
 
 .update-dialog,
@@ -7400,10 +7530,10 @@ button.day-toggle:disabled {
 }
 
 .home-leader-of {
-  color: #5e5a56;
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: 0;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
 }
 
 .home-leader-points {
@@ -8984,11 +9114,37 @@ textarea.field {
   font-size: 0.75rem;
 }
 
-.review-page .learn-search {
-  width: min(13.5rem, 100%);
-  max-width: 13.5rem;
+.learn-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.65rem;
+}
+
+.learn-toolbar .learn-search {
+  width: min(14rem, 100%);
+  max-width: 14rem;
   flex: none;
-  align-self: flex-start;
+  height: 44px;
+  min-height: 44px;
+  max-height: 44px;
+}
+
+.learn-toolbar .learn-search input {
+  height: 42px;
+  font-size: 0.95rem;
+  line-height: 42px;
+}
+
+.learn-toolbar .chip-row {
+  display: contents;
+}
+
+@media (max-width: 47.99rem) {
+  .learn-toolbar .learn-search {
+    width: 8.75rem;
+    max-width: 8.75rem;
+  }
 }
 
 .catalog-toolbar {

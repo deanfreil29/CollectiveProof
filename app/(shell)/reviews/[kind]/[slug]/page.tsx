@@ -10,6 +10,8 @@ import { GuestPagesSqlPaste } from "@/components/sql-paste";
 import { ScoreGauges } from "@/components/score-gauges";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
+import { loadMissionHome } from "@/lib/missions/load";
+import { reviewAccessForMission } from "@/lib/reviews/eligibility";
 import { loadMissionDirectReviews, loadReviewPage } from "@/lib/reviews/load";
 import { outcomeSummary } from "@/lib/reviews/outcome";
 import { publishScienceScore } from "@/lib/missions/science-grades";
@@ -101,6 +103,9 @@ export default async function ReviewItemPage({
   );
 
   if (item.kind === "mission") {
+    const home = session.status === "ready" ? await loadMissionHome() : { enrollments: [] };
+    const reviewAccess = reviewAccessForMission(home.enrollments, item);
+
     return (
       <ChallengeReview
         item={item}
@@ -111,6 +116,7 @@ export default async function ReviewItemPage({
         unitPreference={session.status === "ready" ? session.profile.unit_preference : "mg_dl"}
         reviewsReady={direct.ready}
         notices={notices}
+        reviewAccess={reviewAccess}
       />
     );
   }

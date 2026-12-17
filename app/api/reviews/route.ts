@@ -1,7 +1,9 @@
 import { jsonNoStore } from "@/lib/http/respond";
 import { decorateHeldReview, screenReview } from "@/lib/moderation/check";
+import { loadMissionHome } from "@/lib/missions/load";
 import { postRpc } from "@/lib/missions/rpc";
-import { REVIEW_MED_SQL_MESSAGE, REVIEW_SHARE_SQL_MESSAGE } from "@/lib/reviews/types";
+import { isReviewableEnrollment } from "@/lib/reviews/eligibility";
+import { REVIEW_MED_SQL_MESSAGE } from "@/lib/reviews/types";
 import { createClient } from "@/lib/supabase/server";
 
 export async function POST(request: Request) {
@@ -29,6 +31,18 @@ export async function POST(request: Request) {
     data: { user },
   } = await supabase.auth.getUser();
   if (missionId) {
+    const home = await loadMissionHome();
+    const allowed = home.enrollments.some(
+      (enrollment) => enrollment.missionId === missionId && isReviewableEnrollment(enrollment),
+    );
+
+    if (!allowed) {
+      return jsonNoStore(
+        { ok: false, code: "not_complete", message: "Finish or leave this challenge before reviewing." },
+        403,
+      );
+    }
+
     const screening = await screenReview(review);
     const points = Array.isArray(record.points) ? record.points : [];
     const args: Record<string, unknown> = {

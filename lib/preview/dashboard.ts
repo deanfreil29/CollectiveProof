@@ -43,6 +43,7 @@ function sampleReadings(today: string): SummaryReading[] {
     { metric: "hdl", value: 52, unit: "mg_dl", measured_at: latestPanel },
     { metric: "triglycerides", value: 142, unit: "mg_dl", measured_at: latestPanel },
     { metric: "total_cholesterol", value: 198, unit: "mg_dl", measured_at: latestPanel },
+    { metric: "apob", value: 94, unit: "mg_dl", measured_at: latestPanel },
   ];
 }
 

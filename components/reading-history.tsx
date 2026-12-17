@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 
 import {
   chartScale,
   historyEntries,
   historyLabels,
   historyMetrics,
+  historyShortLabels,
   plottedChange,
   seriesPoints,
   unitLabel,
@@ -156,74 +158,129 @@ export function ReadingHistoryPanel({
   condition: HistoryCondition;
   readings: HistoryReading[];
 }) {
+  const router = useRouter();
   const entries = historyEntries(readings, condition);
   const metrics = historyMetrics(condition);
-  const scale = chartScale(entries, condition);
-  const series = metrics
-    .map((metric) => ({
-      metric,
-      name: historyLabels[metric],
-      color: seriesColors[metric],
-      points: seriesPoints(entries, metric, scale),
-    }))
-    .filter((item) => item.points.length > 0);
-  const ldlScale = chartScale(
-    entries.filter((entry) => entry.values.ldl),
-    "cholesterol",
-  );
-  const chartSeries =
-    condition === "cholesterol"
-      ? [
-          {
-            metric: "ldl",
-            name: historyLabels.ldl,
-            color: seriesColors.ldl,
-            points: seriesPoints(entries, "ldl", ldlScale),
-          },
-        ].filter((item) => item.points.length > 0)
-      : series;
+  const [pendingKey, setPendingKey] = useState<string | null>(null);
+  const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [hidden, setHidden] = useState<string[]>([]);
+
+  useEffect(() => {
+    setPendingKey(null);
+    setError(null);
+  }, [condition]);
+  const shown = entries.filter((entry) => !hidden.includes(entry.measuredAt));
+  const canRemove = shown.some((entry) => entry.ids.length > 0);
+
+  async function removeEntry(entry: (typeof entries)[number]) {
+    const ids = entry.ids.slice(0, 8);
+
+    if (ids.length === 0) {
+      return;
+    }
+
+    setBusyKey(entry.measuredAt);
+    setError(null);
+
+    try {
+      const response = await fetch("/api/missions/readings", {
+        method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ids }),
+      });
+      const body = (await response.json()) as { ok?: boolean; message?: string };
+
+      if (!response.ok || !body.ok) {
+        setError(body.message || "That entry could not be removed.");
+        setBusyKey(null);
+        return;
+      }
+
+      setHidden((keys) => [...keys, entry.measuredAt]);
+      setPendingKey(null);
+      setBusyKey(null);
+      router.refresh();
+    } catch {
+      setError("That entry could not be removed.");
+      setBusyKey(null);
+    }
+  }
+
+  if (shown.length === 0) {
+    return error ? <p className="history-remove-error">{error}</p> : null;
+  }
 
   return (
     <div className="history-panel">
-      <LineChart
-        series={chartSeries}
-        scale={condition === "cholesterol" ? ldlScale : scale}
-        title={condition === "cholesterol" ? `LDL (${ldlScale})` : undefined}
-        empty={condition === "cholesterol" ? "No LDL readings to graph yet." : undefined}
-      />
-      {entries.length === 0 ? null : (
-        <div className="history-table-wrap">
-          <table className="history-table">
-            <caption className="sr-only">Readings by date and time, Pacific Time</caption>
-            <thead>
-              <tr>
-                <th scope="col">Date</th>
-                <th scope="col">Time</th>
-                {metrics.map((metric) => (
-                  <th key={metric} scope="col">
-                    {historyLabels[metric]}
-                  </th>
-                ))}
-                <th scope="col">Sharing</th>
-              </tr>
-            </thead>
-            <tbody>
-              {entries.map((entry) => (
-                <tr key={entry.measuredAt}>
-                  <td>{dateFormat.format(entry.time)}</td>
-                  <td>{timeFormat.format(entry.time)}</td>
-                  {metrics.map((metric) => {
-                    const item = entry.values[metric];
-
-                    return <td key={metric}>{item ? `${formatShown(item.value)} ${unitLabel(item.unit)}` : "—"}</td>;
-                  })}
-                  <td className="history-share">{entry.privacy}</td>
-                </tr>
+      <p className="history-panel-title">Prior readings</p>
+      {error ? <p className="history-remove-error">{error}</p> : null}
+      <div className="history-table-wrap">
+        <table className="history-table">
+          <caption className="sr-only">Readings by date and time, Pacific Time</caption>
+          <thead>
+            <tr>
+              <th scope="col">When</th>
+              {metrics.map((metric) => (
+                <th key={metric} scope="col">
+                  {historyShortLabels[metric] ?? historyLabels[metric]}
+                </th>
               ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+              <th scope="col">Sharing</th>
+              {canRemove ? (
+                <th scope="col">
+                  <span className="sr-only">Remove</span>
+                </th>
+              ) : null}
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((entry) => (
+              <tr key={entry.measuredAt}>
+                <td>
+                  <span className="history-when">
+                    <span>{dateFormat.format(entry.time)}</span>
+                    <span>{timeFormat.format(entry.time)}</span>
+                  </span>
+                </td>
+                {metrics.map((metric) => {
+                  const item = entry.values[metric];
+
+                  return (
+                    <td key={metric}>
+                      {item ? `${formatShown(item.value)} ${unitLabel(item.unit)}` : "—"}
+                    </td>
+                  );
+                })}
+                <td className="history-share">{entry.privacy}</td>
+                {canRemove ? (
+                  <td className="history-remove">
+                    {entry.ids.length === 0 ? null : pendingKey === entry.measuredAt ? (
+                      <span className="reading-delete-confirm">
+                        <button
+                          type="button"
+                          className="reading-delete"
+                          disabled={busyKey === entry.measuredAt}
+                          onClick={() => void removeEntry(entry)}
+                        >
+                          Remove
+                        </button>
+                        <button type="button" className="reading-keep" onClick={() => setPendingKey(null)}>
+                          Keep
+                        </button>
+                      </span>
+                    ) : (
+                      <button type="button" className="reading-delete" onClick={() => setPendingKey(entry.measuredAt)}>
+                        Remove
+                      </button>
+                    )}
+                  </td>
+                ) : null}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

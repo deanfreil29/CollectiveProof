@@ -37,7 +37,10 @@ export function NumbersCard({
   const alerts = readingAlerts(rows, condition);
   const pressure = pressureSummary(rows, now);
   const lipids = cholesterolSummary(rows, unitPreference);
-  const lipidPair = lipids.rows.slice(0, 2);
+  const lipidPreferred = lipids.rows.filter((row) =>
+    row.metric === "ldl" || row.metric === "hdl" || row.metric === "triglycerides" || row.metric === "apob",
+  );
+  const lipidShown = lipidPreferred.length > 0 ? lipidPreferred : lipids.rows;
   const logButton = useRef<HTMLButtonElement>(null);
   const logName = condition === "blood_pressure" ? "blood pressure" : "cholesterol";
   const signup = "/signup";
@@ -97,8 +100,8 @@ export function NumbersCard({
             <span className="stat-note">No reading yet</span>
           </StatOpen>
         ) : (
-          <div className={lipidPair.length > 1 ? "stat-pair" : "stat-pair is-single"}>
-            {lipidPair.map((row) => (
+          <div className={lipidGridClass(lipidShown.length)}>
+            {lipidShown.map((row) => (
               <StatOpen
                 key={row.metric}
                 locked={locked}
@@ -138,6 +141,14 @@ export function NumbersCard({
       </div>
     </section>
   );
+}
+
+function lipidGridClass(count: number) {
+  if (count <= 1) {
+    return "stat-pair is-single";
+  }
+
+  return count > 2 ? "stat-pair is-dense" : "stat-pair";
 }
 
 function StatOpen({

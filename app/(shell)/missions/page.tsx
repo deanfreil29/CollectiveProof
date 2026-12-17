@@ -131,13 +131,13 @@ export default async function MissionsPage({
     const seasonHome = SEASONS_VISIBLE ? seasonHomeFrom(seasons, today, cohortMap) : undefined;
     const withPrivacy = await supabase
       .from("readings")
-      .select("metric, value, unit, measured_at, keep_private")
+      .select("id, metric, value, unit, measured_at, keep_private")
       .order("measured_at", { ascending: false })
       .limit(200);
     const plain = withPrivacy.error
       ? await supabase
           .from("readings")
-          .select("metric, value, unit, measured_at")
+          .select("id, metric, value, unit, measured_at")
           .order("measured_at", { ascending: false })
           .limit(200)
       : null;
@@ -279,6 +279,7 @@ function asReadingRows(value: unknown): ReadingRow[] {
 
     return [
       {
+        id: typeof item.id === "string" ? item.id : undefined,
         metric: item.metric,
         value: readingValue,
         unit: item.unit,

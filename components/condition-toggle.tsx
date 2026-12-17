@@ -18,9 +18,11 @@ function conditionIcon(id: Condition) {
 export function ConditionToggle({
   condition,
   onChange,
+  variant = "pills",
 }: {
   condition: Condition;
   onChange: (condition: Condition) => void;
+  variant?: "pills" | "scope";
 }) {
   const tabs = useRef<Partial<Record<Condition, HTMLButtonElement>>>({});
 
@@ -47,35 +49,41 @@ export function ConditionToggle({
     tabs.current[next]?.focus();
   }
 
-  return (
-    <div className="condition-tabs">
-      <div className="condition-tabs-list" role="tablist" aria-label="Condition" onKeyDown={onKeyDown}>
-        {conditions.map((item) => {
-          const selected = condition === item.id;
+  const scope = variant === "scope";
+  const tabsList = (
+    <div
+      className={scope ? "proof-scope" : "condition-tabs-list"}
+      role="tablist"
+      aria-label="Condition"
+      onKeyDown={onKeyDown}
+    >
+      {conditions.map((item) => {
+        const selected = condition === item.id;
 
-          return (
-            <button
-              key={item.id}
-              ref={(node) => {
-                if (node) {
-                  tabs.current[item.id] = node;
-                }
-              }}
-              type="button"
-              className="condition-tab"
-              role="tab"
-              aria-selected={selected}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => onChange(item.id)}
-            >
-              {conditionIcon(item.id)}
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-      </div>
+        return (
+          <button
+            key={item.id}
+            ref={(node) => {
+              if (node) {
+                tabs.current[item.id] = node;
+              }
+            }}
+            type="button"
+            className={scope ? "proof-scope-tab" : "condition-tab"}
+            role="tab"
+            aria-selected={selected}
+            tabIndex={selected ? 0 : -1}
+            onClick={() => onChange(item.id)}
+          >
+            {conditionIcon(item.id)}
+            <span>{item.label}</span>
+          </button>
+        );
+      })}
     </div>
   );
+
+  return scope ? tabsList : <div className="condition-tabs">{tabsList}</div>;
 }
 
 export function ConditionFolder({

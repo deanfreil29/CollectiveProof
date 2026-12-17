@@ -134,6 +134,12 @@ export const RATINGS_ONE_TARGET_SQL_FILE =
 export const RATINGS_ONE_TARGET_SQL_MESSAGE =
   "Challenge reviews on Proof Board need one SQL file. Paste the whole file cp-app/supabase/migrations/20261216220000_ratings_one_target_mission.sql into the testing project (id starts with mwxc and ends with kiyv). If the editor shows [1 line collapsed], click the arrow beside the line numbers so the script opens. Click Run with nothing highlighted, then submit the review again. Safe to re-run.";
 
+export const REVIEW_FINISH_SQL_FILE =
+  "cp-app/supabase/migrations/20261217230000_review_requires_finish.sql";
+
+export const REVIEW_FINISH_SQL_MESSAGE =
+  "Proof Board reviews now need a finished or left challenge. Paste the whole file cp-app/supabase/migrations/20261217230000_review_requires_finish.sql into the testing project (id starts with mwxc and ends with kiyv). If the editor shows [1 line collapsed], click the arrow beside the line numbers so the script opens. Click Run with nothing highlighted, then try again. Safe to re-run.";
+
 export const REVIEW_MED_SQL_FILE = "cp-app/supabase/migrations/20261211220000_paired_medication.sql";
 
 export const REVIEW_MED_SQL_MESSAGE =

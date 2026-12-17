@@ -8,6 +8,7 @@ import { ReviewResults } from "@/components/review-results";
 import { ReviewThread } from "@/components/review-thread";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { conditionNames } from "@/lib/reviews/present";
+import type { ReviewAccess } from "@/lib/reviews/eligibility";
 import { outcomeSummary } from "@/lib/reviews/outcome";
 import { categoryLabel, type PublicReview, type ReviewListItem, type ReviewPageData } from "@/lib/reviews/types";
 import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
@@ -21,6 +22,7 @@ export function ChallengeReview({
   unitPreference,
   reviewsReady,
   notices,
+  reviewAccess = "none",
 }: {
   item: ReviewListItem;
   reviews: PublicReview[];
@@ -30,6 +32,7 @@ export function ChallengeReview({
   unitPreference: "mg_dl" | "mmol_l";
   reviewsReady: boolean;
   notices: ReactNode;
+  reviewAccess?: ReviewAccess;
 }) {
   const photo = challengePhoto(item.slug);
   const meta = [categoryLabel(item.category, item.type), conditionNames(item.conditions)].filter(Boolean).join(" · ");
@@ -63,6 +66,7 @@ export function ChallengeReview({
           unitPreference={unitPreference}
           reviewsReady={reviewsReady}
           firstReview={firstReview}
+          reviewAccess={reviewAccess}
         />
       </div>
       {reviews.length > 0 ? (
@@ -87,6 +91,7 @@ function ReviewCompose({
   unitPreference,
   reviewsReady,
   firstReview,
+  reviewAccess,
 }: {
   item: ReviewListItem;
   mine: ReviewPageData["mine"];
@@ -95,6 +100,7 @@ function ReviewCompose({
   unitPreference: "mg_dl" | "mmol_l";
   reviewsReady: boolean;
   firstReview: boolean;
+  reviewAccess: ReviewAccess;
 }) {
   if (preview) {
     return (
@@ -140,6 +146,22 @@ function ReviewCompose({
       <section className="review-compose">
         <h2>{firstReview ? "Be the first to review" : "Write a review"}</h2>
         <p className="review-compose-lead">{MEMBER_UNAVAILABLE}</p>
+      </section>
+    );
+  }
+
+  if (reviewAccess !== "reviewable") {
+    return (
+      <section className="review-compose">
+        <h2>{firstReview ? "Be the first to review" : "Write a review"}</h2>
+        <p className="review-compose-lead">
+          {reviewAccess === "active"
+            ? "Finish or leave this challenge to leave a review."
+            : "Complete this challenge to leave a review."}
+        </p>
+        <Link className="btn-primary review-submit" href={`/missions/${item.slug}`}>
+          {reviewAccess === "active" ? "Open challenge" : "View challenge"}
+        </Link>
       </section>
     );
   }

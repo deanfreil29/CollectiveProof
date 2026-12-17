@@ -324,20 +324,7 @@ export function DirectReviewForm({
     return (
       <form id="write-review" className="review-compose" onSubmit={submit}>
         <h2>{firstReview ? "Be the first to review" : "Write a review"}</h2>
-        {firstReview ? (
-          <>
-            <p className="review-compose-lead review-compose-lead-mobile">
-              You can rate this even if you tried it outside Collective Proof.
-            </p>
-            <p className="review-compose-lead review-compose-lead-desktop">
-              Tried this outside Collective Proof? You can still leave a review.
-            </p>
-          </>
-        ) : (
-          <p className="review-compose-lead">
-            Tried this outside Collective Proof? You can still leave a review.
-          </p>
-        )}
+        <p className="review-compose-lead">Share how the challenge went.</p>
         <div>
           <p className="sr-only" id="direct-review-grade">
             Star rating

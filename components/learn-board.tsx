@@ -55,6 +55,11 @@ export function LearnBoard({
           <h1 className="page-title">Learn</h1>
           <p className="page-kicker">Short guides that end in something you can do.</p>
         </div>
+      </div>
+
+      <ConditionToggle condition={condition} onChange={setCondition} variant="scope" />
+
+      <div className="learn-toolbar">
         <label className="search find-search catalog-search learn-search">
           <span className="sr-only">Search guides</span>
           <span className="search-icon" aria-hidden="true">
@@ -75,9 +80,23 @@ export function LearnBoard({
             </button>
           ) : null}
         </label>
+        <div className="chip-row" role="group" aria-label="Guide sections">
+          {LEARN_BOARD_SECTIONS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className="chip"
+              aria-pressed={!searching && section === item.id}
+              onClick={() => {
+                setSection(item.id);
+                setQuery("");
+              }}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
       </div>
-
-      <ConditionToggle condition={condition} onChange={setCondition} />
 
       {searching ? (
         <section className="stack">
@@ -97,20 +116,6 @@ export function LearnBoard({
         </section>
       ) : (
         <>
-          <div className="chip-row" role="group" aria-label="Guide sections">
-            {LEARN_BOARD_SECTIONS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className="chip"
-                aria-pressed={section === item.id}
-                onClick={() => setSection(item.id)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-
           {section === "science" ? (
             <section className="stack" aria-labelledby="learn-section-science">
               <h2 id="learn-section-science" className="sr-only">

@@ -4,8 +4,8 @@ import { ReviewBoard } from "@/components/review-board";
 import { GuestPagesSqlPaste, PublicBrowseSqlPaste } from "@/components/sql-paste";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
-import { homeChallengeCopy } from "@/lib/missions/home-card";
 import { loadMissionHome } from "@/lib/missions/load";
+import { isReviewableEnrollment } from "@/lib/reviews/eligibility";
 import { loadMissionDirectReviews, loadReviewCatalog } from "@/lib/reviews/load";
 import { presentProofCatalog } from "@/lib/reviews/medications";
 
@@ -43,7 +43,7 @@ export default async function ReviewsPage({
   const finished = guest
     ? []
     : home.enrollments
-        .filter((mission) => homeChallengeCopy(mission).done)
+        .filter((mission) => isReviewableEnrollment(mission))
         .map((mission) => ({
           enrollmentId: mission.id,
           missionId: mission.missionId,
