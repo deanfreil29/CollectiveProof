@@ -6,6 +6,22 @@
 alter table public.ratings
   add column if not exists mission_id uuid references public.missions (id) on delete cascade;
 
+alter table public.ratings
+  drop constraint if exists ratings_one_target;
+
+alter table public.ratings
+  add constraint ratings_one_target check (
+    (
+      (enrollment_id is not null)::integer
+      + (review_item_id is not null)::integer
+      + (mission_id is not null)::integer
+    ) = 1
+  );
+
+create unique index if not exists ratings_one_direct_review_per_mission
+  on public.ratings (member_id, mission_id)
+  where mission_id is not null;
+
 create or replace function public.replace_direct_rating_on_mission_finish()
 returns trigger
 language plpgsql

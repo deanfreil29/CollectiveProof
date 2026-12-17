@@ -3,22 +3,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { AccountGate } from "@/components/account-gate";
+import { ChallengeReview } from "@/components/challenge-review";
 import { DirectReviewForm } from "@/components/direct-review";
-import { StartMission } from "@/components/mission-controls";
 import { ReviewThread } from "@/components/review-thread";
 import { GuestPagesSqlPaste } from "@/components/sql-paste";
 import { ScoreGauges } from "@/components/score-gauges";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
-import { homeChallengeCopy } from "@/lib/missions/home-card";
-import { loadMissionHome } from "@/lib/missions/load";
-import type { MemberMission } from "@/lib/missions/types";
 import { loadMissionDirectReviews, loadReviewPage } from "@/lib/reviews/load";
 import { outcomeSummary } from "@/lib/reviews/outcome";
 import { publishScienceScore } from "@/lib/missions/science-grades";
 import { conditionNames, gaugesFor, outcomeNote } from "@/lib/reviews/present";
 import { categoryLabel } from "@/lib/reviews/types";
-import { sampleReviewsFor } from "@/lib/reviews/sample";
 import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 
 export async function generateMetadata({
@@ -82,13 +78,42 @@ export default async function ReviewItemPage({
       : await loadMissionDirectReviews(item.id);
   const mine = loaded.page.mine ?? direct.mine;
   const liveReviews = [...loaded.page.reviews, ...direct.reviews].sort(
-    (a, b) => Number(b.verified) - Number(a.verified) || b.helpful - a.helpful || b.createdAt.localeCompare(a.createdAt),
+    (a, b) => b.createdAt.localeCompare(a.createdAt) || Number(b.verified) - Number(a.verified) || b.helpful - a.helpful,
   );
-  const sampleReviews = liveReviews.length === 0 ? sampleReviewsFor(kind, slug) : [];
-  const reviews = liveReviews.length > 0 ? liveReviews : sampleReviews;
-  const enrollment =
-    guest || item.kind !== "mission" ? null : currentEnrollment((await loadMissionHome()).enrollments, item.slug);
-  const progress = enrollment ? homeChallengeCopy(enrollment) : null;
+  const notices = (
+    <>
+      {query.held === "1" ? (
+        <p className="review-panel">
+          Your rating was saved. The written note is held for a reviewer because it may tell people to change a
+          prescription.
+        </p>
+      ) : null}
+      {query.held === "0" ? (
+        <p className="review-panel">
+          Your rating was saved. The written note could not be held for a reviewer. Remove any sentence about changing
+          a prescription.
+        </p>
+      ) : null}
+      {medication ? (
+        <p className="review-panel">Don&apos;t stop or change a prescription without talking to your doctor.</p>
+      ) : null}
+    </>
+  );
+
+  if (item.kind === "mission") {
+    return (
+      <ChallengeReview
+        item={item}
+        reviews={liveReviews}
+        mine={mine}
+        sessionReady={session.status === "ready"}
+        preview={false}
+        unitPreference={session.status === "ready" ? session.profile.unit_preference : "mg_dl"}
+        reviewsReady={direct.ready}
+        notices={notices}
+      />
+    );
+  }
 
   return (
     <div className="stack review-detail">
@@ -105,24 +130,10 @@ export default async function ReviewItemPage({
         </div>
         <h1 className="page-title">{item.name}</h1>
       </header>
-      {query.held === "1" ? (
-        <p className="review-panel">
-          Your rating was saved. The written note is held for a reviewer because it may tell people to change a
-          prescription.
-        </p>
-      ) : null}
-      {query.held === "0" ? (
-        <p className="review-panel">
-          Your rating was saved. The written note could not be held for a reviewer. Remove any sentence about changing
-          a prescription.
-        </p>
-      ) : null}
+      {notices}
       <ScoreGauges gauges={gaugesFor(item)} layout="rows" />
       {item.score.clean.ready ? <p className="review-outcome">{outcomeNote(item)}</p> : null}
       {loaded.page.cost ? <p className="review-outcome">Typical cost: {loaded.page.cost}</p> : null}
-      {medication ? (
-        <p className="review-panel">Don&apos;t stop or change a prescription without talking to your doctor.</p>
-      ) : null}
       {mine ? (
         <section className="review-panel stack" aria-labelledby="your-review-title">
           <h2 id="your-review-title">Your review</h2>
@@ -135,7 +146,7 @@ export default async function ReviewItemPage({
       ) : null}
       <section className="stack" aria-labelledby="reviews-title">
         <h2 id="reviews-title">Reviews</h2>
-        <ReviewThread reviews={reviews} guest={guest} preview={sampleReviews.length > 0} />
+        <ReviewThread reviews={liveReviews} guest={guest} />
       </section>
       {guest && !mine ? (
         <AccountGate
@@ -145,51 +156,10 @@ export default async function ReviewItemPage({
           next={`/reviews/${kind}/${slug}`}
         />
       ) : null}
-      {session.status === "ready" && item.kind === "item" && !mine ? (
+      {session.status === "ready" && !mine ? (
         <DirectReviewForm itemId={item.id} target={item.target} unitPreference={session.profile.unit_preference} />
-      ) : null}
-      {session.status === "ready" && item.kind === "mission" && !mine && direct.ready ? (
-        <DirectReviewForm missionId={item.id} target={item.target} unitPreference={session.profile.unit_preference} />
-      ) : null}
-      {session.status === "ready" && item.kind === "mission" && !mine && !direct.ready ? (
-        <p id="write-review" className="review-panel">
-          {MEMBER_UNAVAILABLE}
-        </p>
-      ) : null}
-      {item.kind === "mission" && progress ? (
-        <section className="review-panel review-next" aria-labelledby="challenge-next-title">
-          <div>
-            <h2 id="challenge-next-title">{progress.done ? "Challenge completed" : "You're on this challenge"}</h2>
-            {progress.done ? null : <p>{progress.line}</p>}
-          </div>
-          <Link className="btn-secondary" href={`/missions/${item.slug}`}>
-            Open challenge
-          </Link>
-        </section>
-      ) : null}
-      {item.kind === "mission" && !progress ? (
-        guest ? (
-          <section className="review-panel stack">
-            <AccountGate
-              heading="h2"
-              title="Create an account to start"
-              detail="Anyone can read this page. Starting the challenge needs an account."
-              next={`/missions/${item.slug}`}
-            />
-          </section>
-        ) : (
-          <section className="review-panel stack" aria-labelledby="try-challenge-title">
-            <h2 id="try-challenge-title">Try this challenge</h2>
-            <StartMission missionId={item.id} nextHref={`/missions/${item.slug}`} showStack={false} />
-          </section>
-        )
       ) : null}
       <MedicalDisclaimer />
     </div>
   );
-}
-
-function currentEnrollment(enrollments: MemberMission[], slug: string) {
-  const matches = enrollments.filter((mission) => mission.slug === slug);
-  return matches.find((mission) => mission.status === "active") ?? matches[0] ?? null;
 }

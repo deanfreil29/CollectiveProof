@@ -128,6 +128,12 @@ export const MY_STANDING_SQL_MESSAGE =
 export const DIRECT_MISSION_REVIEW_SQL_MESSAGE =
   "Past-experience challenge reviews need one database update. Paste the whole file cp-app/supabase/migrations/20261126010000_direct_mission_reviews.sql into the testing project's SQL editor, click Run with nothing highlighted, then refresh.";
 
+export const RATINGS_ONE_TARGET_SQL_FILE =
+  "cp-app/supabase/migrations/20261216220000_ratings_one_target_mission.sql";
+
+export const RATINGS_ONE_TARGET_SQL_MESSAGE =
+  "Challenge reviews on Proof Board need one SQL file. Paste the whole file cp-app/supabase/migrations/20261216220000_ratings_one_target_mission.sql into the testing project (id starts with mwxc and ends with kiyv). If the editor shows [1 line collapsed], click the arrow beside the line numbers so the script opens. Click Run with nothing highlighted, then submit the review again. Safe to re-run.";
+
 export const REVIEW_MED_SQL_FILE = "cp-app/supabase/migrations/20261211220000_paired_medication.sql";
 
 export const REVIEW_MED_SQL_MESSAGE =

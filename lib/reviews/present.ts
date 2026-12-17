@@ -271,3 +271,123 @@ export function conditionNames(conditions: string[]) {
 
   return names.join(" · ");
 }
+
+export type ResultMetric = {
+  id: string;
+  name: string;
+  research: string;
+};
+
+export function scienceResultRows(label: string | null | undefined): ResultMetric[] {
+  if (!label) {
+    return [];
+  }
+
+  const text = arrowize(label);
+  const rows: ResultMetric[] = [];
+
+  for (const line of text.split(/\n+/)) {
+    rows.push(...parseMetricLine(line.trim()));
+  }
+
+  if (rows.length === 0) {
+    const compact = text.replace(/\s+/g, " ").trim();
+
+    if (compact && compact !== "Not reported yet") {
+      rows.push({ id: "outcome", name: "Outcome", research: compact });
+    }
+  }
+
+  return rows;
+}
+
+export function communityMetricCell(id: string, item: Pick<ReviewListItem, "target" | "score">) {
+  const clean = item.score.clean;
+
+  if (!clean.ready) {
+    return null;
+  }
+
+  if ((id === "sys" || id === "bp") && clean.medianAbsolute !== undefined) {
+    return `${spacedArrow(signed(clean.medianAbsolute))} mmHg`;
+  }
+
+  if (id === "dia" && clean.diastolicAbsolute !== undefined) {
+    return `${spacedArrow(signed(clean.diastolicAbsolute))} mmHg`;
+  }
+
+  if ((id === "ldl" || id === "tg" || id === "outcome") && item.target !== "blood_pressure" && clean.medianAbsolute !== undefined) {
+    const unit = item.target === "hdl" ? "%" : "mg/dL";
+    return `${spacedArrow(signed(clean.medianAbsolute))}${unit === "%" ? "%" : ` ${unit}`}`;
+  }
+
+  return null;
+}
+
+export function researchGrade(science: string) {
+  return sciencePlace[science] !== undefined ? science : null;
+}
+
+export function communityGradeCell(stars: number | null, count: number) {
+  if (stars === null || count < 1) {
+    return "Pending";
+  }
+
+  return `${trimNumber(stars)} / 5`;
+}
+
+function parseMetricLine(line: string): ResultMetric[] {
+  if (!line) {
+    return [];
+  }
+
+  const dual = line.match(/↓?\s*([\d.]+)\s*\/\s*↓?\s*([\d.]+)\s*mmHg/i);
+
+  if (dual) {
+    return [
+      { id: "sys", name: "Systolic BP", research: `↓ ${dual[1]} mmHg` },
+      { id: "dia", name: "Diastolic BP", research: `↓ ${dual[2]} mmHg` },
+    ];
+  }
+
+  if (/mmHg/i.test(line)) {
+    const range = line.match(/↓?\s*([\d.]+)\s+to\s+↓?\s*([\d.]+)\s*mmHg/i);
+
+    if (range) {
+      return [{ id: "bp", name: "Blood pressure", research: `↓ ${range[1]}–${range[2]} mmHg` }];
+    }
+
+    const single = line.match(/↓?\s*([\d.]+)\s*mmHg/i);
+
+    if (single) {
+      const extra = /per\s+kg/i.test(line) ? " per kg" : "";
+      return [{ id: "bp", name: "Blood pressure", research: `↓ ${single[1]} mmHg${extra}` }];
+    }
+  }
+
+  const lipid = line.match(/↓?\s*([\d.]+)(?:\s+to\s+↓?\s*([\d.]+))?\s*(mg\/dL|%)/i);
+
+  if (lipid) {
+    const amount = lipid[2] ? `${lipid[1]}–${lipid[2]}` : lipid[1];
+    const unit = lipid[3] === "%" ? "%" : " mg/dL";
+    const value = `↓ ${amount}${unit}`;
+
+    if (/LDL/i.test(line)) {
+      return [{ id: "ldl", name: "LDL cholesterol", research: value }];
+    }
+
+    if (/HDL/i.test(line)) {
+      return [{ id: "hdl", name: "HDL cholesterol", research: value.replace("↓", "↑") }];
+    }
+
+    if (/TG|triglyceride/i.test(line)) {
+      return [{ id: "tg", name: "Triglycerides", research: value }];
+    }
+  }
+
+  return [];
+}
+
+function spacedArrow(value: string) {
+  return value.replace(/([↓↑])(?=\S)/g, "$1 ");
+}

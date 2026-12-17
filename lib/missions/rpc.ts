@@ -1,7 +1,8 @@
 import "server-only";
 
-import { adminSetupNotice, MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 import { jsonNoStore } from "@/lib/http/respond";
+import { RATINGS_ONE_TARGET_SQL_MESSAGE } from "@/lib/reviews/types";
+import { adminSetupNotice, MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 import { createClient } from "@/lib/supabase/server";
 
 type RpcError = { code?: string; message?: string; details?: string; hint?: string };
@@ -38,6 +39,7 @@ export function missingMissionSql(error: RpcError | null) {
   return (
     error.code === "PGRST202" ||
     error.code === "42501" ||
+    (error.code === "23514" && /ratings_one_target/i.test(detail)) ||
     /permission denied/i.test(detail) ||
     /mission_id does not exist/i.test(detail) ||
     /browse_missions|my_missions|mission_detail|start_mission|save_private_plan|save_challenge_plan_answer|restore_challenge_plan_prompts|complete_enrollment_milestone|clear_enrollment_milestone|mark_done|repeat_challenge|submit_challenge_review|finish_mission|Could not find the function/i.test(
@@ -62,13 +64,18 @@ export async function postRpc(name: string, args: Record<string, unknown>, missi
     const detail = `${error.message ?? ""} ${error.details ?? ""} ${error.hint ?? ""}`.trim();
     console.error("rpc failed", name, error.code, detail);
     console.log("rpc failed", name, error.code, detail);
+    const missingTarget = error.code === "23514" && /ratings_one_target/i.test(detail);
     const missing = missingMissionSql(error);
     const testing = process.env.NEXT_PUBLIC_APP_ENV !== "live";
-    const paste = missingMessage ? adminSetupNotice(missingMessage) : MEMBER_UNAVAILABLE;
+    const paste = missingTarget
+      ? adminSetupNotice(RATINGS_ONE_TARGET_SQL_MESSAGE)
+      : missingMessage
+        ? adminSetupNotice(missingMessage)
+        : MEMBER_UNAVAILABLE;
     const fallback = "Something went wrong. Try again.";
     const showPaste = missing || (testing && Boolean(missingMessage) && name === "finish_mission");
     const base = showPaste ? paste : fallback;
-    const message = testing && detail ? `${base} (${error.code ?? "error"}: ${detail})` : base;
+    const message = testing && detail && !missingTarget ? `${base} (${error.code ?? "error"}: ${detail})` : base;
     return jsonNoStore(
       {
         ok: false,
