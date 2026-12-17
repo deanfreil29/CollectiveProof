@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 
 import { LearnBoard } from "@/components/learn-board";
+import { LearnBoardSkeleton } from "@/components/page-skeletons";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
 import { loadLearnArticles } from "@/lib/learn/load";
@@ -10,7 +12,15 @@ export const metadata: Metadata = {
   description: "Short guides on diet, lifestyle, medications, and procedures.",
 };
 
-export default async function LearnPage() {
+export default function LearnPage() {
+  return (
+    <Suspense fallback={<LearnBoardSkeleton />}>
+      <LearnBody />
+    </Suspense>
+  );
+}
+
+async function LearnBody() {
   const session = await getSessionState();
   const staff =
     session.status === "ready" && (session.profile.role === "admin" || session.profile.role === "moderator");

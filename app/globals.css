@@ -2462,6 +2462,22 @@ button:disabled {
   background-color: #d8d3cd;
 }
 
+.skeleton-page-title {
+  width: min(12rem, 70%);
+  height: 2rem;
+  border-radius: 12px;
+}
+
+.skeleton-fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-height: 0;
+  height: auto;
+  border-radius: 0;
+  background-color: #d8d3cd;
+}
+
 @keyframes skeleton-handoff {
   0% {
     background-position: 100% 0;
@@ -4577,6 +4593,7 @@ body.has-cookie-notice .onboard {
 }
 
 .learn-card-visual {
+  position: relative;
   display: block;
   height: 11.5rem;
   overflow: hidden;
@@ -9871,6 +9888,10 @@ textarea.field {
   padding: 0.7rem 0.85rem 0.7rem;
   background: white;
   color: var(--color-ink);
+}
+
+.catalog-grid-squares .protocol-body .skeleton-line {
+  grid-column: 1 / -1;
 }
 
 .catalog-grid-squares .protocol-body > strong {

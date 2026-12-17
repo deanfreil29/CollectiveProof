@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 
 import { ReviewBoard } from "@/components/review-board";
+import { ProofBoardSkeleton } from "@/components/page-skeletons";
 import { GuestPagesSqlPaste, PublicBrowseSqlPaste } from "@/components/sql-paste";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
@@ -27,7 +29,19 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function ReviewsPage({
+export default function ReviewsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ review?: string }>;
+}) {
+  return (
+    <Suspense fallback={<ProofBoardSkeleton />}>
+      <ReviewsBody searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function ReviewsBody({
   searchParams,
 }: {
   searchParams: Promise<{ review?: string }>;

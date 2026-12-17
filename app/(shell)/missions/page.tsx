@@ -3,12 +3,13 @@ import type { Metadata } from "next";
 
 import { AccountGate } from "@/components/account-gate";
 import { DashboardSkeleton } from "@/components/dashboard-skeleton";
+import { CatalogSkeleton } from "@/components/page-skeletons";
 import { GuestPagesSqlPaste } from "@/components/sql-paste";
 import { FindMissions } from "@/components/find-missions";
 import { MissionsDashboard } from "@/components/missions-dashboard";
 import { type ReadingRow } from "@/components/numbers-card";
 import { MedicalDisclaimer } from "@/components/status-screens";
-import { getSessionState } from "@/lib/auth/session";
+import { getSessionState, type Profile } from "@/lib/auth/session";
 import { loadLocalEvents } from "@/lib/events/load";
 import { emptyLocalBoard } from "@/lib/events/types";
 import { loadSeasonCohorts } from "@/lib/engagement/load";
@@ -45,57 +46,10 @@ export default async function MissionsPage({
       );
     }
 
-    const [catalog, reviews, seasons] = await Promise.all([
-      loadPublicCatalog(),
-      loadReviewCatalog(),
-      SEASONS_VISIBLE ? loadSeasonBundle({ publicOnly: true }) : Promise.resolve(hiddenSeasonBundle()),
-    ]);
-
-    if (params.view === "find") {
-      return (
-        <div className="dash">
-          {catalog.needsSql ? (
-            <GuestPagesSqlPaste setup={process.env.NEXT_PUBLIC_APP_ENV !== "live"} />
-          ) : catalog.failed ? (
-            <p className="card">Challenges could not be loaded. Refresh and try again.</p>
-          ) : (
-            <div className="challenge-catalog">
-              <FindMissions missions={catalog.missions} enrollments={[]} scores={reviews.items} />
-            </div>
-          )}
-          <MedicalDisclaimer />
-        </div>
-      );
-    }
-
-    const sample = sampleDashboard(catalog.missions);
-    const today = seasonToday();
-    const seasonHome = SEASONS_VISIBLE ? seasonHomeFrom(seasons, today, {}) : undefined;
-
     return (
-      <div className="dash">
-        <Suspense fallback={<DashboardSkeleton />}>
-          <MissionsDashboard
-            preview
-            focus={sample.focus}
-            readings={sample.readings}
-            standing={{ needsSql: false, failed: false, standing: sample.standing }}
-            leaders={{ needsSql: false, failed: false, rows: sample.leaders }}
-            seasonHome={seasonHome}
-            missions={catalog.missions}
-            enrollments={sample.enrollments}
-            scores={reviews.items}
-            needsSql={false}
-            initialView="mine"
-            asOf={sample.asOf}
-            today={sample.today}
-            username={sample.username}
-            unitPreference={sample.unitPreference}
-            localEvents={emptyLocalBoard()}
-          />
-        </Suspense>
-        <MedicalDisclaimer />
-      </div>
+      <Suspense fallback={params.view === "find" ? <CatalogSkeleton /> : <DashboardSkeleton />}>
+        <GuestMissions view={params.view} />
+      </Suspense>
     );
   }
 
@@ -105,6 +59,73 @@ export default async function MissionsPage({
 
   const initialView = params.view === "find" || params.view === "local" ? params.view : "mine";
 
+  return (
+    <Suspense fallback={initialView === "find" ? <CatalogSkeleton /> : <DashboardSkeleton />}>
+      <SignedInMissions profile={session.profile} initialView={initialView} />
+    </Suspense>
+  );
+}
+
+async function GuestMissions({ view }: { view?: string }) {
+  const [catalog, reviews, seasons] = await Promise.all([
+    loadPublicCatalog(),
+    loadReviewCatalog(),
+    SEASONS_VISIBLE ? loadSeasonBundle({ publicOnly: true }) : Promise.resolve(hiddenSeasonBundle()),
+  ]);
+
+  if (view === "find") {
+    return (
+      <div className="dash">
+        {catalog.needsSql ? (
+          <GuestPagesSqlPaste setup={process.env.NEXT_PUBLIC_APP_ENV !== "live"} />
+        ) : catalog.failed ? (
+          <p className="card">Challenges could not be loaded. Refresh and try again.</p>
+        ) : (
+          <div className="challenge-catalog">
+            <FindMissions missions={catalog.missions} enrollments={[]} scores={reviews.items} />
+          </div>
+        )}
+        <MedicalDisclaimer />
+      </div>
+    );
+  }
+
+  const sample = sampleDashboard(catalog.missions);
+  const today = seasonToday();
+  const seasonHome = SEASONS_VISIBLE ? seasonHomeFrom(seasons, today, {}) : undefined;
+
+  return (
+    <div className="dash">
+      <MissionsDashboard
+        preview
+        focus={sample.focus}
+        readings={sample.readings}
+        standing={{ needsSql: false, failed: false, standing: sample.standing }}
+        leaders={{ needsSql: false, failed: false, rows: sample.leaders }}
+        seasonHome={seasonHome}
+        missions={catalog.missions}
+        enrollments={sample.enrollments}
+        scores={reviews.items}
+        needsSql={false}
+        initialView="mine"
+        asOf={sample.asOf}
+        today={sample.today}
+        username={sample.username}
+        unitPreference={sample.unitPreference}
+        localEvents={emptyLocalBoard()}
+      />
+      <MedicalDisclaimer />
+    </div>
+  );
+}
+
+async function SignedInMissions({
+  profile,
+  initialView,
+}: {
+  profile: Profile;
+  initialView: "mine" | "find" | "local";
+}) {
   try {
     const [{ supabase }, home, catalog, standing, leaders, seasons, localEvents, cohorts] = await Promise.all([
       createClient(),
@@ -146,7 +167,7 @@ export default async function MissionsPage({
     const answers = await supabase
       .from("profiles")
       .select("onboarding_answers")
-      .eq("id", session.profile.id)
+      .eq("id", profile.id)
       .maybeSingle();
     const enrolledSlugs = new Set(home.enrollments.map((mission) => mission.slug));
     const savedMissions = savedChallengeSlugs(answers.data?.onboarding_answers)
@@ -154,7 +175,7 @@ export default async function MissionsPage({
       .filter((mission): mission is (typeof home.missions)[number] => Boolean(mission))
       .filter((mission) => !enrolledSlugs.has(mission.slug));
     const dashboard = jsonPlain({
-      focus: session.profile.focus,
+      focus: profile.focus,
       readings,
       standing,
       leaders,
@@ -166,14 +187,13 @@ export default async function MissionsPage({
       needsSql: home.needsSql,
       asOf: new Date().toISOString(),
       today,
-      username: session.profile.username || "",
-      unitPreference: session.profile.unit_preference,
+      username: profile.username || "",
+      unitPreference: profile.unit_preference,
       localEvents,
     });
 
     return (
       <div className="dash">
-        <Suspense fallback={<DashboardSkeleton />}>
         <MissionsDashboard
           focus={dashboard.focus}
           readings={dashboard.readings}
@@ -191,9 +211,8 @@ export default async function MissionsPage({
           username={dashboard.username}
           unitPreference={dashboard.unitPreference}
           localEvents={dashboard.localEvents}
-          shareCommunityReadings={session.profile.share_community_readings}
+          shareCommunityReadings={profile.share_community_readings}
         />
-        </Suspense>
         <MedicalDisclaimer />
       </div>
     );

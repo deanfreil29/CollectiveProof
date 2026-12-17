@@ -1,5 +1,5 @@
-import { DashboardSkeleton } from "@/components/dashboard-skeleton";
+import { MissionsLoading } from "@/components/missions-loading";
 
 export default function Loading() {
-  return <DashboardSkeleton />;
+  return <MissionsLoading />;
 }
