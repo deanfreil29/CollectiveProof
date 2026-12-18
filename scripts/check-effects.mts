@@ -34,7 +34,7 @@ assert.ok(compareTuple(cholesterolSortKey("skip-trans-fat"), cholesterolSortKey(
 assert.ok(compareTuple(cholesterolSortKey("switch-to-filtered-coffee"), cholesterolSortKey("lose-5-to-10-percent")) < 0);
 assert.ok(compareTuple(cholesterolSortKey("lose-5-to-10-percent"), cholesterolSortKey("daily-meditation")) < 0);
 
-assert.equal(isLinkableChallenge("try-the-portfolio-diet"), false);
+assert.equal(isLinkableChallenge("try-the-portfolio-diet"), true);
 assert.equal(isLinkableChallenge("switch-your-cooking-salt"), false);
 assert.equal(isLinkableChallenge("psyllium-10g-a-day"), true);
 

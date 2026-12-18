@@ -179,12 +179,12 @@ export type BpLifestyleRow = {
   normal: [number, number];
 };
 
-/** 2017 ACC/AHA guideline, best-proven nonpharmacologic interventions, plus SSaSS. */
+/** 2017 ACC/AHA nonpharmacologic interventions, 2025 AHA/ACC DASH range, plus SSaSS. */
 export const LIFESTYLE_ROWS: BpLifestyleRow[] = [
   {
     change: "DASH eating pattern",
-    trialDrop: "about 11 mmHg with high blood pressure (3 without)",
-    high: [11, 11],
+    trialDrop: "about 5–8 mmHg with high blood pressure (3 without)",
+    high: [5, 8],
     normal: [3, 3],
   },
   {
@@ -258,7 +258,7 @@ export type BpChallengeCard = {
 };
 
 export const BP_CHALLENGES: BpChallengeCard[] = [
-  { slug: "build-a-dash-plate", name: "Build a DASH Plate", trials: "about 11 mmHg", dropHigh: 11, dropNormal: 3 },
+  { slug: "build-a-dash-plate", name: "Build a DASH Plate", trials: "about 5–8 mmHg", dropHigh: 6.5, dropNormal: 3 },
   { slug: "cut-sodium", name: "Reduce Sodium", trials: "about 5–6 mmHg", dropHigh: 5.5, dropNormal: 2.5 },
   { slug: "30-minute-daily-walk", name: "30-Minute Daily Walk", trials: "about 4–5 mmHg", dropHigh: 4.5, dropNormal: 4.5 },
   {

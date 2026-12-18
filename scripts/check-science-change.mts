@@ -27,9 +27,9 @@ const expected: Record<string, string> = {
   "complete-a-half-marathon": "Counts toward your weekly aerobic exercise",
   "quit-smoking": "Large CV risk drop",
   "wall-sits": "↓7/↓3 mmHg",
-  "build-a-dash-plate": "BP: ↓5.5/↓3.0 mmHg\nLDL: ↓4 mg/dL",
+  "build-a-dash-plate": "BP: ↓5 to ↓8 mmHg\nLDL: ↓4 mg/dL",
   "lift-twice-a-week": "BP: ↓2 to ↓3.5 mmHg\nLDL: ↓6 mg/dL",
-  "low-fat-dairy": "BP: ↓5.5/↓3.0 mmHg\nLDL: ↓4 mg/dL",
+  "low-fat-dairy": "BP: ↓5 to ↓8 mmHg\nLDL: ↓4 mg/dL",
   "lose-5-to-10-percent": "TG: ↓20 to ↓30%\nBP: ↓1 mmHg per kg",
 };
 
@@ -72,7 +72,7 @@ for (const [slug, phrase] of Object.entries(expected)) {
   assert.equal(scienceBackedChange(slug), phrase, slug);
 }
 
-assert.equal(catalogOutcomeLine("build-a-dash-plate", "blood_pressure"), "SBP ↓ 5.5 mmHg");
+assert.equal(catalogOutcomeLine("build-a-dash-plate", "blood_pressure"), "SBP ↓ 5–8 mmHg");
 assert.equal(catalogOutcomeLine("30-minute-daily-walk", "blood_pressure"), "SBP ↓ 4–5 mmHg");
 assert.equal(catalogOutcomeLine("30-minute-daily-walk", "ldl"), "LDL ↓ 3–4 mg/dL");
 assert.equal(catalogOutcomeLine("cut-sodium", "blood_pressure"), "SBP ↓ 5–8 mmHg");

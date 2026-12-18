@@ -353,16 +353,16 @@ export const EFFECTS: Record<string, ChallengeEffect> = {
   "build-a-dash-plate": {
     slug: "build-a-dash-plate",
     ldlMg: 4,
-    sbpMid: 5.5,
+    sbpMid: midpoint(5, 8),
     tgMid: null,
-    card: { amount: "↓ 5.5 mmHg", metric: "SBP" },
-    proof: "BP: ↓5.5/↓3.0 mmHg\nLDL: ↓4 mg/dL",
+    card: { amount: "↓ 5–8 mmHg", metric: "SBP" },
+    proof: "BP: ↓5 to ↓8 mmHg\nLDL: ↓4 mg/dL",
     sources: [
       {
         label: "AHA/ACC blood pressure guideline, 2025",
         href: BP_GUIDELINE_2025_URL,
         title: null,
-        claim: "about 5.5/3.0 mmHg lower blood pressure for the DASH pattern",
+        claim: "about 5 to 8 mmHg lower blood pressure with hypertension for the DASH pattern",
       },
     ],
   },
@@ -437,10 +437,10 @@ export const EFFECTS: Record<string, ChallengeEffect> = {
   "low-fat-dairy": {
     slug: "low-fat-dairy",
     ldlMg: 4,
-    sbpMid: 5.5,
+    sbpMid: midpoint(5, 8),
     tgMid: null,
     card: { amount: "↓ 4 mg/dL", metric: "LDL" },
-    proof: "BP: ↓5.5/↓3.0 mmHg\nLDL: ↓4 mg/dL",
+    proof: "BP: ↓5 to ↓8 mmHg\nLDL: ↓4 mg/dL",
     sources: [
       {
         label: "ACC/AHA cholesterol guideline, 2026",

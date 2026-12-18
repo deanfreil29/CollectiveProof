@@ -307,7 +307,8 @@ export function BpValuePage({
         </h2>
         <p className="ldl-lede">
           Averages from controlled trials, compiled in the{" "}
-          <External href={GUIDELINE_2017_URL}>2017 ACC/AHA guideline</External>, and from the{" "}
+          <External href={GUIDELINE_2017_URL}>2017 ACC/AHA guideline</External>, with the DASH range from the{" "}
+          <External href={GUIDELINE_URL}>2025 AHA/ACC guideline</External>, and from the{" "}
           <External href={SSASS_URL}>SSaSS</External> salt substitute trial. Drops are larger in people with high blood
           pressure, so pages from 130 up use those averages
           {value != null && !usesHighEffects(value)

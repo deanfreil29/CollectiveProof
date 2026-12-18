@@ -2,7 +2,6 @@ import { isRetiredChallenge } from "./names.ts";
 
 /** Draft or unpublished science-backed challenges. Medical and Learn pages must not link these. */
 export const UNPUBLISHED_MISSION_SLUGS = new Set([
-  "try-the-portfolio-diet",
   "switch-your-cooking-salt",
   "lift-twice-a-week",
   "take-an-alcohol-break",

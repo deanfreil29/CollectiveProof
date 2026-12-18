@@ -5,6 +5,7 @@ const icons: Record<string, () => ReactNode> = {
   "7-day-bp-baseline": PulseIcon,
   "cut-sodium": ShakerIcon,
   "mediterranean-diet": BowlIcon,
+  "try-the-portfolio-diet": BowlIcon,
   "psyllium-10g-a-day": LeafIcon,
   "plant-sterols-2g-a-day": CapsuleIcon,
   "switch-to-filtered-coffee": CupIcon,

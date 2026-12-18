@@ -58,6 +58,10 @@ const vegan = buildStarter({ ...base, goal: "both", habits: ["diet"], eating: ["
 assert.ok(vegan.every((card) => card.slug !== "mediterranean-diet"));
 assert.ok(vegan.every((card) => card.slug !== "low-fat-dairy"));
 
+const allergies = buildStarter({ ...base, goal: "ldl", habits: ["diet"], eating: ["allergies"] });
+assert.ok(allergies.every((card) => card.slug !== "try-the-portfolio-diet"));
+assert.ok(allergies.every((card) => card.slug !== "handful-of-nuts-daily"));
+
 const kidney = buildStarter({ ...base, goal: "bp", habits: ["lifestyle"], safety: ["kidney"] });
 assert.ok(kidney.every((card) => card.slug !== "potassium-rich-foods"));
 
@@ -65,7 +69,7 @@ assert.deepEqual(toggleExclusive(["statin"], "none", "none"), ["none"]);
 assert.deepEqual(toggleExclusive(["none"], "statin", "none"), ["statin"]);
 assert.equal(ldlDivision(142), "Started with LDL 130 to 159");
 assert.match(divisionCopy(base), /130 to 159/);
-assert.match(researchLine("build-a-dash-plate") ?? "", /BP: ↓5\.5\/↓3\.0 mmHg/);
+assert.match(researchLine("build-a-dash-plate") ?? "", /BP: ↓5 to ↓8 mmHg/);
 assert.match(researchLine("mediterranean-diet") ?? "", /LDL: ↓5 to ↓10 mg\/dL/);
 
 const readings = readingsFromDraft(base);

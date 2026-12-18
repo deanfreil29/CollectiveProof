@@ -71,7 +71,7 @@ assert.match(copy210.fhLead ?? "", /210 mg\/dL is in the range/);
 const copy260 = bandCopy(260);
 assert.match(copy260.meaning, /adding non-statin medicines/);
 
-assert.equal(challengesFor(145).find((challenge) => isLinkableChallenge(challenge.slug))?.slug, "psyllium-10g-a-day");
+assert.equal(challengesFor(145).find((challenge) => isLinkableChallenge(challenge.slug))?.slug, "try-the-portfolio-diet");
 assert.equal(LDL_DEFAULT, 145);
 assert.equal(goalRows(85)[0]?.result, "Already below");
 assert.equal(goalRows(85)[1]?.result, "Already below");

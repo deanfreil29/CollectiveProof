@@ -61,12 +61,12 @@ assert.equal(highGoals[0]?.result, "Not estimated beyond the 5 mmHg trial step")
 assert.equal(highGoals[1]?.result, "Not estimated beyond the 5 mmHg trial step");
 assert.equal(highGoals[2]?.result, "Not estimated beyond the 5 mmHg trial step");
 
-assert.equal(lifestyleExpected(LIFESTYLE_ROWS[0]!, 137), "about 126");
+assert.equal(lifestyleExpected(LIFESTYLE_ROWS[0]!, 137), "129–132");
 assert.equal(lifestyleExpected(LIFESTYLE_ROWS[1]!, 137), "131–132");
 assert.equal(lifestyleExpected(LIFESTYLE_ROWS[0]!, 125), "about 122");
 
 const summary = bpLifestyleSummary(137);
-assert.equal(summary.lowest, 126);
+assert.equal(summary.lowest, 129);
 assert.equal(summary.highest, 134);
 assert.match(summary.text, /could reach under 130/);
 assert.match(bpLifestyleSummary(165).text, /140 or higher/);

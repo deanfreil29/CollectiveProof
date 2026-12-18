@@ -275,7 +275,7 @@ const briefs: Record<string, ChallengeBrief> = {
     instruction:
       "Fill half the plate with vegetables and fruit at every meal, and use low-fat dairy. For someone eating about 2,000 calories a day, aim for about 4–5 vegetable servings, 4–5 fruit servings, and 2–3 low-fat dairy servings. A common serving is ½ cup cooked vegetables, 1 cup raw leafy greens, one medium fruit, or 1 cup milk or yogurt.",
     scienceBefore: "The DASH pattern is associated with ",
-    scienceLink: "about 5.5/3.0 mmHg",
+    scienceLink: "about 5–8 mmHg",
     scienceHref: "https://linkinghub.elsevier.com/retrieve/pii/S0735-1097(25)06480-0",
     scienceAfter: " lower blood pressure and ",
     scienceMore: [
@@ -508,7 +508,7 @@ const briefs: Record<string, ChallengeBrief> = {
     scienceAfter: " lower LDL and about ",
     scienceAlso: {
       before: "",
-      link: "5.5/3.0 mmHg",
+      link: "5–8 mmHg",
       href: "https://linkinghub.elsevier.com/retrieve/pii/S0735-1097(25)06480-0",
       after: " lower blood pressure for the full DASH pattern — dairy is one piece of that pattern.",
     },
