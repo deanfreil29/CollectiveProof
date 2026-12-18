@@ -4,7 +4,17 @@ import { useState, type FormEvent } from "react";
 
 import { parseEmail } from "@/lib/auth/email";
 
-export function LearnNewsletter({ source }: { source: string }) {
+export function LearnNewsletter({
+  source,
+  title = "Get Learn updates",
+  lede = "Leave your email if you want occasional new guides. We will not share it.",
+  thanks = "Thanks. We saved that email for Learn updates.",
+}: {
+  source: string;
+  title?: string;
+  lede?: string;
+  thanks?: string;
+}) {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -49,10 +59,10 @@ export function LearnNewsletter({ source }: { source: string }) {
 
   return (
     <section className="card stack learn-newsletter" aria-labelledby="learn-newsletter-title">
-      <h2 id="learn-newsletter-title">Get Learn updates</h2>
-      <p>Leave your email if you want occasional new guides. We will not share it.</p>
+      <h2 id="learn-newsletter-title">{title}</h2>
+      <p>{lede}</p>
       {done ? (
-        <p>Thanks. We saved that email for Learn updates.</p>
+        <p>{thanks}</p>
       ) : (
         <form className="learn-newsletter-form" onSubmit={(event) => void onSubmit(event)}>
           <label className="learn-newsletter-label">

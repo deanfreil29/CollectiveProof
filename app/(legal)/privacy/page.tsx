@@ -53,33 +53,21 @@ export default function PrivacyPage() {
         <li>When you finish or rate a challenge, whether blood pressure or cholesterol medicine changed during it. That is a yes or no. We do not store a prescription name unless you write one in a note.</li>
         <li>Season details: starting and finish numbers, the kinds of blood pressure or cholesterol treatment you select, a personal goal, and whether you keep that season entry off the public board.</li>
         <li>Notes, reviews, and experiment proposals you write, and email you send us.</li>
-        <li>An email address you leave on a Learn article for newsletter updates, if you do not have an account.</li>
+        <li>
+          An email address you leave on a Learn article for newsletter updates, or on the Seasons page for a notice
+          when registration opens, if you do not have an account.
+        </li>
       </ul>
 
       <h2>Information collected while you use the product</h2>
       <p>
         A sign-in cookie keeps you signed in after you log in. After you dismiss the cookie banner, we
         store a small note in your browser so we do not keep showing it. If you add {PRODUCT_NAME} to
-        your home screen, the browser may cache a few files so an offline page can load. Our host may
-        keep ordinary technical logs, such as the time of a request, needed to run and protect the
-        service. We do not use advertising cookies, we do not track you across other sites, and we do
-        not sell browsing history.
-      </p>
-
-      <h2>Site analytics</h2>
-      <p>
-        When Web Analytics is turned on, Cloudflare receives a cookieless page-view beacon. That beacon
-        can include the page address, the previous page on this site, browser and device type, country,
-        and how long the page took to load. It does not use a cookie, and it does not receive your
-        username, email, date of birth, logged readings, or notes.
-      </p>
-      <p>
-        Some Learn pages put an LDL or blood-pressure number in the address, such as a shared LDL page.
-        Before that beacon is sent, we replace those numbers in the address with a placeholder, so
-        Cloudflare&apos;s report shows a generic LDL or blood-pressure page instead of your number. We do
-        not send custom analytics events that contain health values. Typing a number on the LDL, blood
-        pressure, triglycerides, ApoB, HDL, or lipoprotein(a) lookup pages does not put that number in
-        the address, so those visits are recorded only as those pages.
+        your home screen, the browser may cache a few files so an offline page can load. Cloudflare, as
+        our host, processes ordinary technical logs needed to run and protect the service. Those logs
+        can include the address of the page requested, along with the time of the request. We do not
+        use advertising cookies, we do not track you across other sites, and we do not sell browsing
+        history.
       </p>
 
       <h2>How we use information</h2>
@@ -89,7 +77,6 @@ export default function PrivacyPage() {
         <li>To hold a written review for a person to check when the text may tell someone to change a prescription.</li>
         <li>To send email you asked for or that the product sends, such as a reminder, a season notice, a Learn newsletter, or a note about an experiment proposal.</li>
         <li>To answer you, keep the service secure, and investigate misuse.</li>
-        <li>To see which pages are used, when Web Analytics is on. That report does not include your logged numbers.</li>
       </ul>
 
       <h2>What other people can see</h2>
@@ -123,10 +110,7 @@ export default function PrivacyPage() {
       <p>We use other companies to run {PRODUCT_NAME}. They process information for us:</p>
       <ul className="article-points">
         <li>Supabase stores accounts and the database.</li>
-        <li>
-          Cloudflare hosts the app, delivers it over HTTPS, and, when Web Analytics is on, processes the
-          cookieless page-view beacon described above.
-        </li>
+        <li>Cloudflare hosts the app, delivers it over HTTPS, and processes ordinary technical logs as described above.</li>
         <li>Resend sends email.</li>
         <li>
           Anthropic screens the text of a written review for advice to change a prescription. That

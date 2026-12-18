@@ -64,7 +64,6 @@ Secrets (runtime, and also as build secrets if a page reads them at compile time
 | `REMINDER_FROM_EMAIL` | verified Resend from address |
 | `CRON_SECRET` | long random string; Worker cron sends it as `Authorization: Bearer` |
 | `ADMIN_NOTIFY_EMAIL` | optional; experiment proposal notices |
-| `CF_WEB_ANALYTICS_TOKEN` | optional; Cloudflare Web Analytics site token. Leave empty until privacy copy is approved. In the dashboard choose **Enable with JS snippet installation**, not automatic injection. |
 
 7. Workers → Settings → Triggers: cron `5 * * * *` is already in `wrangler.jsonc`.
 8. Add the custom domain `collectiveproof.com` on the Worker.

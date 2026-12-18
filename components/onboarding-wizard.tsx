@@ -220,7 +220,16 @@ export function OnboardingWizard({ guest = false }: { guest?: boolean }) {
     }
   }
 
+  function goToSignup() {
+    window.location.assign("/signup?next=/start");
+  }
+
   async function save(confirmUnusual: boolean) {
+    if (guest) {
+      goToSignup();
+      return;
+    }
+
     setPending(true);
     setMessage(null);
 
@@ -393,7 +402,8 @@ export function OnboardingWizard({ guest = false }: { guest?: boolean }) {
             cards={draft.starter}
             pending={pending}
             confirmLabel={warnings.length > 0}
-            onContinue={() => save(warnings.length > 0)}
+            guest={guest}
+            onContinue={() => void save(warnings.length > 0)}
           />
         ) : null}
         {draft.step === "pick" ? (
@@ -401,6 +411,7 @@ export function OnboardingWizard({ guest = false }: { guest?: boolean }) {
             draft={draft}
             pending={pending}
             confirmLabel={warnings.length > 0}
+            guest={guest}
             onToggle={(slug) =>
               setDraft((current) => {
                 const selected = current.picked.includes(slug);
@@ -828,15 +839,29 @@ function PathStep({
   );
 }
 
+function savePlanLabel(pending: boolean, confirmLabel: boolean, guest: boolean) {
+  if (pending) {
+    return "Saving…";
+  }
+
+  if (confirmLabel) {
+    return "Save this number";
+  }
+
+  return guest ? "Create an account to save this" : "Save Challenges and Begin";
+}
+
 function StarterStep({
   cards,
   pending,
   confirmLabel,
+  guest,
   onContinue,
 }: {
   cards: StarterCard[];
   pending: boolean;
   confirmLabel: boolean;
+  guest: boolean;
   onContinue: () => void;
 }) {
   return (
@@ -864,7 +889,7 @@ function StarterStep({
         })}
       </ol>
       <button type="button" className="btn-primary btn-block" disabled={pending} onClick={onContinue}>
-        {pending ? "Saving…" : confirmLabel ? "Save this number" : "Save Challenges and Begin"}
+        {savePlanLabel(pending, confirmLabel, guest)}
       </button>
     </section>
   );
@@ -874,12 +899,14 @@ function PickStep({
   draft,
   pending,
   confirmLabel,
+  guest,
   onToggle,
   onContinue,
 }: {
   draft: OnboardingDraft;
   pending: boolean;
   confirmLabel: boolean;
+  guest: boolean;
   onToggle: (slug: string) => void;
   onContinue: () => void;
 }) {
@@ -914,7 +941,7 @@ function PickStep({
         })}
       </ol>
       <button type="button" className="btn-primary btn-block" disabled={pending || draft.picked.length < 1} onClick={onContinue}>
-        {pending ? "Saving…" : confirmLabel ? "Save this number" : "Save Challenges and Begin"}
+        {savePlanLabel(pending, confirmLabel, guest)}
       </button>
     </section>
   );

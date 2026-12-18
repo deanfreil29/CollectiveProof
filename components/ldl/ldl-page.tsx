@@ -194,7 +194,7 @@ function LdlValueBody({
         ) : null}
         <LdlScale value={value ?? undefined} bandId={hub?.bandId} />
         {compare}
-        {fhUp ? fh : null}
+        {fhUp ? <p className="ldl-clinician">See a clinician and ask about familial hypercholesterolemia</p> : null}
         {recommended ? (
           <RecommendedChallenge slug={recommended.slug} name={recommended.name} trials={recommended.trials} />
         ) : null}
@@ -235,12 +235,13 @@ function LdlValueBody({
               Cholesterol Treatment Trialists&apos; (CTT) Collaboration, Lancet 2010;376:1670–81
             </a>
             , which found about 22% fewer major vascular events per 1 mmol/L ({LDL_MMOL_DIVISOR} mg/dL) lower LDL across 26 statin
-            trials. The benefit for one person depends on their overall risk.
+            trials. This table only applies that finding up to 2 mmol/L (about {Math.round(LDL_MMOL_DIVISOR * 2)} mg/dL).
+            Larger drops are not given a percent here. The benefit for one person depends on their overall risk.
           </p>
         </section>
       </div>
 
-      {fhUp ? null : fh}
+      {fh}
 
       <section className="ldl-block card" aria-labelledby="ldl-lifestyle-title">
         <h2 id="ldl-lifestyle-title">
@@ -363,9 +364,7 @@ function LdlValueBody({
             Cholesterol Treatment Trialists&apos; analysis
           </a>{" "}
           of statin trials, each {LDL_MMOL_DIVISOR} mg/dL lower LDL cut {CTT_EVENTS_FULL} by about 22%.
-          {longer
-            ? ` Going from ${value} to under ${longer.goal} is about ${longer.drop} mg/dL, which in those trials corresponded to roughly ${longer.word} fewer events.`
-            : ""}
+          {longer?.personal ?? ""}
         </p>
       </section>
 

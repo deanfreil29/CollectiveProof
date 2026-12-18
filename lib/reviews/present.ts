@@ -52,12 +52,16 @@ export function emptyMedStart(): MedStartStats {
 }
 
 export function gaugesFor(item: Pick<ReviewListItem, "target" | "score">, mini = false): GaugeView[] {
-  return [
+  const gauges: GaugeView[] = [
     scienceGauge(item.score.science),
     scienceOutcomeGauge(item.score.scienceOutcome ?? emptyScienceOutcome()),
-    starGauge(item.score.stars, item.score.starCount, mini),
-    outcomeGauge(item),
   ];
+
+  if (item.score.clean.ready) {
+    gauges.push(starGauge(item.score.stars, item.score.starCount, mini), outcomeGauge(item));
+  }
+
+  return gauges;
 }
 
 export function outcomeNote(item: Pick<ReviewListItem, "kind" | "target" | "score">) {

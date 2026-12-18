@@ -29,6 +29,8 @@ type Sort = (typeof sortOptions)[number]["id"];
 
 const lipidTargets = new Set(["ldl", "hdl", "triglycerides", "total_cholesterol"]);
 
+const FEATURED_SLUGS = ["psyllium-10g-a-day", "30-minute-daily-walk", "build-a-dash-plate"] as const;
+
 export function FindMissions({
   missions,
   enrollments,
@@ -65,6 +67,25 @@ export function FindMissions({
 
     return [...listed].sort((a, b) => compareMissions(a, b, sort, scores));
   }, [condition, joinedKey, missions, scope, scores, sort, term]);
+
+  const featured = FEATURED_SLUGS.map((slug) => missions.find((mission) => mission.slug === slug)).filter(
+    (mission): mission is CatalogMission => {
+      if (!mission) {
+        return false;
+      }
+
+      if (condition === "blood_pressure") {
+        return isBloodPressure(mission);
+      }
+
+      if (condition === "cholesterol") {
+        return isCholesterol(mission);
+      }
+
+      return true;
+    },
+  );
+  const showFeatured = scope === "all" && term.length === 0 && featured.length > 0;
 
   return (
     <div className="catalog-page">
@@ -169,6 +190,23 @@ export function FindMissions({
         </div>
       </div>
 
+      {showFeatured ? (
+        <section className="catalog-section" aria-labelledby="featured-challenges-title">
+          <div className="catalog-section-head">
+            <h2 id="featured-challenges-title">Featured</h2>
+          </div>
+          <div className="catalog-grid catalog-grid-squares">
+            {featured.map((mission) => (
+              <ChallengeCard
+                key={mission.id}
+                mission={mission}
+                enrollment={enrollmentBySlug.get(mission.slug)}
+              />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       <section className="catalog-section" aria-label="Challenges">
         {curated.length === 0 ? (
           <p className="catalog-empty">
@@ -197,16 +235,8 @@ export function FindMissions({
   );
 }
 
-const catalogBelongingExample: Record<string, number> = {
-  "30-minute-daily-walk": 24,
-  "build-a-dash-plate": 31,
-};
-
 function catalogWithYou(mission: CatalogMission, enrollment: MemberMission | undefined) {
-  const live = mission.withYou || enrollment?.withYou || 0;
-  const example = catalogBelongingExample[mission.slug] ?? 0;
-
-  return Math.max(live, example);
+  return mission.withYou || enrollment?.withYou || 0;
 }
 
 function ChallengeCard({

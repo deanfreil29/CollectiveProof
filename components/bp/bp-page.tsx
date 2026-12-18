@@ -248,6 +248,7 @@ export function BpValuePage({
         />
         {compare}
         {value == null ? urgent : null}
+        {value != null && value > 180 ? <p className="ldl-clinician">See a clinician.</p> : null}
         {recommended ? (
           <RecommendedChallenge slug={recommended.slug} name={recommended.name} trials={recommended.trials} />
         ) : null}
@@ -289,8 +290,9 @@ export function BpValuePage({
               Blood Pressure Lowering Treatment Trialists&apos; Collaboration, Lancet 2021;397:1625–36
             </External>
             , which found about 10% fewer major cardiovascular events per 5 mmHg lower systolic pressure across 48
-            trials, with a similar relative effect whether or not people started with high blood pressure. The benefit
-            for one person depends on their overall risk.
+            trials, with a similar relative effect whether or not people started with high blood pressure. This table
+            only applies that finding up to 10 mmHg (two 5 mmHg steps). Larger drops are not given a percent here. The
+            benefit for one person depends on their overall risk.
           </p>
         </section>
       </div>
@@ -441,11 +443,7 @@ export function BpValuePage({
           In the <External href={BPLTTC_URL}>Blood Pressure Lowering Treatment Trialists&apos; analysis</External> of 48
           trials, each 5 mmHg lower systolic pressure cut major heart attacks, strokes and heart failure by about 10%,
           whether or not people started with high blood pressure.
-          {longer == null
-            ? ""
-            : longer.goal
-              ? ` Going from ${value} to under ${longer.goal} is about ${longer.drop} mmHg, which in those trials corresponded to roughly ${longer.word} fewer events.`
-              : ` At ${value}, the top number is already under 120, the level the guideline encourages when it can be reached safely.`}
+          {longer?.personal ?? ""}
         </p>
       </section>
 

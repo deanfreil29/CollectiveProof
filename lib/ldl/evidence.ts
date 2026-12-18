@@ -8,6 +8,9 @@ export const LDL_SCALE_MIN = 55;
 export const LDL_SCALE_MAX = 300;
 export const LDL_MMOL_DIVISOR = 38.67;
 export const CTT_RR_PER_MMOL = 0.78;
+/** Percents on value pages stack at most two of those 1 mmol/L trial steps. */
+export const CTT_MAX_STACKED_MG = LDL_MMOL_DIVISOR * 2;
+export const CTT_NOT_ESTIMATED = "Not estimated beyond the 1 mmol/L trial step";
 export const CTT_EVENTS_SHORT = "major vascular events";
 export const CTT_EVENTS_FULL =
   "major vascular events (heart attack, coronary death, stroke, or coronary revascularization)";
@@ -563,29 +566,43 @@ export function lifestyleSummary(value: number) {
   };
 }
 
+export function stackedLdlEventResult(dropMg: number) {
+  if (dropMg <= CTT_MAX_STACKED_MG) {
+    const percent = cttPercent(dropMg);
+    return { result: `about ${percent}%` as const, percent, estimated: true as const };
+  }
+
+  return { result: CTT_NOT_ESTIMATED, percent: null, estimated: false as const };
+}
+
 export function goalRows(value: number) {
   return GOALS.map((goal) => {
     if (value < goal) {
       return { goal, who: GOAL_WHO[goal], result: "Already below" as const, percent: null };
     }
 
-    const drop = ldlDropToGoal(value, goal);
-    const percent = cttPercent(drop);
-    return { goal, who: GOAL_WHO[goal], result: `about ${percent}%` as const, percent };
+    const stacked = stackedLdlEventResult(ldlDropToGoal(value, goal));
+    return { goal, who: GOAL_WHO[goal], result: stacked.result, percent: stacked.percent };
   });
 }
 
 export function longerMatters(value: number) {
   const goal = value >= 100 ? 100 : 70;
   const drop = ldlDropToGoal(value, goal);
-  const percent = cttPercent(drop);
-  const word = fractionWord(percent);
+  const stacked = stackedLdlEventResult(drop);
+  const word = stacked.percent != null ? fractionWord(stacked.percent) : null;
+  const personal =
+    stacked.estimated && word
+      ? ` Going from ${value} to under ${goal} is about ${drop} mg/dL, which in those trials corresponded to roughly ${word} fewer events.`
+      : ` Those trials report about 22% fewer events per 1 mmol/L (${LDL_MMOL_DIVISOR} mg/dL). Going from ${value} to under ${goal} is about ${drop} mg/dL, which is larger than two trial steps, so a personal percent is not estimated here.`;
+
   return {
     goal,
     drop,
-    percent,
+    percent: stacked.percent,
     word,
-    text: `In the Cholesterol Treatment Trialists' analysis of statin trials, each ${LDL_MMOL_DIVISOR} mg/dL lower LDL cut ${CTT_EVENTS_FULL} by about 22%. Going from ${value} to under ${goal} is about ${drop} mg/dL, which in those trials corresponded to roughly ${word} fewer events.`,
+    personal,
+    text: `In the Cholesterol Treatment Trialists' analysis of statin trials, each ${LDL_MMOL_DIVISOR} mg/dL lower LDL cut ${CTT_EVENTS_FULL} by about 22%.${personal}`,
   };
 }
 

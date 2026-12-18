@@ -27,7 +27,7 @@ export function ReviewResults({ item }: { item: ReviewListItem }) {
               <span className="sr-only">Measure</span>
             </th>
             <th scope="col">Research</th>
-            <th scope="col">Community</th>
+            {communityReady ? <th scope="col">Community</th> : null}
           </tr>
         </thead>
         <tbody>
@@ -36,11 +36,13 @@ export function ReviewResults({ item }: { item: ReviewListItem }) {
             <td>
               {grade ? <span className="results-grade">{grade}</span> : <span className="results-empty">—</span>}
             </td>
-            <td>
-              <span className={communityGrade === "Pending" ? "results-pending" : "results-community"}>
-                {communityGrade}
-              </span>
-            </td>
+            {communityReady ? (
+              <td>
+                <span className={communityGrade === "Pending" ? "results-pending" : "results-community"}>
+                  {communityGrade}
+                </span>
+              </td>
+            ) : null}
           </tr>
           {metrics.map((metric) => {
             const community = communityMetricCell(metric.id, item);
@@ -49,21 +51,20 @@ export function ReviewResults({ item }: { item: ReviewListItem }) {
               <tr key={metric.id}>
                 <th scope="row">{metric.name}</th>
                 <td className="results-research">{metric.research}</td>
-                <td>
-                  {community ? (
-                    <span className="results-community">{community}</span>
-                  ) : (
-                    <span className="results-empty">—</span>
-                  )}
-                </td>
+                {communityReady ? (
+                  <td>
+                    {community ? (
+                      <span className="results-community">{community}</span>
+                    ) : (
+                      <span className="results-empty">—</span>
+                    )}
+                  </td>
+                ) : null}
               </tr>
             );
           })}
         </tbody>
       </table>
-      {communityReady ? null : (
-        <p className="results-note">More reviews needed for community averages.</p>
-      )}
       {researchHref ? (
         <a className="results-link" href={researchHref} rel="noopener noreferrer" target="_blank">
           <span className="results-link-book">

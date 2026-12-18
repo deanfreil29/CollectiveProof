@@ -53,8 +53,13 @@ assert.equal(displayedBpPercentile(200), 99);
 const goals = bpGoalRows(137);
 assert.equal(goals[0]?.result, "Already below");
 assert.equal(goals[1]?.result, "about 15%");
-assert.equal(goals[2]?.result, "about 30%");
+assert.equal(goals[2]?.result, "Not estimated beyond the 5 mmHg trial step");
 assert.equal(bpGoalRows(110)[2]?.result, "Already below");
+
+const highGoals = bpGoalRows(185);
+assert.equal(highGoals[0]?.result, "Not estimated beyond the 5 mmHg trial step");
+assert.equal(highGoals[1]?.result, "Not estimated beyond the 5 mmHg trial step");
+assert.equal(highGoals[2]?.result, "Not estimated beyond the 5 mmHg trial step");
 
 assert.equal(lifestyleExpected(LIFESTYLE_ROWS[0]!, 137), "about 126");
 assert.equal(lifestyleExpected(LIFESTYLE_ROWS[1]!, 137), "131–132");
@@ -74,6 +79,8 @@ assert.equal(longer.goal, 130);
 assert.equal(longer.drop, 8);
 assert.equal(longer.word, "a fifth");
 assert.equal(bpLongerMatters(110).goal, null);
+assert.equal(bpLongerMatters(185).word, null);
+assert.match(bpLongerMatters(185).personal, /not estimated/i);
 
 assert.deepEqual(bpNearbyValues(137), [127, 132, 136, 138, 142, 147]);
 assert.deepEqual(bpNearbyValues(90), [91, 95, 100]);

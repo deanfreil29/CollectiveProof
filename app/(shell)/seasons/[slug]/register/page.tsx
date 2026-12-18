@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { AccountGate } from "@/components/account-gate";
 import { LeaveSeasonButton } from "@/components/leave-season-button";
@@ -22,6 +22,7 @@ import {
   seasonToday,
 } from "@/lib/seasons/rules";
 import { CONDITION_LABEL, PHASE_LABEL, type SeasonCondition } from "@/lib/seasons/types";
+import { SEASONS_VISIBLE } from "@/lib/seasons/visible";
 import { shareMeta } from "@/lib/seo";
 
 export const metadata: Metadata = shareMeta(
@@ -30,6 +31,10 @@ export const metadata: Metadata = shareMeta(
 );
 
 export default async function SeasonRegisterPage({ params }: { params: Promise<{ slug: string }> }) {
+  if (!SEASONS_VISIBLE) {
+    notFound();
+  }
+
   const session = await getSessionState();
 
   if (session.status === "anonymous") {

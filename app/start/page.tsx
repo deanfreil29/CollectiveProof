@@ -28,7 +28,7 @@ export default async function StartPage() {
   }
 
   if (session.status === "anonymous") {
-    redirect("/signup");
+    return <OnboardingWizard guest />;
   }
 
   if (session.status === "ready" && session.profile.onboarding_completed_at) {

@@ -51,6 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${site}/missions?view=find`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${site}/reviews`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${site}/learn`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${site}/seasons`, changeFrequency: "weekly", priority: 0.6 },
     { url: `${site}/ldl`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${site}/bp`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${site}/tg`, changeFrequency: "monthly", priority: 0.7 },

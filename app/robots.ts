@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
 
-import { SEASONS_VISIBLE } from "@/lib/seasons/visible";
 import { isLiveApp, siteUrl } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
@@ -27,7 +26,6 @@ export default function robots(): MetadataRoute.Robots {
         "/onboarding",
         "/reset-password",
         "/settings",
-        ...(SEASONS_VISIBLE ? [] : ["/seasons"]),
       ],
     },
     sitemap: `${siteUrl()}/sitemap.xml`,

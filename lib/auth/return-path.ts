@@ -24,7 +24,7 @@ export function safeReturnPath(value: unknown) {
     return null;
   }
 
-  if (!SEASONS_VISIBLE && pathname.startsWith("/seasons")) {
+  if (!SEASONS_VISIBLE && pathname.startsWith("/seasons") && pathname !== "/seasons") {
     return null;
   }
 

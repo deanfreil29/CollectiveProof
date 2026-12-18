@@ -267,6 +267,11 @@ function MissionsDashboardView({
   if (current === "mine") {
     return (
       <div className="home-screen">
+        {preview ? (
+          <p className="example-account-banner" role="status">
+            Example account. Sample numbers, challenges, and ranks — not a real member.
+          </p>
+        ) : null}
         {board}
       </div>
     );

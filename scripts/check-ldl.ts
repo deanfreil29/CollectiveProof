@@ -25,7 +25,8 @@ const goals = goalRows(145);
 assert.equal(goals[0]?.result, "about 10%");
 assert.equal(goals[1]?.result, "about 25%");
 assert.equal(goals[2]?.result, "about 40%");
-assert.equal(goals[3]?.result, "about 45%");
+assert.equal(goals[3]?.result, "Not estimated beyond the 1 mmol/L trial step");
+assert.equal(goalRows(250)[0]?.result, "Not estimated beyond the 1 mmol/L trial step");
 
 assert.equal(LIFESTYLE_ROWS[0]?.expected(145), "130–135");
 assert.equal(LIFESTYLE_ROWS[1]?.expected(145), "about 133");
@@ -53,6 +54,8 @@ assert.equal(longer.goal, 100);
 assert.equal(longer.drop, 46);
 assert.equal(longer.word, "a quarter");
 assert.equal(cttPercent(46), 25);
+assert.equal(longerMatters(250).word, null);
+assert.match(longerMatters(250).personal, /not estimated/i);
 
 assert.deepEqual(nearbyValues(145), [135, 140, 144, 146, 150, 155]);
 

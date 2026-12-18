@@ -10,6 +10,9 @@ export const BP_SCALE_MIN = 90;
 export const BP_SCALE_MAX = 200;
 /** BPLTTC 2021: hazard ratio for major cardiovascular events per 5 mmHg lower systolic. */
 export const BPLTTC_HR_PER_5 = 0.91;
+/** Percents on value pages stack at most two of those 5 mmHg trial steps. */
+export const BPLTTC_MAX_STACKED_MMHG = 10;
+export const BPLTTC_NOT_ESTIMATED = "Not estimated beyond the 5 mmHg trial step";
 export const BP_UPDATED = "Dec 10, 2026";
 export const BP_UPDATED_ISO = "2026-12-10";
 export const BP_MEMBERS_NEEDED = 10;
@@ -462,26 +465,47 @@ export function medicineExpected(row: BpMedicineRow, value: number) {
   return `about ${Math.round(value - row.drop)}`;
 }
 
+export function stackedBpEventResult(dropMmHg: number) {
+  if (dropMmHg <= BPLTTC_MAX_STACKED_MMHG) {
+    const percent = bplttcPercent(dropMmHg);
+    return { result: `about ${percent}%` as const, percent, estimated: true as const };
+  }
+
+  return { result: BPLTTC_NOT_ESTIMATED, percent: null, estimated: false as const };
+}
+
 export function bpGoalRows(value: number) {
   return GOALS.map((goal) => {
     if (value < goal) {
       return { goal, who: GOAL_WHO[goal], result: "Already below" as const, percent: null };
     }
 
-    const percent = bplttcPercent(sbpDropToGoal(value, goal));
-    return { goal, who: GOAL_WHO[goal], result: `about ${percent}%` as const, percent };
+    const stacked = stackedBpEventResult(sbpDropToGoal(value, goal));
+    return { goal, who: GOAL_WHO[goal], result: stacked.result, percent: stacked.percent };
   });
 }
 
 export function bpLongerMatters(value: number) {
   if (value < 120) {
-    return { goal: null, drop: 0, percent: 0, word: null };
+    return {
+      goal: null,
+      drop: 0,
+      percent: 0,
+      word: null,
+      personal: ` At ${value}, the top number is already under 120, the level the guideline encourages when it can be reached safely.`,
+    };
   }
 
   const goal = value >= 130 ? 130 : 120;
   const drop = sbpDropToGoal(value, goal);
-  const percent = bplttcPercent(drop);
-  return { goal, drop, percent, word: fractionWord(percent) };
+  const stacked = stackedBpEventResult(drop);
+  const word = stacked.percent != null ? fractionWord(stacked.percent) : null;
+  const personal =
+    stacked.estimated && word
+      ? ` Going from ${value} to under ${goal} is about ${drop} mmHg, which in those trials corresponded to roughly ${word} fewer events.`
+      : ` Those trials report about 10% fewer events per 5 mmHg. Going from ${value} to under ${goal} is about ${drop} mmHg, which is larger than two trial steps, so a personal percent is not estimated here.`;
+
+  return { goal, drop, percent: stacked.percent, word, personal };
 }
 
 export function bpNearbyValues(value: number) {

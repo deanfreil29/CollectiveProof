@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Fraunces } from "next/font/google";
 
 import { LandingHeroPhoto, Photo } from "@/components/photo";
+import { SplashLookup } from "@/components/splash-lookup";
 import { SplashSampleChallenge } from "@/components/splash-sample";
 
 const splashSerif = Fraunces({
@@ -70,6 +71,7 @@ export function Landing({ notice }: { notice?: string }) {
               See what&apos;s working for others.
             </p>
             {notice ? <p className="splash-notice">{notice}</p> : null}
+            <SplashLookup />
             <div className="splash-ctas">
               <Link className="splash-preview-app" href="/missions">
                 Explore without signing up

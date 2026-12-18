@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 
 import { AccountGate } from "@/components/account-gate";
 import { SeasonBoards, type SeasonBoardView } from "@/components/season-boards";
@@ -13,6 +14,7 @@ import { getSessionState } from "@/lib/auth/session";
 import { loadSeasonBoard, loadSeasonBundle } from "@/lib/seasons/load";
 import { countdownCopy, seasonPhase, seasonTimeline, seasonToday } from "@/lib/seasons/rules";
 import { shareMeta } from "@/lib/seo";
+import { SEASONS_VISIBLE } from "@/lib/seasons/visible";
 import { adminSetupNotice } from "@/lib/setup/notice";
 import {
   PHASE_LABEL,
@@ -33,6 +35,10 @@ export default async function SeasonPage({
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
+  if (!SEASONS_VISIBLE) {
+    notFound();
+  }
+
   const { slug } = await params;
   const query = await searchParams;
   const session = await getSessionState();

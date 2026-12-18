@@ -161,7 +161,8 @@ export function ReviewBoard({
       .filter((item) => {
         const matchesCondition = item.conditions.includes(condition);
         const matchesCategory = category === "all" || (item.type !== "community" && item.category === category);
-        return matchesCondition && matchesCategory;
+        const listed = item.score.science !== "in_review";
+        return matchesCondition && matchesCategory && listed;
       })
       .sort((a, b) => compareReviews(a, b, sort));
   }, [category, condition, ranked, sort]);
@@ -368,11 +369,13 @@ function ProofRankCard({
           </span>
           {scienceLine ? <span className="proof-rank-stat-outcome">{scienceLine}</span> : null}
         </span>
-        <span className="proof-rank-stat">
-          <span className="proof-rank-stat-label">Community</span>
-          <span className="proof-rank-stat-grade">{community.value}</span>
-          <span className="proof-rank-stat-outcome">{shortCommunityOutcome(effect.value)}</span>
-        </span>
+        {item.score.clean.ready ? (
+          <span className="proof-rank-stat">
+            <span className="proof-rank-stat-label">Community</span>
+            <span className="proof-rank-stat-grade">{community.value}</span>
+            <span className="proof-rank-stat-outcome">{shortCommunityOutcome(effect.value)}</span>
+          </span>
+        ) : null}
       </span>
     </>
   );
