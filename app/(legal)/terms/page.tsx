@@ -3,11 +3,13 @@ import Link from "next/link";
 
 import { LegalPage } from "@/components/legal-page";
 import { LEGAL_EMAIL, PRODUCT_NAME } from "@/lib/legal";
+import { shareMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Terms and medical disclaimer",
-  description: `The rules for using ${PRODUCT_NAME}, and the medical disclaimer.`,
-};
+export const metadata: Metadata = shareMeta(
+  "Terms and medical disclaimer",
+  `The rules for using ${PRODUCT_NAME}, and the medical disclaimer.`,
+  { path: "/terms" },
+);
 
 export default function TermsPage() {
   return (

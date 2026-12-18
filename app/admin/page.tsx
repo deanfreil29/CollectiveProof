@@ -5,8 +5,12 @@ import { DeskState, EventDecisions, ExperimentDecisions, ReviewDecisions } from 
 import { loadStaff } from "@/lib/admin/load";
 import { MANUAL_REVIEW_REASON, sourceLabel } from "@/lib/experiments/types";
 import { targetLabel } from "@/lib/missions/types";
+import { shareMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Review queue" };
+export const metadata: Metadata = shareMeta(
+  "Review queue",
+  "Collective Proof admin review queue.",
+);
 
 type Experiment = {
   id: string;

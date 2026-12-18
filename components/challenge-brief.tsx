@@ -6,6 +6,7 @@ import { MealGuideButton } from "@/components/meal-guide";
 import { Photo } from "@/components/photo";
 import type { ChallengeBrief } from "@/lib/missions/briefs";
 import type { MealGuide } from "@/lib/missions/meal-guides";
+import type { EffectSource } from "@/lib/evidence/effects";
 
 type BriefTab = "instructions" | "science" | "tips";
 
@@ -88,6 +89,11 @@ export function ChallengeBriefView({
               Instructions
             </h2>
             <p>{brief.instruction}</p>
+            {brief.instructionWarning ? (
+              <p className="challenge-clinician-note" role="note">
+                {brief.instructionWarning}
+              </p>
+            ) : null}
             {guide ? <MealGuideButton guide={guide} /> : null}
           </div>
         ) : null}
@@ -119,6 +125,8 @@ export function ChallengeBriefView({
                 </span>
               ))}
             </p>
+            {brief.guidelineNote ? <p>{brief.guidelineNote}</p> : null}
+            <ScienceSources sources={brief.sources} />
           </div>
         ) : null}
         {tab === "tips" ? (
@@ -146,6 +154,26 @@ export function ChallengeBriefView({
         ) : null}
       </div>
     </section>
+  );
+}
+
+function ScienceSources({ sources }: { sources?: EffectSource[] }) {
+  if (!sources?.length) {
+    return null;
+  }
+
+  return (
+    <ul className="challenge-science-sources">
+      {sources.map((source) => (
+        <li key={`${source.href}-${source.claim}`}>
+          <a href={source.href} rel="noopener noreferrer" target="_blank">
+            {source.title ?? source.label}
+          </a>
+          {source.claim ? <span> — {source.claim}</span> : null}
+          {!source.title ? <span> (title not opened)</span> : null}
+        </li>
+      ))}
+    </ul>
   );
 }
 

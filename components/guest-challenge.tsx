@@ -27,8 +27,14 @@ import { sourceLabel } from "@/lib/experiments/types";
 import { emptyScore, gaugesFor, outcomeNote } from "@/lib/reviews/present";
 import { loadReviewCatalog } from "@/lib/reviews/load";
 
-export async function GuestChallenge({ slug }: { slug: string }) {
-  const [loaded, catalog] = await Promise.all([loadGuestMission(slug), loadReviewCatalog()]);
+export async function GuestChallenge({
+  slug,
+  loaded: preload,
+}: {
+  slug: string;
+  loaded?: Awaited<ReturnType<typeof loadGuestMission>>;
+}) {
+  const loaded = preload ?? (await loadGuestMission(slug));
   const setup = process.env.NEXT_PUBLIC_APP_ENV !== "live";
 
   if (loaded.needsSql) {
@@ -43,6 +49,7 @@ export async function GuestChallenge({ slug }: { slug: string }) {
     notFound();
   }
 
+  const catalog = await loadReviewCatalog();
   const mission = loaded.detail;
   const scriptParagraphs = readableScript(mission.instructions, mission.type);
   const steps = mission.type === "community" ? mission.steps : mission.copyApproved ? mission.steps.filter((step) => !/draft/i.test(step)) : [];

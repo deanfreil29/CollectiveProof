@@ -8,7 +8,12 @@ import {
   PlaqueGraphic,
   SnapshotGraphic,
 } from "@/components/ldl/ldl-graphics";
+import { RecommendedChallenge } from "@/components/learn/recommended-challenge";
 import { MedicalDisclaimer } from "@/components/status-screens";
+import { GUIDELINE_SUPPLEMENT_NOTE } from "@/lib/evidence/effects";
+import { CTT_EVENTS_FULL, CTT_EVENTS_SHORT, LDL_SOURCE_ADDITIONS } from "@/lib/ldl/ctt-copy";
+import { isLinkableChallenge } from "@/lib/missions/live";
+import { challengeName } from "@/lib/missions/names";
 import {
   CDC_FH_URL,
   CTT_URL,
@@ -84,6 +89,17 @@ export function LdlValuePage({
   );
 }
 
+function ldlSources() {
+  const seen = new Set<string>();
+  return [...LDL_SOURCES, ...LDL_SOURCE_ADDITIONS].filter((source) => {
+    if (seen.has(source.url)) {
+      return false;
+    }
+    seen.add(source.url);
+    return true;
+  });
+}
+
 function LdlValueBody({
   value,
   hub,
@@ -109,7 +125,10 @@ function LdlValueBody({
   const longer = value != null ? longerMatters(value) : null;
   const fhUp = value != null && value >= 190;
   const logHref = signedIn ? "/missions/log" : "/signup?next=/missions/log";
-  const challenges = value != null ? challengesFor(value) : LDL_CHALLENGES;
+  const challenges = (value != null ? challengesFor(value) : LDL_CHALLENGES).filter((challenge) =>
+    isLinkableChallenge(challenge.slug),
+  );
+  const recommended = value != null ? challenges[0] ?? null : null;
   const nearby = value != null ? nearbyValues(value) : [];
   const compare = (
     <section className="ldl-compare" aria-labelledby="ldl-compare-title">
@@ -176,6 +195,9 @@ function LdlValueBody({
         <LdlScale value={value ?? undefined} bandId={hub?.bandId} />
         {compare}
         {fhUp ? fh : null}
+        {recommended ? (
+          <RecommendedChallenge slug={recommended.slug} name={recommended.name} trials={recommended.trials} />
+        ) : null}
         <section aria-labelledby="ldl-means-title">
           <h2 id="ldl-means-title">
             {value != null ? `What an LDL of ${value} mg/dL means` : "What LDL means"}
@@ -192,7 +214,7 @@ function LdlValueBody({
                 <tr>
                   <th scope="col">LDL goal (mg/dL)</th>
                   <th scope="col">Who it&apos;s for (2026 ACC/AHA guideline)</th>
-                  <th scope="col">% decrease in heart attacks or strokes if goal achieved*</th>
+                  <th scope="col">% decrease in {CTT_EVENTS_SHORT} if goal achieved*</th>
                 </tr>
               </thead>
               <tbody>
@@ -208,7 +230,7 @@ function LdlValueBody({
           </div>
           <p className="ldl-footnote">
             {value != null ? `*Starting from ${value}. ` : "*"}
-            Relative reduction in major heart attacks and strokes over about 5 years, per the{" "}
+            Relative reduction in {CTT_EVENTS_FULL} over about 5 years, per the{" "}
             <a href={CTT_URL} rel="noopener noreferrer" target="_blank">
               Cholesterol Treatment Trialists&apos; (CTT) Collaboration, Lancet 2010;376:1670–81
             </a>
@@ -253,6 +275,7 @@ function LdlValueBody({
             </tbody>
           </table>
         </div>
+        <p className="ldl-note">{GUIDELINE_SUPPLEMENT_NOTE}</p>
         {lifestyle ? (
           <p className="ldl-summary">
             <strong>{lifestyle.text}</strong>
@@ -339,7 +362,7 @@ function LdlValueBody({
           <a href={CTT_URL} rel="noopener noreferrer" target="_blank">
             Cholesterol Treatment Trialists&apos; analysis
           </a>{" "}
-          of statin trials, each {LDL_MMOL_DIVISOR} mg/dL lower LDL cut major heart attacks and strokes by about 22%.
+          of statin trials, each {LDL_MMOL_DIVISOR} mg/dL lower LDL cut {CTT_EVENTS_FULL} by about 22%.
           {longer
             ? ` Going from ${value} to under ${longer.goal} is about ${longer.drop} mg/dL, which in those trials corresponded to roughly ${longer.word} fewer events.`
             : ""}
@@ -378,11 +401,13 @@ function LdlValueBody({
 
       <section className="ldl-block" aria-labelledby="ldl-challenges-title">
         <h2 id="ldl-challenges-title">Challenges for this gap</h2>
-        {fhUp ? <p className="ldl-lede">Talk with your clinician first</p> : null}
+        {fhUp ? (
+          <p className="ldl-lede">See a clinician and ask about familial hypercholesterolemia</p>
+        ) : null}
         <div className="ldl-challenges">
           {challenges.map((challenge) => (
             <Link key={challenge.slug} className="ldl-challenge card" href={`/missions/${challenge.slug}`}>
-              <strong>{challenge.name}</strong>
+              <strong>{challengeName(challenge.name, challenge.slug)}</strong>
               <span>Trials: {challenge.trials}</span>
             </Link>
           ))}
@@ -417,7 +442,7 @@ function LdlValueBody({
       <section className="ldl-block" aria-labelledby="ldl-sources-title">
         <h2 id="ldl-sources-title">Sources</h2>
         <ul className="source-list">
-          {LDL_SOURCES.map((source) => (
+          {ldlSources().map((source) => (
             <li key={source.url}>
               <a href={source.url} rel="noopener noreferrer" target="_blank">
                 {source.label}

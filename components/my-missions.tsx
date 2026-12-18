@@ -23,6 +23,7 @@ export function MyMissions({
   missions = [],
   condition,
   preview = false,
+  highlightSlug = null,
   shareCommunityReadings = true,
 }: {
   enrollments: MemberMission[];
@@ -30,6 +31,7 @@ export function MyMissions({
   missions?: CatalogMission[];
   condition: "blood_pressure" | "cholesterol" | "all";
   preview?: boolean;
+  highlightSlug?: string | null;
   shareCommunityReadings?: boolean;
 }) {
   const [planSlugs, setPlanSlugs] = useState<string[]>([]);
@@ -53,6 +55,14 @@ export function MyMissions({
       sessionStorage.removeItem(ONBOARDING_PLAN_KEY);
     }
   }, []);
+
+  useEffect(() => {
+    if (!highlightSlug) {
+      return;
+    }
+
+    document.getElementById(`challenge-${highlightSlug}`)?.scrollIntoView({ block: "nearest" });
+  }, [highlightSlug, enrollments]);
 
   const visible =
     condition === "all" ? enrollments : enrollments.filter((mission) => mission.conditions.includes(condition));
@@ -264,7 +274,7 @@ function ActiveCard({ mission, preview = false }: { mission: MemberMission; prev
   const dayLine = oneTap && streak > 0 ? `${streak}-day streak · ${copy.line}` : copy.line;
 
   return (
-    <article className="home-mission">
+    <article className="home-mission" id={preview ? `challenge-${mission.slug}` : undefined}>
       <div className={photo ? "home-mission-visual home-mission-visual-photo" : "home-mission-visual"}>
         {photo ? (
           <>

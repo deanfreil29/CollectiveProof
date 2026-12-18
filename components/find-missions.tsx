@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { BloodPressureCuffIcon, BloodTestTubeIcon } from "@/components/condition-icons";
 import { MissionArt } from "@/components/mission-art";
+import { bpSortKey, cholesterolSortKey, compareTuple } from "@/lib/evidence/effects";
 import { catalogOutcomeParts } from "@/lib/missions/science-change";
 import { publishScienceScore } from "@/lib/missions/science-grades";
 import type { CatalogMission, MemberMission } from "@/lib/missions/types";
@@ -15,10 +16,11 @@ type Scope = "all" | "mine";
 type ConditionFilter = "all" | "blood_pressure" | "cholesterol";
 
 const sortOptions = [
-  { id: "impact", label: "Highest impact", group: "list" },
+  { id: "science", label: "Highest science score", group: "score" },
+  { id: "largest-bp", label: "Largest BP change", group: "list" },
+  { id: "largest-ldl", label: "Largest LDL change", group: "list" },
   { id: "shortest", label: "Shortest", group: "list" },
   { id: "name", label: "Name", group: "list" },
-  { id: "science", label: "Highest science score", group: "score" },
   { id: "community", label: "Highest community score", group: "score" },
   { id: "effect", label: "Highest community effect", group: "score" },
 ] as const;
@@ -39,7 +41,7 @@ export function FindMissions({
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState<Scope>("all");
   const [condition, setCondition] = useState<ConditionFilter>("all");
-  const [sort, setSort] = useState<Sort>("impact");
+  const [sort, setSort] = useState<Sort>("science");
   const [sortOpen, setSortOpen] = useState(false);
   const yours = enrollments.filter((mission) => mission.status === "active" || mission.status === "completed");
   const joinedKey = yours
@@ -130,14 +132,26 @@ export function FindMissions({
         <div className="catalog-filters" role="group" aria-label="Filter by condition">
           <FilterChip
             pressed={condition === "blood_pressure"}
-            onClick={() => setCondition((value) => (value === "blood_pressure" ? "all" : "blood_pressure"))}
+            onClick={() =>
+              setCondition((value) => {
+                const next = value === "blood_pressure" ? "all" : "blood_pressure";
+                setSort(next === "blood_pressure" ? "largest-bp" : next === "all" ? "science" : sort);
+                return next;
+              })
+            }
           >
             <BloodPressureCuffIcon /> Blood pressure
             <span className="catalog-chip-count">({missions.filter((mission) => isBloodPressure(mission)).length})</span>
           </FilterChip>
           <FilterChip
             pressed={condition === "cholesterol"}
-            onClick={() => setCondition((value) => (value === "cholesterol" ? "all" : "cholesterol"))}
+            onClick={() =>
+              setCondition((value) => {
+                const next = value === "cholesterol" ? "all" : "cholesterol";
+                setSort(next === "cholesterol" ? "largest-ldl" : next === "all" ? "science" : sort);
+                return next;
+              })
+            }
           >
             <BloodTestTubeIcon /> Cholesterol
             <span className="catalog-chip-count">({missions.filter((mission) => isCholesterol(mission)).length})</span>
@@ -145,7 +159,13 @@ export function FindMissions({
         </div>
         <div className="catalog-meta">
           <p className="catalog-count">{curated.length} challenges</p>
-          <SortMenu sort={sort} onSort={setSort} open={sortOpen} onOpenChange={setSortOpen} />
+          <SortMenu
+            sort={sort}
+            condition={condition}
+            onSort={setSort}
+            open={sortOpen}
+            onOpenChange={setSortOpen}
+          />
         </div>
       </div>
 
@@ -217,8 +237,8 @@ function ChallengeCard({
           <strong>{mission.name}</strong>
           {outcome ? (
             <span className="catalog-outcome">
+              {outcome.metric ? `${outcome.metric} ` : ""}
               {outcome.amount}
-              {outcome.metric ? ` ${outcome.metric}` : ""}
             </span>
           ) : (
             <span />
@@ -232,19 +252,36 @@ function ChallengeCard({
   );
 }
 
+function visibleSortOptions(condition: ConditionFilter) {
+  return sortOptions.filter((option) => {
+    if (option.id === "largest-bp") {
+      return condition === "blood_pressure";
+    }
+
+    if (option.id === "largest-ldl") {
+      return condition === "cholesterol";
+    }
+
+    return true;
+  });
+}
+
 function SortMenu({
   sort,
+  condition,
   onSort,
   open,
   onOpenChange,
 }: {
   sort: Sort;
+  condition: ConditionFilter;
   onSort: (sort: Sort) => void;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
   const menuRef = useRef<HTMLDivElement>(null);
-  const current = sortOptions.find((option) => option.id === sort)?.label ?? "Sort";
+  const options = visibleSortOptions(condition);
+  const current = options.find((option) => option.id === sort)?.label ?? "Sort";
 
   useEffect(() => {
     if (!open) {
@@ -296,7 +333,7 @@ function SortMenu({
       </button>
       {open ? (
         <div id="challenge-sort-menu" className="catalog-sort-pop" role="menu" aria-label="Sort challenges">
-          {sortOptions.map((option) => (
+          {options.map((option) => (
             <button
               key={option.id}
               type="button"
@@ -406,7 +443,15 @@ function compareMissions(a: CatalogMission, b: CatalogMission, sort: Sort, score
     return comparePresent(effectRank(scoreFor(scores, a)), effectRank(scoreFor(scores, b))) || byName;
   }
 
-  return impactRank(scoreFor(scores, b)) - impactRank(scoreFor(scores, a)) || byName;
+  if (sort === "largest-bp") {
+    return compareTuple(bpSortKey(a.slug), bpSortKey(b.slug)) || byName;
+  }
+
+  if (sort === "largest-ldl") {
+    return compareTuple(cholesterolSortKey(a.slug), cholesterolSortKey(b.slug)) || byName;
+  }
+
+  return comparePresent(scienceRank(scoreFor(scores, a)), scienceRank(scoreFor(scores, b))) || byName;
 }
 
 function scienceRank(score: Scorecard | undefined) {
@@ -447,20 +492,6 @@ function comparePresent(left: number | null, right: number | null) {
   }
 
   return right - left;
-}
-
-function impactRank(score: Scorecard | undefined) {
-  const grades: Record<string, number> = { A: 4, B: 3, C: 2, D: 1 };
-  const grade = grades[score?.science ?? ""] ?? 0;
-  const clean = score?.clean;
-  const change =
-    clean?.ready && clean.medianPercent !== undefined
-      ? score?.lowerIsBetter
-        ? -clean.medianPercent
-        : clean.medianPercent
-      : 0;
-
-  return grade * 1000 + change;
 }
 
 function scoreFor(scores: ReviewListItem[], mission: CatalogMission) {

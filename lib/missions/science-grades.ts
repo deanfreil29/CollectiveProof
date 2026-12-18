@@ -1,3 +1,4 @@
+import { HIDDEN_SCIENCE_GRADE_SLUGS } from "../evidence/effects.ts";
 import { scienceBackedChange } from "./science-change.ts";
 
 type ScienceScore = {
@@ -19,13 +20,14 @@ export type ScienceLetter = "A" | "B" | "C" | "D";
  * `draft` stays true until a clinician approves that letter.
  * Community experiments are not in this map. They stay "Not yet studied".
  */
-export const SCIENCE_GRADES: Record<string, { grade: ScienceLetter; draft: boolean }> = {
+export const SCIENCE_GRADES: Record<string, { grade: ScienceLetter; draft: boolean; hideGrade?: boolean }> = {
   "30-minute-daily-walk": { grade: "A", draft: true },
   "obtain-150-minutes-exercise-per-week": { grade: "A", draft: true },
   "cut-sodium": { grade: "A", draft: true },
   "build-a-dash-plate": { grade: "A", draft: true },
   "mediterranean-diet": { grade: "A", draft: true },
   "oats-every-morning": { grade: "A", draft: true },
+  // Letter A is flagged for clinician review; still draft.
   "plant-sterols-2g-a-day": { grade: "A", draft: true },
   "psyllium-10g-a-day": { grade: "A", draft: true },
   "switch-to-filtered-coffee": { grade: "A", draft: true },
@@ -47,13 +49,13 @@ export const SCIENCE_GRADES: Record<string, { grade: ScienceLetter; draft: boole
   "slow-breathing": { grade: "B", draft: true },
   "yoga-or-tai-chi": { grade: "B", draft: true },
   "avoid-sugar-sweetened-drinks": { grade: "B", draft: true },
-  "attend-a-fitness-class-once-a-week": { grade: "B", draft: true },
-  "complete-a-5k": { grade: "B", draft: true },
-  "complete-a-10k": { grade: "B", draft: true },
-  "complete-a-half-marathon": { grade: "B", draft: true },
-  "complete-a-marathon": { grade: "B", draft: true },
-  "sign-up-and-finish-a-race": { grade: "B", draft: true },
-  "finish-a-charity-walk-5-10-miles": { grade: "B", draft: true },
+  "attend-a-fitness-class-once-a-week": { grade: "B", draft: true, hideGrade: true },
+  "complete-a-5k": { grade: "B", draft: true, hideGrade: true },
+  "complete-a-10k": { grade: "B", draft: true, hideGrade: true },
+  "complete-a-half-marathon": { grade: "B", draft: true, hideGrade: true },
+  "complete-a-marathon": { grade: "B", draft: true, hideGrade: true },
+  "sign-up-and-finish-a-race": { grade: "B", draft: true, hideGrade: true },
+  "finish-a-charity-walk-5-10-miles": { grade: "B", draft: true, hideGrade: true },
   "daily-meditation": { grade: "C", draft: true },
   "check-for-sleep-apnea": { grade: "C", draft: true },
   "sleep-7-9-hours": { grade: "C", draft: true },
@@ -72,6 +74,15 @@ export function publishScienceScore<T extends ScienceScore>(slug: string, type: 
 
   if (!entry) {
     return scienceOutcome === score.scienceOutcome ? score : { ...score, scienceOutcome };
+  }
+
+  if (entry.hideGrade || HIDDEN_SCIENCE_GRADE_SLUGS.has(slug)) {
+    return {
+      ...score,
+      science: "in_review",
+      scienceDraft: true,
+      scienceOutcome,
+    };
   }
 
   return {

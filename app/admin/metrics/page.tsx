@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import { DeskState } from "@/components/admin-desk";
 import { loadStaff } from "@/lib/admin/load";
 
-export const metadata: Metadata = { title: "Metrics" };
+import { shareMeta } from "@/lib/seo";
+
+export const metadata: Metadata = shareMeta("Metrics", "Collective Proof admin: metrics.");
 
 export default async function AdminMetricsPage() {
   const loaded = await loadStaff("staff_metrics");

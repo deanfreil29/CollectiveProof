@@ -6,6 +6,7 @@ import { EMPTY_LDL_COHORT } from "@/lib/ldl/cohort";
 import { GUIDELINE_FULL, GUIDELINE_URL, LDL_UPDATED_ISO, isLdlValue } from "@/lib/ldl/evidence";
 import { loadLdlCohort } from "@/lib/ldl/members";
 import { loadLastLdl } from "@/lib/readings/load-lookup";
+import { shareMeta } from "@/lib/seo";
 import { isLiveApp, siteUrl } from "@/lib/site";
 
 const TITLE = "LDL: what it means and what can lower it | Collective Proof";
@@ -15,12 +16,12 @@ const DESCRIPTION =
 export async function generateMetadata(): Promise<Metadata> {
   const index = isLiveApp();
 
-  return {
-    title: { absolute: TITLE },
-    description: DESCRIPTION,
+  return shareMeta(TITLE, DESCRIPTION, {
+    path: "/ldl",
+    absoluteTitle: true,
     alternates: { canonical: `${siteUrl()}/ldl` },
     robots: { index, follow: index },
-  };
+  });
 }
 
 export default async function LdlLookupPage() {

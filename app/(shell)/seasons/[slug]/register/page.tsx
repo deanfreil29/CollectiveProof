@@ -22,8 +22,12 @@ import {
   seasonToday,
 } from "@/lib/seasons/rules";
 import { CONDITION_LABEL, PHASE_LABEL, type SeasonCondition } from "@/lib/seasons/types";
+import { shareMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Join a season" };
+export const metadata: Metadata = shareMeta(
+  "Join a season",
+  "Register for a Collective Proof season. An account is required to join.",
+);
 
 export default async function SeasonRegisterPage({ params }: { params: Promise<{ slug: string }> }) {
   const session = await getSessionState();

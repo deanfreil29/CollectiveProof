@@ -12,6 +12,7 @@ import {
 } from "@/lib/bp/evidence";
 import { loadBpCohort } from "@/lib/bp/members";
 import { loadLastBp } from "@/lib/readings/load-lookup";
+import { shareMeta } from "@/lib/seo";
 import { isLiveApp, siteUrl } from "@/lib/site";
 
 const TITLE = "Blood pressure: what it means and what can lower it | Collective Proof";
@@ -21,12 +22,12 @@ const DESCRIPTION =
 export async function generateMetadata(): Promise<Metadata> {
   const index = isLiveApp();
 
-  return {
-    title: { absolute: TITLE },
-    description: DESCRIPTION,
+  return shareMeta(TITLE, DESCRIPTION, {
+    path: "/bp",
+    absoluteTitle: true,
     alternates: { canonical: `${siteUrl()}/bp` },
     robots: { index, follow: index },
-  };
+  });
 }
 
 export default async function BpLookupPage() {

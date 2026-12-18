@@ -73,7 +73,7 @@ export const lipidMedicationGuides: GuideSpec[] = [
     "statins-explained",
     "Statins, explained",
     "item/atorvastatin",
-    [`${cttFewerPercent(1)}%`, "", "fewer major heart attacks and strokes per 38.67 mg/dL (1 mmol/L) lower LDL in the Cholesterol Treatment Trialists’ statin analysis"],
+    [`${cttFewerPercent(1)}%`, "", "fewer major vascular events (heart attack, coronary death, stroke, or coronary revascularization) per 38.67 mg/dL (1 mmol/L) lower LDL in the Cholesterol Treatment Trialists’ statin analysis"],
     "They block HMG-CoA reductase in the liver so the liver pulls more LDL out of blood.",
     [
       `Statins (atorvastatin, rosuvastatin, simvastatin, pravastatin, lovastatin, fluvastatin, pitavastatin) are first-line LDL drugs in the 2026 US lipid guideline. High-intensity regimens (atorvastatin 40–80 mg, rosuvastatin 20–40 mg) typically cut LDL about **50% or more**. Moderate-intensity cuts about **30–49%**.`,

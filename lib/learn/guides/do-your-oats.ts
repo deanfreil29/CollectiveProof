@@ -1,12 +1,14 @@
 import { GUIDELINE_FULL, GUIDELINE_SHORT, GUIDELINE_URL, LDL_MMOL_DIVISOR } from "../../ldl/evidence.ts";
-import { EFSA_OATS_URL, UPDATED, WHITEHEAD_URL } from "./common.ts";
+import { EFSA_OATS_URL, HO_OATS_URL, UPDATED, WHITEHEAD_URL } from "./common.ts";
 import type { GuideSpec } from "./types.ts";
 
 const BETA_GLUCAN_G = 3;
 const SERVING_G = 1.5;
 const SERVINGS = 2;
-const LDL_MMOL = 0.25;
-const LDL_MG = Math.round(LDL_MMOL * LDL_MMOL_DIVISOR);
+const HO_MMOL = 0.19;
+const WHITEHEAD_MMOL = 0.25;
+const HO_MG = Math.round(HO_MMOL * LDL_MMOL_DIVISOR);
+const WHITEHEAD_MG = Math.round(WHITEHEAD_MMOL * LDL_MMOL_DIVISOR);
 
 export const doYourOats: GuideSpec = {
   slug: "do-your-oats-have-enough-beta-glucan",
@@ -16,12 +18,12 @@ export const doYourOats: GuideSpec = {
   actionType: "start_mission",
   actionTarget: "oats-every-morning",
   kicker: `Last updated ${UPDATED} · Summarizes the ${GUIDELINE_FULL} and published studies`,
-  heroValue: String(LDL_MG),
+  heroValue: `${HO_MG}–${WHITEHEAD_MG}`,
   heroUnit: "mg/dL",
-  heroSide: `about ${LDL_MMOL} mmol/L lower LDL when oat beta-glucan is at least ${BETA_GLUCAN_G} g a day`,
+  heroSide: `at ${BETA_GLUCAN_G} g or more of oat beta-glucan a day (Ho 2016 and Whitehead 2014)`,
   meaningTitle: "The trial counted beta-glucan, not the weight of the bowl",
   meaning: [
-    `Oats contain a gel-forming soluble fiber called **beta-glucan**. In a review of randomized trials, **at least ${BETA_GLUCAN_G} g a day** of oat beta-glucan lowered LDL by about **${LDL_MMOL} mmol/L**, which is about **${LDL_MG} mg/dL** ([Whitehead et al., Am J Clin Nutr 2014](${WHITEHEAD_URL})). Conversion: cholesterol mg/dL ≈ mmol/L × ${LDL_MMOL_DIVISOR}.`,
+    `Oats contain a gel-forming soluble fiber called **beta-glucan**. At **${BETA_GLUCAN_G} g or more** of oat beta-glucan a day, two meta-analyses found about **7 to 10 mg/dL** lower LDL: **${HO_MMOL} mmol/L (about ${HO_MG} mg/dL)** in [Ho et al., Br J Nutr 2016](${HO_OATS_URL}) and **${WHITEHEAD_MMOL} mmol/L (about ${WHITEHEAD_MG} mg/dL)** in [Whitehead et al., Am J Clin Nutr 2014](${WHITEHEAD_URL}). Whitehead alone does not support the low end. Conversion: cholesterol mg/dL ≈ mmol/L × ${LDL_MMOL_DIVISOR}.`,
     `Total dietary fiber on a cereal box is a different number. It can include wheat bran or other added fiber. The European Food Safety Authority authorized a cholesterol claim for oat beta-glucan at **3 g a day** ([EFSA 2010](${EFSA_OATS_URL})). The [${GUIDELINE_SHORT}](${GUIDELINE_URL}) still treats food pattern as part of lipid care. Number look-up: [the LDL page](/ldl).`,
   ],
   blocks: [
@@ -72,16 +74,17 @@ export const doYourOats: GuideSpec = {
       type: "chart",
       title: "The 3 g trial target",
       id: "oats-chart",
-      lede: "LDL change in the Whitehead review versus no extra oat beta-glucan.",
+      lede: "LDL change in two oat beta-glucan meta-analyses versus no extra oat beta-glucan.",
       chart: {
-        aria: `Bar chart of LDL drop: 0 milligrams per deciliter with no extra oat beta-glucan, ${LDL_MG} milligrams per deciliter at 3 grams a day.`,
+        aria: `Bar chart of LDL drop: 0 milligrams per deciliter with no extra oat beta-glucan, ${HO_MG} milligrams per deciliter in Ho 2016, ${WHITEHEAD_MG} milligrams per deciliter in Whitehead 2014.`,
         unit: "mg/dL LDL (review average)",
         max: 14,
         bars: [
           { label: "No extra β-glucan", value: 0, display: "0" },
-          { label: `≥${BETA_GLUCAN_G} g a day`, value: LDL_MG, display: String(LDL_MG) },
+          { label: "Ho 2016", value: HO_MG, display: String(HO_MG) },
+          { label: "Whitehead 2014", value: WHITEHEAD_MG, display: String(WHITEHEAD_MG) },
         ],
-        footnote: `[Whitehead et al., 2014](${WHITEHEAD_URL}): ${LDL_MMOL} mmol/L × ${LDL_MMOL_DIVISOR} ≈ ${LDL_MG} mg/dL.`,
+        footnote: `[Ho et al., 2016](${HO_OATS_URL}): ${HO_MMOL} mmol/L × ${LDL_MMOL_DIVISOR} ≈ ${HO_MG} mg/dL. [Whitehead et al., 2014](${WHITEHEAD_URL}): ${WHITEHEAD_MMOL} mmol/L × ${LDL_MMOL_DIVISOR} ≈ ${WHITEHEAD_MG} mg/dL. The 2026 guideline estimates under 5 mg/dL from three daily servings of oatmeal.`,
       },
     },
     {
@@ -100,14 +103,15 @@ export const doYourOats: GuideSpec = {
       title: "Challenges that work on this gap",
       id: "oats-challenges",
       items: [
-        { slug: "oats-every-morning", name: "Oats for Lower LDL", trials: "about 10 mg/dL · Whitehead et al., 2014" },
-        { slug: "psyllium-10g-a-day", name: "Psyllium Husk Challenge", trials: "about 13 mg/dL · Jovanovski et al., 2018" },
+        { slug: "oats-every-morning", name: "Eat More Oats or Barley", trials: "7–10 mg/dL at ≥3 g oat beta-glucan/day · Ho 2016 and Whitehead 2014" },
+        { slug: "psyllium-10g-a-day", name: "Psyllium Husk 5-10 Grams", trials: "about 13 mg/dL at about 10 g/day · Jovanovski et al., 2018" },
         { slug: "add-a-scoop-of-beans", name: "Add a Scoop of Beans", trials: "about 7 mg/dL · Ha et al., 2014" },
       ],
     },
   ],
   sources: [
     { label: `${GUIDELINE_FULL}, Circulation 2026`, url: GUIDELINE_URL },
+    { label: "Ho et al., Oat beta-glucan and LDL, Br J Nutr 2016", url: HO_OATS_URL },
     { label: "Whitehead et al., Oat beta-glucan and cholesterol, Am J Clin Nutr 2014", url: WHITEHEAD_URL },
     { label: "European Food Safety Authority, oat beta-glucan and blood cholesterol, 2010", url: EFSA_OATS_URL },
   ],

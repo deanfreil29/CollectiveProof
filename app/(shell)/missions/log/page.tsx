@@ -6,8 +6,13 @@ import { LogDesk } from "@/components/log-desk";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
 import { loadMissionHome } from "@/lib/missions/load";
+import { shareMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Log numbers" };
+export const metadata: Metadata = shareMeta(
+  "Log numbers",
+  "Log blood pressure and cholesterol readings on Collective Proof.",
+  { path: "/missions/log" },
+);
 
 export default async function LogPage() {
   const session = await getSessionState();

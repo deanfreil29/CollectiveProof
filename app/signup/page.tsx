@@ -5,8 +5,13 @@ import { SignupForm } from "@/components/signup-form";
 import { MissingProfile, UnavailableScreen } from "@/components/status-screens";
 import { signupFeedback } from "@/lib/auth/feedback";
 import { getSessionState, redirectFor } from "@/lib/auth/session";
+import { shareMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Create account", robots: { index: false, follow: false } };
+export const metadata: Metadata = shareMeta(
+  "Create account",
+  "Create a Collective Proof account to start challenges and save readings.",
+  { path: "/signup", robots: { index: false, follow: false } },
+);
 
 export default async function SignupPage({
   searchParams,

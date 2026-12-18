@@ -28,8 +28,9 @@ export function CookieNotice() {
   return (
     <aside className="cookie-notice" aria-label="Cookies and tracking">
       <p>
-        This site uses a sign-in cookie to keep you logged in. We do not track you across other sites, and we do
-        not use advertising cookies. <Link href="/privacy">Privacy Policy</Link>
+        This site uses a sign-in cookie to keep you logged in. A cookieless Cloudflare beacon may record which
+        pages are opened, without your LDL or blood-pressure numbers. We do not track you across other sites, and
+        we do not use advertising cookies. <Link href="/privacy">Privacy Policy</Link>
       </p>
       <button
         type="button"

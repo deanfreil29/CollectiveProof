@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import { DeskState, ProductEditor } from "@/components/admin-desk";
 import { loadStaff } from "@/lib/admin/load";
 
-export const metadata: Metadata = { title: "Affiliate products" };
+import { shareMeta } from "@/lib/seo";
+
+export const metadata: Metadata = shareMeta("Affiliate products", "Collective Proof admin: affiliate products.");
 
 type Product = {
   id: string;

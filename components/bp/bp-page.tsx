@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { BpCuffGraphic, BpSnapshotGraphic, OfficeHomeGraphic, OrganGraphic } from "@/components/bp/bp-graphics";
 import { BandScale } from "@/components/ldl/band-scale";
 import { BellCurve } from "@/components/ldl/ldl-graphics";
+import { RecommendedChallenge } from "@/components/learn/recommended-challenge";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import {
   AHA_CRISIS_URL,
@@ -50,6 +51,8 @@ import {
   type BpHub,
 } from "@/lib/bp/evidence";
 import type { BpCohort } from "@/lib/bp/cohort";
+import { isLinkableChallenge } from "@/lib/missions/live";
+import { challengeName } from "@/lib/missions/names";
 
 const LINKED_PHRASES: { text: string; href: string }[] = [
   { text: GUIDELINE_SHORT, href: GUIDELINE_URL },
@@ -142,7 +145,10 @@ export function BpValuePage({
       : GOALS.map((goal) => ({ goal, who: GOAL_WHO[goal], result: "—" }));
   const lifestyle = value != null ? bpLifestyleSummary(value) : null;
   const longer = value != null ? bpLongerMatters(value) : null;
-  const challenges = value != null ? bpChallengesFor(value) : BP_CHALLENGES;
+  const challenges = (value != null ? bpChallengesFor(value) : BP_CHALLENGES).filter((challenge) =>
+    isLinkableChallenge(challenge.slug),
+  );
+  const recommended = value != null ? challenges[0] ?? null : null;
   const nearby = value != null ? bpNearbyValues(value) : [];
   const severe =
     hub != null && (hub.bandId === "severe" || (value != null && value > 180) || (dbp != null && dbp > 120));
@@ -232,6 +238,7 @@ export function BpValuePage({
             category.
           </p>
         ) : null}
+        {severe ? urgent : null}
         <BandScale
           value={value ?? undefined}
           currentId={hub?.bandId}
@@ -240,8 +247,10 @@ export function BpValuePage({
           position={bpScalePosition}
         />
         {compare}
-        {severe ? urgent : null}
         {value == null ? urgent : null}
+        {recommended ? (
+          <RecommendedChallenge slug={recommended.slug} name={recommended.name} trials={recommended.trials} />
+        ) : null}
         <section aria-labelledby="bp-means-title">
           <h2 id="bp-means-title">{value != null ? `What a top number of ${value} means` : "What blood pressure numbers mean"}</h2>
           <p>
@@ -476,7 +485,7 @@ export function BpValuePage({
         <div className="ldl-challenges">
           {challenges.map((challenge) => (
             <Link key={challenge.slug} className="ldl-challenge card" href={`/missions/${challenge.slug}`}>
-              <strong>{challenge.name}</strong>
+              <strong>{challengeName(challenge.name, challenge.slug)}</strong>
               <span>Trials: {challenge.trials}</span>
             </Link>
           ))}

@@ -1,3 +1,4 @@
+import { catalogCard, challengeEffect } from "../evidence/effects.ts";
 import { challengeBrief, type ChallengeBrief } from "./briefs.ts";
 
 export const SCIENCE_BACKED_LABEL = "Science outcome";
@@ -24,13 +25,33 @@ export type CatalogOutcome = {
 };
 
 export function catalogOutcomeParts(slug: string, target: string): CatalogOutcome | null {
-  const raw = scienceBackedChange(slug);
+  const effect = challengeEffect(slug);
 
-  if (!raw) {
+  if (effect && effect.card === null) {
     return null;
   }
 
-  return formatCatalogOutcome(raw, target);
+  const shared = catalogCard(slug);
+  const raw = effect?.proof ?? parsedScienceChange(slug);
+  const lipid = lipidTargets.has(target);
+  const cardIsBp = Boolean(shared && (shared.metric === "SBP" || /mmHg/i.test(shared.amount)));
+  const cardIsLipid = Boolean(
+    shared && (shared.metric === "LDL" || shared.metric === "TG" || /LDL|TG|mg\/dL|%/i.test(shared.amount)),
+  );
+
+  if (shared && lipid && cardIsLipid && !cardIsBp) {
+    return shared;
+  }
+
+  if (shared && !lipid && cardIsBp) {
+    return shared;
+  }
+
+  if (raw) {
+    return formatCatalogOutcome(raw, target);
+  }
+
+  return shared;
 }
 
 export function catalogOutcomeLine(slug: string, target: string) {
@@ -116,6 +137,10 @@ function compactCatalogParts(line: string): CatalogOutcome {
 }
 
 export function scienceBackedChange(slug: string) {
+  return challengeEffect(slug)?.proof ?? parsedScienceChange(slug);
+}
+
+function parsedScienceChange(slug: string) {
   const brief = challengeBrief(slug);
 
   if (!brief) {

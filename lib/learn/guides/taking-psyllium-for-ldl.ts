@@ -100,8 +100,8 @@ export const takingPsylliumForLdl: GuideSpec = {
       title: "Challenges that work on this gap",
       id: "psyllium-challenges",
       items: [
-        { slug: "psyllium-10g-a-day", name: "Psyllium Husk Challenge", trials: "about 13 mg/dL · Jovanovski et al., 2018" },
-        { slug: "oats-every-morning", name: "Oats for Lower LDL", trials: "about 10 mg/dL · Whitehead et al., 2014" },
+        { slug: "psyllium-10g-a-day", name: "Psyllium Husk 5-10 Grams", trials: "about 13 mg/dL at about 10 g/day · Jovanovski et al., 2018" },
+        { slug: "oats-every-morning", name: "Eat More Oats or Barley", trials: "7–10 mg/dL at ≥3 g oat beta-glucan/day · Ho 2016 and Whitehead 2014" },
         { slug: "try-the-portfolio-diet", name: "Try the Portfolio Diet", trials: "about 17% · Chiavaroli et al., 2018" },
       ],
     },

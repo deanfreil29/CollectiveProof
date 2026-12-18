@@ -9,7 +9,7 @@ export function MedicalDisclaimer() {
   return (
     <footer className="disclaimer">
       <p>
-        Content or community-posed information should not be used as personal medical advice. Always
+        Content or community-posted information should not be used as personal medical advice. Always
         consult your doctor prior to making any lifestyle changes or medical decisions.
       </p>
       <nav className="disclaimer-links" aria-label="Policies">

@@ -1,12 +1,28 @@
+import {
+  AEROBIC_COUNT_LINE,
+  GUIDELINE_SUPPLEMENT_NOTE,
+  HO_OATS_URL,
+  JOVANOVSKI_URL,
+  OATS_GUIDELINE_NOTE,
+  POTASSIUM_CLINICIAN_WARNING,
+  RAS_STEROL_URL,
+  SACKS_SATFAT_URL,
+  SOURCE_TITLES,
+  challengeEffect,
+  type EffectSource,
+} from "../evidence/effects.ts";
+
 export type ChallengeBrief = {
   instruction: string;
+  instructionWarning?: string;
   scienceBefore: string;
   scienceLink: string;
   scienceHref: string;
   scienceAfter: string;
   scienceAlso?: { before: string; link: string; href: string; after: string };
   scienceMore?: { before: string; link: string; href: string; after: string }[];
-  sources?: { label: string; href: string }[];
+  guidelineNote?: string;
+  sources?: EffectSource[];
   advice: string[];
   adviceImage?: { src: string; alt: string };
 };
@@ -16,6 +32,19 @@ const FITNESS_RESOURCE_TIPS = [
   "Find a gym or instructor-led class: [ClassPass](https://www.classpass.com/), [Mindbody](https://www.mindbodyonline.com/), [YMCA](https://www.ymca.org/), [Planet Fitness](https://www.planetfitness.com/), [Gold’s Gym](https://www.goldsgym.com/), gym search on [Google Maps](https://www.google.com/maps/search/gyms), and local walks on [Meetup](https://www.meetup.com/).",
   "Studios and specialty fitness: [Barry’s](https://www.barrys.com/), [F45 Training](https://f45training.com/), [Orangetheory](https://www.orangetheory.com/), [Club Pilates](https://www.clubpilates.com/), and yoga via [Yoga Alliance](https://yogaalliance.org/) or [YogaWorks](https://yogaworks.com/).",
 ];
+
+const AEROBIC_COUNTS: Pick<
+  ChallengeBrief,
+  "scienceBefore" | "scienceLink" | "scienceHref" | "scienceAfter" | "scienceMore" | "sources"
+> = {
+  scienceBefore: "This challenge ",
+  scienceLink: AEROBIC_COUNT_LINE.toLowerCase(),
+  scienceHref: "https://www.ahajournals.org/doi/10.1161/HYP.0000000000000196",
+  scienceAfter:
+    ". It does not have its own mmHg, LDL, or triglyceride figure. The 4 to 5 mmHg aerobic estimate belongs to regular moderate activity such as a daily walk or 150 minutes a week.",
+  scienceMore: [],
+  sources: challengeEffect("attend-a-fitness-class-once-a-week")?.sources,
+};
 
 const AEROBIC_SCIENCE: Pick<
   ChallengeBrief,
@@ -124,7 +153,7 @@ const briefs: Record<string, ChallengeBrief> = {
     scienceBefore: "A small daily handful of tree nuts is linked with ",
     scienceLink: "about 5 mg/dL",
     scienceHref: "https://pubmed.ncbi.nlm.nih.gov/26561616/",
-    scienceAfter: " lower LDL. Pooled trials of tree nuts showed about 4.8 mg/dL.",
+    scienceAfter: " lower LDL per 1 oz (28 g) a day. Pooled trials of tree nuts showed about 4.8 mg/dL.",
     sources: [
       {
         label: "ACC/AHA cholesterol guideline, 2026",
@@ -157,6 +186,7 @@ const briefs: Record<string, ChallengeBrief> = {
       href: "https://pubmed.ncbi.nlm.nih.gov/33143083/",
       after: " lower LDL. Trial ranges are roughly 0.7 to 2 mmHg for blood pressure and about 3 to 13.5 mg/dL for LDL.",
     },
+    sources: challengeEffect("mediterranean-diet")?.sources,
     advice: [
       "This is a pattern of everyday meals, not a special product. Vegetables, fruit, beans, lentils, and whole grains such as oats, brown rice, or whole-wheat bread make up most of the plate.",
       "Olive oil is the usual fat, in place of butter, for the pan and for vegetables.",
@@ -169,20 +199,13 @@ const briefs: Record<string, ChallengeBrief> = {
     instruction:
       "Eat oatmeal, oat bran, or barley every day. A common breakfast is about ½ cup dry rolled oats (about 40 g) cooked with water or a nut-based milk — that usually supplies about 1.5–2 g of oat beta-glucan. Guidance often aims for about 3 g across the day, so have a second oat serving later or use oat bran (about ⅓ cup dry is denser in beta-glucan).",
     scienceBefore:
-      "The soluble fiber in oats (beta-glucan) helps your body clear some cholesterol from the blood. About three oat servings a day (roughly 3 g beta-glucan) are linked with ",
-    scienceLink: "about 5 mg/dL",
-    scienceHref: "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001423",
-    scienceAfter: " lower LDL (often under 5 mg/dL in guideline summaries).",
-    sources: [
-      {
-        label: "ACC/AHA cholesterol guideline, 2026",
-        href: "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001423",
-      },
-      {
-        label: "Functional foods review, 2017",
-        href: "https://doi.org/10.1038/nrendo.2016.210",
-      },
-    ],
+      "The soluble fiber in oats (beta-glucan) helps your body clear some cholesterol from the blood. About 3 g or more of oat beta-glucan a day is linked with ",
+    scienceLink: "7 to 10 mg/dL",
+    scienceHref: HO_OATS_URL,
+    scienceAfter:
+      " lower LDL. Ho 2016 found 0.19 mmol/L (about 7 mg/dL) at a median 3.5 g/day; Whitehead 2014 found 0.25 mmol/L (about 10 mg/dL) at 3 g or more a day.",
+    guidelineNote: OATS_GUIDELINE_NOTE,
+    sources: challengeEffect("oats-every-morning")?.sources,
     advice: [
       "Cook about ½ cup dry rolled oats for breakfast, or stir oat bran into yogurt or soup. Barley works the same way at lunch or dinner.",
       "Weigh a dry serving once, then mark the fill line on a scoop so the next bowls match without measuring again.",
@@ -192,19 +215,11 @@ const briefs: Record<string, ChallengeBrief> = {
     instruction:
       "Cook with olive oil or canola oil instead of butter, lard, coconut oil, or palm oil. For a swap, a common amount is about 1 tablespoon of oil in place of a similar spoonful of butter.",
     scienceBefore: "Replacing those saturated fats with olive or canola oil is associated with ",
-    scienceLink: "about 5 to 10 mg/dL",
-    scienceHref: "https://pubmed.ncbi.nlm.nih.gov/41824590/",
-    scienceAfter: " lower LDL when the swap is consistent. The drop is larger as more saturated fat is replaced.",
-    sources: [
-      {
-        label: "ACC/AHA cholesterol guideline, 2026",
-        href: "https://pubmed.ncbi.nlm.nih.gov/41824590/",
-      },
-      {
-        label: "JACC commentary on supplements and LDL, 2023",
-        href: "https://pubmed.ncbi.nlm.nih.gov/36599607/",
-      },
-    ],
+    scienceLink: "about 7 mg/dL",
+    scienceHref: SACKS_SATFAT_URL,
+    scienceAfter:
+      " lower LDL when saturated fat falls from about 12% to 7% of calories. That is the swap this challenge is built on.",
+    sources: challengeEffect("olive-oil-for-butter")?.sources,
     advice: [
       "Use about 1 tablespoon of the oil in the pan, on toast, or over cooked vegetables. Swap the amount you already use, rather than adding oil on top.",
       "Pick one meal you repeat, such as eggs for breakfast, so you practice the swap most days.",
@@ -215,20 +230,12 @@ const briefs: Record<string, ChallengeBrief> = {
       "Aim for about 2 g of plant sterols or stanols a day with meals. Ordinary fruits, vegetables, and nuts only supply tiny amounts, so use fortified foods labeled with plant sterols or stanols — spreads, yogurts, yogurt drinks, or juices. One gram is 1,000 mg. Typical labeled servings: about 0.5–1 g per tablespoon of fortified spread (often about 2–4 tablespoons across the day), about 2 g in one fortified yogurt drink bottle, or about 1 g per cup of fortified juice (two cups). Add the labeled amounts until you reach about 2 g.",
     scienceBefore:
       "Plant sterols block some cholesterol from food from getting into your blood. About 2 grams a day is linked with ",
-    scienceLink: "about 10%",
-    scienceHref: "https://doi.org/10.1038/nrendo.2016.210",
+    scienceLink: "about 8%",
+    scienceHref: RAS_STEROL_URL,
     scienceAfter:
-      " lower LDL (typical range about 5% to 15%). That drop can add to what a cholesterol medicine already does — keep taking prescribed medicine.",
-    sources: [
-      {
-        label: "Functional foods review, 2017",
-        href: "https://doi.org/10.1038/nrendo.2016.210",
-      },
-      {
-        label: "National Lipid Association nutrition guidance, 2023",
-        href: "https://linkinghub.elsevier.com/retrieve/pii/S1933-2874(23)00185-X",
-      },
-    ],
+      " lower LDL. That drop can add to what a cholesterol medicine already does — keep taking prescribed medicine.",
+    guidelineNote: GUIDELINE_SUPPLEMENT_NOTE,
+    sources: challengeEffect("plant-sterols-2g-a-day")?.sources,
     advice: [
       "Shop the margarine/spread aisle and the dairy case for packs that say “plant sterols” or “plant stanols” on the front, then check the Nutrition Facts for grams (or mg) per serving. One gram is 1,000 mg. If one serving lists 1 g, two servings make about 2 g; a 400 mg serving is under half a gram.",
       "Eat or drink the fortified food with a meal, not alone. A single yogurt-drink bottle that lists about 2 g covers the day; otherwise split spread or juice across breakfast and dinner until the label math adds up to about 2 g.",
@@ -238,20 +245,12 @@ const briefs: Record<string, ChallengeBrief> = {
     instruction:
       "Take psyllium fiber every day with a full glass of water (at least 8 ounces). A common daily amount is about 5 to 10 grams of psyllium husk; a common starting amount is about 3.4 grams (often one rounded teaspoon of plain husk powder, or one labeled scoop of a flavored mix) at breakfast.",
     scienceBefore:
-      "Psyllium is a gel-forming fiber that helps pull some cholesterol out of the body. About 5 to 10 grams a day is linked with ",
-    scienceLink: "about 6%",
-    scienceHref: "https://pubmed.ncbi.nlm.nih.gov/36599607/",
-    scienceAfter: " lower LDL (typical range about 4% to 8%).",
-    sources: [
-      {
-        label: "JACC commentary on supplements and LDL, 2023",
-        href: "https://pubmed.ncbi.nlm.nih.gov/36599607/",
-      },
-      {
-        label: "National Lipid Association nutrition guidance, 2023",
-        href: "https://linkinghub.elsevier.com/retrieve/pii/S1933-2874(23)00185-X",
-      },
-    ],
+      "Psyllium is a gel-forming fiber that helps pull some cholesterol out of the body. About 10 grams a day is linked with ",
+    scienceLink: "about 13 mg/dL",
+    scienceHref: JOVANOVSKI_URL,
+    scienceAfter: " lower LDL. This challenge uses 5 to 10 grams a day; the trial average is about 10 g.",
+    guidelineNote: GUIDELINE_SUPPLEMENT_NOTE,
+    sources: challengeEffect("psyllium-10g-a-day")?.sources,
     advice: [
       "A full glass is at least 8 ounces. Stir the psyllium in and drink it right away. Work up to about 10 grams a day: start with 3.4 grams at breakfast, then add a lunch dose and a dinner dose after a few comfortable days.",
       "Separate psyllium from oral medications by about 2 hours.",
@@ -263,17 +262,9 @@ const briefs: Record<string, ChallengeBrief> = {
     scienceBefore: "About 6 cups a day of unfiltered coffee is associated with ",
     scienceLink: "about 18 mg/dL",
     scienceHref: "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001454",
-    scienceAfter: " higher LDL than paper-filtered coffee. The cited summary was about 17.8 mg/dL.",
-    sources: [
-      {
-        label: "AHA caffeine statement, 2026",
-        href: "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001454",
-      },
-      {
-        label: "Coffee, caffeine, and health, 2020",
-        href: "https://www.nejm.org/doi/full/10.1056/NEJMra1816604",
-      },
-    ],
+    scienceAfter:
+      " higher LDL than paper-filtered coffee if you switch from about 6 cups/day unfiltered. The cited summary was about 17.8 mg/dL.",
+    sources: challengeEffect("switch-to-filtered-coffee")?.sources,
     advice: [
       "Use a paper-lined drip machine, a pour-over cone, or instant coffee. You can also pour finished French press coffee through a paper-lined cone.",
       "At a café, order drip, pour-over, or cold brew. Skip espresso, Americano, and French press.",
@@ -378,6 +369,7 @@ const briefs: Record<string, ChallengeBrief> = {
     scienceLink: "about 1 to 2 mmHg",
     scienceHref: "https://pubmed.ncbi.nlm.nih.gov/29253389/",
     scienceAfter: " lower blood pressure. Trial range was about 0 to 2.3 mmHg.",
+    sources: challengeEffect("take-an-alcohol-break")?.sources,
     advice: [
       "If you drink heavily most days or have felt shaky or sweaty when alcohol wears off, get medical advice before trying an alcohol-free day.",
       "At the time you would usually pour a drink, pour something you enjoy, such as iced tea with lemon or a drink labeled 0.0% alcohol.",
@@ -385,6 +377,7 @@ const briefs: Record<string, ChallengeBrief> = {
   },
   "switch-your-cooking-salt": {
     instruction: "Replace regular table salt with a potassium-enriched salt substitute.",
+    instructionWarning: POTASSIUM_CLINICIAN_WARNING,
     scienceBefore: "Potassium-enriched salt is associated with ",
     scienceLink: "about 5 mmHg",
     scienceHref: "https://linkinghub.elsevier.com/retrieve/pii/S0735-1097(25)06480-0",
@@ -442,10 +435,13 @@ const briefs: Record<string, ChallengeBrief> = {
   "try-the-portfolio-diet": {
     instruction:
       "Each day, aim for about 45 g of nuts (a generous handful or two small handfuls), about 45 g of plant protein such as soy or beans (for example roughly ½ cup tofu plus beans across meals), about 20 g of gel-forming fiber from oats, barley, beans, or psyllium, and about 2 g of plant sterols from fortified spreads, yogurts, yogurt drinks, or juices labeled with plant sterols or stanols (add labeled amounts until you reach about 2 g).",
-    scienceBefore: "The Portfolio diet is associated with ",
-    scienceLink: "about 25 to 30 mg/dL",
+    scienceBefore:
+      "The Portfolio diet, added to a low-saturated-fat diet in people with high cholesterol, is associated with ",
+    scienceLink: "about 17%",
     scienceHref: "https://pubmed.ncbi.nlm.nih.gov/29807048/",
-    scienceAfter: " lower LDL (trial range about 22 to 34 mg/dL).",
+    scienceAfter:
+      " lower LDL. That is the same result as 0.73 mmol/L (about 28 mg/dL) in the same paper.",
+    sources: challengeEffect("try-the-portfolio-diet")?.sources,
     advice: [
       "Split unsalted nuts between a snack and a meal. For plant protein, try soy or beans. Build the fiber with oats, beans, barley, or psyllium, and use a fortified food for the plant sterols.",
       "If you already do the oat or bean challenge, count those foods toward today's targets. Use these foods to replace butter or fatty meat.",
@@ -559,7 +555,7 @@ const briefs: Record<string, ChallengeBrief> = {
     scienceLink: "about 5 to 8 mg/dL",
     scienceHref: "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001423",
     scienceAfter:
-      " lower LDL. Soy is also one part of the Portfolio pattern; the combined pattern is associated with about 26 mg/dL lower LDL.",
+      " lower LDL. Soy is also one part of the Portfolio pattern; the combined pattern is associated with about 17% (0.73 mmol/L, about 28 mg/dL) lower LDL.",
     sources: [
       {
         label: "ACC/AHA cholesterol guideline, 2026",
@@ -568,12 +564,13 @@ const briefs: Record<string, ChallengeBrief> = {
     ],
     advice: [
       "One serving can be about ½ cup of tofu, a cup of edamame, or a cup of soy milk. Use it where you would have had meat or dairy.",
-      "The about 26 mg/dL figure is for the whole Portfolio pattern, not for soy by itself. Nuts, viscous fiber, and plant sterols are the other parts.",
+      "The about 17% figure is for the whole Portfolio pattern, not for soy by itself. Nuts, viscous fiber, and plant sterols are the other parts.",
     ],
   },
   "potassium-rich-foods": {
     instruction:
       "Eat potassium-rich foods every day, such as beans, leafy greens, potatoes, bananas, or yogurt. Common servings include one medium banana, about 1 cup cooked beans or yogurt, one medium potato, or about 1 cup cooked leafy greens.",
+    instructionWarning: POTASSIUM_CLINICIAN_WARNING,
     scienceBefore: "More potassium from food is associated with ",
     scienceLink: "about 2.4 mmHg",
     scienceHref: "https://linkinghub.elsevier.com/retrieve/pii/S0735-1097(25)06480-0",
@@ -595,10 +592,11 @@ const briefs: Record<string, ChallengeBrief> = {
   },
   "daily-meditation": {
     instruction: "Meditate every day. Transcendental meditation has the strongest evidence.",
-    scienceBefore: "Daily meditation is associated with ",
-    scienceLink: "about 4 to 5 mmHg",
+    scienceBefore: "The blood pressure guideline's roughly ",
+    scienceLink: "5 mmHg",
     scienceHref: "https://linkinghub.elsevier.com/retrieve/pii/S0735-1097(25)06480-0",
-    scienceAfter: " lower blood pressure for transcendental meditation in several trials, as an addition to the other steps.",
+    scienceAfter:
+      " lower blood pressure applies to transcendental meditation only, not to meditation in general. It is an addition to the other steps.",
     sources: [
       {
         label: "AHA/ACC blood pressure guideline, 2025",
@@ -639,10 +637,11 @@ const briefs: Record<string, ChallengeBrief> = {
   },
   "yoga-or-tai-chi": {
     instruction: "Do yoga or tai chi several times a week.",
-    scienceBefore: "Yoga or tai chi is associated with ",
-    scienceLink: "about 4 to 5 mmHg",
+    scienceBefore: "A 2024 network meta-analysis of non-drug approaches for high blood pressure ranked ",
+    scienceLink: "lifestyle plus tai chi",
     scienceHref: "https://doi.org/10.1186/s13643-024-02744-5",
-    scienceAfter: " lower blood pressure. In one comparison, tai chi plus other lifestyle changes ranked highest.",
+    scienceAfter:
+      " highest versus usual care (21.75 mm Hg systolic). Tai chi alone was 9.73 mm Hg. Yoga was included among other interventions. That paper does not state a 4 to 5 mmHg class average for yoga or tai chi, so this challenge does not show an mmHg on the card.",
     sources: [
       {
         label: "Network meta-analysis of lifestyle approaches, 2024",
@@ -787,10 +786,7 @@ const briefs: Record<string, ChallengeBrief> = {
   "attend-a-fitness-class-once-a-week": {
     instruction:
       "Attend one instructor-led fitness class this week (studio, gym, community center, or virtual). Confirm the booking, go, or make up another class before the week ends, and log the class and minutes.",
-    ...AEROBIC_SCIENCE,
-    scienceAfter:
-      " lower blood pressure, and a weekly class is one structured way to keep that habit. Expect about 3 to 4 mg/dL lower LDL and about 4 to 12 mg/dL lower triglycerides when weekly activity stays consistent.",
-    scienceMore: [],
+    ...AEROBIC_COUNTS,
     advice: [
       "Beginner, senior, or low-impact classes count. Put the class on your calendar and set a reminder the day before.",
       "Use the dashboard Near you tile when you want local class listings.",
@@ -810,10 +806,7 @@ const briefs: Record<string, ChallengeBrief> = {
   "complete-a-5k": {
     instruction:
       "Follow today’s plan type (easy run/walk, rest, or optional quality or longer day), check in with distance or time, and complete a 5K on race day or an equivalent timed 5K.",
-    ...AEROBIC_SCIENCE,
-    scienceAfter:
-      " lower blood pressure, when training builds a steady aerobic habit. The race is the milestone; weekly minutes drive about 3 to 4 mg/dL lower LDL and about 4 to 12 mg/dL lower triglycerides over time.",
-    scienceMore: [],
+    ...AEROBIC_COUNTS,
     advice: [
       "A first 5K can be run/walk. Pick a race date about 6 to 8 weeks out, or time 5 kilometers on a known route.",
       "Use the dashboard Near you tile for local race listings when helpful.",
@@ -823,10 +816,7 @@ const briefs: Record<string, ChallengeBrief> = {
   "complete-a-10k": {
     instruction:
       "Follow today’s plan type (easy day, rest, or one longer effort), check in with distance or time, and complete a 10K on race day or an equivalent timed 10K.",
-    ...AEROBIC_SCIENCE,
-    scienceAfter:
-      " lower blood pressure, when weekly aerobic volume rises. Expect about 3 to 4 mg/dL lower LDL and about 4 to 12 mg/dL lower triglycerides when progressed sensibly.",
-    scienceMore: [],
+    ...AEROBIC_COUNTS,
     advice: [
       "Build from a comfortable 5K base when you can. Keep most miles easy. Plan about 8 to 12 weeks to race day if you are stepping up.",
       "Use Near you for local events when helpful.",
@@ -836,10 +826,7 @@ const briefs: Record<string, ChallengeBrief> = {
   "complete-a-half-marathon": {
     instruction:
       "Check in on today’s key day type (long day, easy day, rest, or optional quality), log planned versus done, and finish a half marathon in race week after a taper.",
-    ...AEROBIC_SCIENCE,
-    scienceAfter:
-      " lower blood pressure, when endurance training raises weekly minutes well above the guideline minimum. Expect about 3 to 4 mg/dL lower LDL and about 4 to 12 mg/dL lower triglycerides when progressed sensibly.",
-    scienceMore: [],
+    ...AEROBIC_COUNTS,
     advice: [
       "Plan about 12 to 16 weeks to race day. Keep most days easy and protect sleep on long-week weeks.",
       "Use Near you for local halves when helpful.",
@@ -849,10 +836,7 @@ const briefs: Record<string, ChallengeBrief> = {
   "complete-a-marathon": {
     instruction:
       "Check in on today’s plan type (long, easy, rest, or optional quality), favor consistency over hard prescriptions, and complete a marathon in race week after a taper.",
-    ...AEROBIC_SCIENCE,
-    scienceAfter:
-      " lower blood pressure, when high aerobic volume is progressed carefully. Expect about 3 to 4 mg/dL lower LDL and about 4 to 12 mg/dL lower triglycerides. This challenge is habit and milestone check-in only.",
-    scienceMore: [],
+    ...AEROBIC_COUNTS,
     advice: [
       "Plan about 16 to 20 or more weeks to race day. Build from a solid half-marathon base when you can.",
       "Use Near you for local marathons when helpful.",
@@ -862,10 +846,7 @@ const briefs: Record<string, ChallengeBrief> = {
   "sign-up-and-finish-a-race": {
     instruction:
       "Confirm your race signup and date, follow today’s plan type (easy day, rest, or optional longer or quality day), check in with distance or time, and finish the race in race week after a taper.",
-    ...AEROBIC_SCIENCE,
-    scienceAfter:
-      " lower blood pressure, when a race date keeps training consistent. Expect about 3 to 4 mg/dL lower LDL and about 4 to 12 mg/dL lower triglycerides over time.",
-    scienceMore: [],
+    ...AEROBIC_COUNTS,
     advice: [
       "Pick a distance that fits your current base — a fun run, 5K, or longer. Put the race date on your calendar.",
       "Use the dashboard Near you tile for local race listings when helpful.",
@@ -875,10 +856,7 @@ const briefs: Record<string, ChallengeBrief> = {
   "finish-a-charity-walk-5-10-miles": {
     instruction:
       "Follow today’s plan type (easy walk, rest, or a longer practice day), check in with miles or minutes, and finish a charity walk of about 5 to 10 miles in event week after a taper.",
-    ...AEROBIC_SCIENCE,
-    scienceAfter:
-      " lower blood pressure, when longer walks build aerobic minutes. Expect about 3 to 4 mg/dL lower LDL and about 4 to 12 mg/dL lower triglycerides over time.",
-    scienceMore: [],
+    ...AEROBIC_COUNTS,
     advice: [
       "Pick a cause and date you care about. Build distance gradually with one longer walk each week.",
       "Use the dashboard Near you tile for local walk listings when helpful.",
@@ -888,7 +866,51 @@ const briefs: Record<string, ChallengeBrief> = {
 };
 
 export function challengeBrief(slug: string) {
-  return briefs[slug] ?? null;
+  const brief = briefs[slug];
+
+  if (!brief) {
+    return null;
+  }
+
+  const effect = challengeEffect(slug);
+  const sources = mergeSources(brief, effect);
+
+  return {
+    ...brief,
+    sources,
+    guidelineNote: brief.guidelineNote ?? effect?.guidelineNote,
+  };
+}
+
+function mergeSources(brief: ChallengeBrief, effect: ReturnType<typeof challengeEffect>): EffectSource[] {
+  const hrefs = new Map<string, EffectSource>();
+
+  for (const source of [...(brief.sources ?? []), ...(effect?.sources ?? [])]) {
+    const prev = hrefs.get(source.href);
+    hrefs.set(source.href, {
+      label: source.label || prev?.label || source.href,
+      href: source.href,
+      title: source.title ?? prev?.title ?? SOURCE_TITLES[source.href] ?? null,
+      claim: source.claim || prev?.claim || "",
+    });
+  }
+
+  const scienceHrefs = [brief.scienceHref, brief.scienceAlso?.href, ...(brief.scienceMore ?? []).map((item) => item.href)];
+
+  for (const href of scienceHrefs) {
+    if (!href || hrefs.has(href)) {
+      continue;
+    }
+
+    hrefs.set(href, {
+      label: href,
+      href,
+      title: null,
+      claim: "linked from the Science tab",
+    });
+  }
+
+  return [...hrefs.values()];
 }
 
 export function challengeSlugs() {

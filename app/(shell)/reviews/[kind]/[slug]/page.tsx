@@ -17,6 +17,7 @@ import { outcomeSummary } from "@/lib/reviews/outcome";
 import { publishScienceScore } from "@/lib/missions/science-grades";
 import { conditionNames, gaugesFor, outcomeNote } from "@/lib/reviews/present";
 import { categoryLabel } from "@/lib/reviews/types";
+import { shareMeta } from "@/lib/seo";
 import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 
 export async function generateMetadata({
@@ -26,10 +27,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { kind, slug } = await params;
   const loaded = await loadReviewPage(kind, slug);
+  const name = loaded.page?.item.name ?? "Review";
 
-  return {
-    title: loaded.page?.item.name ?? "Review",
-  };
+  return shareMeta(name, `${name} on the Collective Proof Proof Board.`, {
+    path: `/reviews/${kind}/${slug}`,
+  });
 }
 
 export default async function ReviewItemPage({

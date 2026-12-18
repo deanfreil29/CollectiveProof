@@ -93,7 +93,7 @@ export const scoopOfBeans: GuideSpec = {
       id: "beans-challenges",
       items: [
         { slug: "add-a-scoop-of-beans", name: "Add a Scoop of Beans", trials: "about 7 mg/dL · Ha et al., 2014" },
-        { slug: "oats-every-morning", name: "Oats for Lower LDL", trials: "about 10 mg/dL · Whitehead et al., 2014" },
+        { slug: "oats-every-morning", name: "Eat More Oats or Barley", trials: "7–10 mg/dL at ≥3 g oat beta-glucan/day · Ho 2016 and Whitehead 2014" },
         { slug: "one-serving-of-soy", name: "Eat More Soy", trials: "soy protein · Harland and Haffner, 2008" },
       ],
     },

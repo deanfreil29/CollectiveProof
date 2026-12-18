@@ -4,6 +4,7 @@ import Script from "next/script";
 
 import { CookieNotice } from "@/components/cookie-notice";
 import { PwaRegister } from "@/components/pwa-register";
+import { webAnalyticsToken } from "@/lib/analytics/token";
 import { publicRobots, siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -56,12 +57,22 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const cfBeaconToken = webAnalyticsToken();
+
   return (
     <html lang="en" className={`${inter.variable} h-full`} suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col bg-canvas font-sans text-ink antialiased">
         <Script id="cp-text-size" strategy="beforeInteractive">
           {`(function(){try{var s=localStorage.getItem("cp-text-size");if(s==="small"||s==="medium"||s==="large")document.documentElement.setAttribute("data-text-size",s);}catch(e){}})();`}
         </Script>
+        {cfBeaconToken ? (
+          <>
+            <Script id="cp-cf-token" strategy="beforeInteractive">
+              {`window.__CP_CF_BEACON=${JSON.stringify(cfBeaconToken)};`}
+            </Script>
+            <Script id="cp-web-analytics" src="/cp-web-analytics.js" strategy="beforeInteractive" />
+          </>
+        ) : null}
         <a className="skip-link" href="#main">
           Skip to content
         </a>

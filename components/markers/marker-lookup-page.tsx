@@ -3,6 +3,7 @@ import { getSessionState } from "@/lib/auth/session";
 import { GUIDELINE_FULL, GUIDELINE_URL, MARKER_UPDATED_ISO } from "@/lib/markers/shared";
 import type { MarkerSpec } from "@/lib/markers/types";
 import { loadLastLipid } from "@/lib/readings/load-lookup";
+import { shareMeta } from "@/lib/seo";
 import { isLiveApp, siteUrl } from "@/lib/site";
 
 export async function MarkerLookupPage({ spec }: { spec: MarkerSpec }) {
@@ -35,10 +36,10 @@ export function markerMetadata(spec: MarkerSpec) {
   const index = isLiveApp();
   const site = siteUrl();
 
-  return {
-    title: { absolute: `${spec.titleGeneric} | Collective Proof` },
-    description: spec.description,
+  return shareMeta(`${spec.titleGeneric} | Collective Proof`, spec.description, {
+    path: spec.path,
+    absoluteTitle: true,
     alternates: { canonical: `${site}${spec.path}` },
     robots: { index, follow: index },
-  };
+  });
 }

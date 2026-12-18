@@ -13,18 +13,18 @@ const expected: Record<string, string> = {
   "cut-sodium": "↓5 to ↓8 mmHg",
   "handful-of-nuts-daily": "↓5 mg/dL LDL",
   "mediterranean-diet": "BP: ↓1 to ↓2 mmHg\nLDL: ↓5 to ↓10 mg/dL",
-  "oats-every-morning": "↓5 mg/dL LDL",
-  "plant-sterols-2g-a-day": "↓10% LDL",
-  "psyllium-10g-a-day": "↓6% LDL",
-  "switch-to-filtered-coffee": "↓18 mg/dL LDL",
+  "oats-every-morning": "↓7 to ↓10 mg/dL LDL",
+  "plant-sterols-2g-a-day": "↓8% LDL",
+  "psyllium-10g-a-day": "↓13 mg/dL LDL",
+  "switch-to-filtered-coffee": "↓18 mg/dL LDL if you switch from about 6 cups/day unfiltered",
   "one-serving-of-soy": "↓5 to ↓8 mg/dL LDL",
-  "olive-oil-for-butter": "↓5 to ↓10 mg/dL LDL",
-  "daily-meditation": "↓4 to ↓5 mmHg",
+  "olive-oil-for-butter": "↓7 mg/dL LDL",
+  "daily-meditation": "Transcendental meditation in the blood pressure guideline",
   "slow-breathing": "↓3 to ↓5 mmHg",
-  "yoga-or-tai-chi": "↓4 to ↓5 mmHg",
-  "attend-a-fitness-class-once-a-week": "BP: ↓4 to ↓5 mmHg\nLDL: ↓3 to ↓4 mg/dL",
-  "complete-a-5k": "BP: ↓4 to ↓5 mmHg\nLDL: ↓3 to ↓4 mg/dL",
-  "complete-a-half-marathon": "BP: ↓4 to ↓5 mmHg\nLDL: ↓3 to ↓4 mg/dL",
+  "yoga-or-tai-chi": "Yoga or tai chi as a movement practice",
+  "attend-a-fitness-class-once-a-week": "Counts toward your weekly aerobic exercise",
+  "complete-a-5k": "Counts toward your weekly aerobic exercise",
+  "complete-a-half-marathon": "Counts toward your weekly aerobic exercise",
   "quit-smoking": "Large CV risk drop",
   "wall-sits": "↓7/↓3 mmHg",
   "build-a-dash-plate": "BP: ↓5.5/↓3.0 mmHg\nLDL: ↓4 mg/dL",
@@ -77,8 +77,16 @@ assert.equal(catalogOutcomeLine("30-minute-daily-walk", "blood_pressure"), "SBP 
 assert.equal(catalogOutcomeLine("30-minute-daily-walk", "ldl"), "LDL ↓ 3–4 mg/dL");
 assert.equal(catalogOutcomeLine("cut-sodium", "blood_pressure"), "SBP ↓ 5–8 mmHg");
 assert.equal(catalogOutcomeLine("wall-sits", "blood_pressure"), "SBP ↓ 7 mmHg");
-assert.equal(catalogOutcomeLine("oats-every-morning", "ldl"), "LDL ↓ 5 mg/dL");
-assert.equal(catalogOutcomeLine("plant-sterols-2g-a-day", "ldl"), "LDL ↓ 10%");
+assert.equal(catalogOutcomeLine("oats-every-morning", "ldl"), "LDL ↓ 7–10 mg/dL at 3 g or more oat beta-glucan/day");
+assert.equal(catalogOutcomeLine("plant-sterols-2g-a-day", "ldl"), "LDL ↓ 8% at 2 g/day");
+assert.equal(catalogOutcomeLine("psyllium-10g-a-day", "ldl"), "LDL ↓ 13 mg/dL at about 10 g/day");
+assert.equal(
+  catalogOutcomeLine("switch-to-filtered-coffee", "ldl"),
+  "18 mg/dL lower LDL if you switch from about 6 cups/day unfiltered",
+);
+assert.equal(catalogOutcomeLine("attend-a-fitness-class-once-a-week", "blood_pressure"), "Counts toward your weekly aerobic exercise");
+assert.equal(catalogOutcomeLine("daily-meditation", "blood_pressure"), null);
+assert.equal(catalogOutcomeLine("yoga-or-tai-chi", "blood_pressure"), null);
 assert.equal(catalogOutcomeLine("not-a-challenge", "blood_pressure"), null);
 
 assert.doesNotMatch(scienceBackedChange("quit-smoking") ?? "", /mmHg|mg\/dL/);

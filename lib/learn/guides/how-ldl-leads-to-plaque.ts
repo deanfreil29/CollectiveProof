@@ -10,6 +10,7 @@ const CDC_FH_URL = "https://blogs.cdc.gov/genomics/2021/01/25/how-common-is-fh/"
 const PSYLLIUM_URL = "https://pubmed.ncbi.nlm.nih.gov/30239559/";
 const STEROL_URL = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4071994";
 const OATS_URL = "https://pubmed.ncbi.nlm.nih.gov/25411276/";
+const HO_OATS_URL = "https://pubmed.ncbi.nlm.nih.gov/27724985/";
 const NUTS_URL = "https://pubmed.ncbi.nlm.nih.gov/26561616/";
 const PORTFOLIO_URL = "https://pubmed.ncbi.nlm.nih.gov/29807048/";
 
@@ -23,7 +24,7 @@ export const howLdlLeadsToPlaque: GuideSpec = {
   kicker: `Last updated Dec 10, 2026 · Summarizes the ${GUIDELINE_FULL} and published studies`,
   heroValue: `${cttFewerPercent(1)}%`,
   heroUnit: "",
-  heroSide: `fewer major heart attacks and strokes per ${LDL_MMOL_DIVISOR} mg/dL (1 mmol/L) lower LDL in statin trials`,
+  heroSide: `fewer major vascular events (heart attack, coronary death, stroke, or coronary revascularization) per ${LDL_MMOL_DIVISOR} mg/dL (1 mmol/L) lower LDL in statin trials`,
   meaningTitle: "What LDL is doing in the artery",
   meaning: [
     `LDL is cholesterol packed into apoB-containing particles so it can travel in blood. Some of those particles slip into the inner lining of an artery, get stuck, and set off an immune response. Over years that trapped material becomes plaque. This process is atherosclerosis. It happens inside the wall, so a picture of greasy food coating a pipe is the wrong model ([Tabas, Williams and Borén, Circulation 2007](${RETENTION_URL})).`,
@@ -94,7 +95,7 @@ export const howLdlLeadsToPlaque: GuideSpec = {
           ],
           [
             "Drug trials",
-            `Across 26 statin trials, each ${LDL_MMOL_DIVISOR} mg/dL (1 mmol/L) lower LDL meant about ${cttFewerPercent(1)}% fewer major heart attacks, strokes, or coronary deaths over about 5 years.`,
+            `Across 26 statin trials, each ${LDL_MMOL_DIVISOR} mg/dL (1 mmol/L) lower LDL meant about ${cttFewerPercent(1)}% fewer major vascular events (heart attack, coronary death, stroke, or coronary revascularization) over about 5 years.`,
             `[CTT Collaboration, Lancet 2010](${CTT_URL})`,
           ],
           [
@@ -119,7 +120,7 @@ export const howLdlLeadsToPlaque: GuideSpec = {
       lede: `The [Cholesterol Treatment Trialists’ analysis, Lancet 2010](${CTT_URL}) found a rate ratio of 0.78 per ${LDL_MMOL_DIVISOR} mg/dL lower LDL. Stacking that ratio shows why larger, longer LDL drops matter.`,
       chart: {
         aria: `Bar chart of fewer major vascular events in statin trials: 0 percent with no LDL drop, ${cttFewerPercent(1)} percent with 1 millimole per liter lower LDL, ${cttFewerPercent(2)} percent with 2, and ${cttFewerPercent(3)} percent with 3.`,
-        unit: "% fewer major heart attacks or strokes",
+        unit: "% fewer major vascular events",
         max: 60,
         bars: [
           { label: "No change", value: 0, display: "0%" },
@@ -172,7 +173,7 @@ export const howLdlLeadsToPlaque: GuideSpec = {
         rows: [
           ["Psyllium, about 10 g a day", "about 13 mg/dL", `[Jovanovski et al., 2018](${PSYLLIUM_URL})`],
           ["Plant sterols or stanols, 2 g a day", "about 8% (12% at 3 g)", `[Ras et al., 2014](${STEROL_URL})`],
-          ["Oat beta-glucan, 3 g or more a day", "7–10 mg/dL", `[Whitehead et al., 2014](${OATS_URL})`],
+          ["Oat beta-glucan, 3 g or more a day", "7–10 mg/dL", `[Ho et al., 2016](${HO_OATS_URL}); [Whitehead et al., 2014](${OATS_URL})`],
           ["Nuts, 1–2 oz a day", "about 5 mg/dL per ounce", `[Del Gobbo et al., 2015](${NUTS_URL})`],
           ["Saturated fat from 12% to 7% of calories", "about 7 mg/dL", `[Sacks et al., AHA 2017](${SACKS_URL})`],
           ["Portfolio diet (fiber, nuts, soy, sterols)", "about 17%", `[Chiavaroli et al., 2018](${PORTFOLIO_URL})`],
@@ -196,7 +197,7 @@ export const howLdlLeadsToPlaque: GuideSpec = {
       id: "guide-longer",
       kind: "green",
       paragraphs: [
-        `In the [CTT analysis](${CTT_URL}), each ${LDL_MMOL_DIVISOR} mg/dL lower LDL cut major heart attacks and strokes by about ${cttFewerPercent(1)}%. A person whose LDL has been 160 since young adulthood has already accumulated more plaque risk than someone who reached 160 last year. That is why family history, old lab slips, and age at first high reading belong in the visit, not only today’s number.`,
+        `In the [CTT analysis](${CTT_URL}), each ${LDL_MMOL_DIVISOR} mg/dL lower LDL cut major vascular events (heart attack, coronary death, stroke, or coronary revascularization) by about ${cttFewerPercent(1)}%. A person whose LDL has been 160 since young adulthood has already accumulated more plaque risk than someone who reached 160 last year. That is why family history, old lab slips, and age at first high reading belong in the visit, not only today’s number.`,
       ],
     },
     {
@@ -216,8 +217,8 @@ export const howLdlLeadsToPlaque: GuideSpec = {
       id: "guide-challenges",
       items: [
         { slug: "olive-oil-for-butter", name: "Swap Butter for Olive Oil", trials: "about 7 mg/dL · Sacks et al., 2017" },
-        { slug: "oats-every-morning", name: "Oats for Lower LDL", trials: "7–10 mg/dL · Whitehead et al., 2014" },
-        { slug: "psyllium-10g-a-day", name: "Psyllium Husk Challenge", trials: "about 13 mg/dL · Jovanovski et al., 2018" },
+        { slug: "oats-every-morning", name: "Eat More Oats or Barley", trials: "7–10 mg/dL at ≥3 g oat beta-glucan/day · Ho 2016 and Whitehead 2014" },
+        { slug: "psyllium-10g-a-day", name: "Psyllium Husk 5-10 Grams", trials: "about 13 mg/dL at about 10 g/day · Jovanovski et al., 2018" },
         { slug: "try-the-portfolio-diet", name: "Try the Portfolio Diet", trials: "about 17% · Chiavaroli et al., 2018" },
       ],
     },
@@ -236,7 +237,8 @@ export const howLdlLeadsToPlaque: GuideSpec = {
     { label: "National Center for Health Statistics, Health Statistics Report No. 220, NHANES 2015–2018", url: NCHS_URL },
     { label: "Jovanovski et al., Am J Clin Nutr 2018 (psyllium)", url: PSYLLIUM_URL },
     { label: "Ras et al., Br J Nutr 2014 (plant sterols)", url: STEROL_URL },
-    { label: "Whitehead et al., Am J Clin Nutr 2014 (oat beta-glucan)", url: OATS_URL },
+    { label: "Ho et al., Br J Nutr 2016 (oat beta-glucan, 0.19 mmol/L)", url: HO_OATS_URL },
+    { label: "Whitehead et al., Am J Clin Nutr 2014 (oat beta-glucan, 0.25 mmol/L)", url: OATS_URL },
     { label: "Del Gobbo et al., Am J Clin Nutr 2015 (nuts)", url: NUTS_URL },
     { label: "Chiavaroli et al., Prog Cardiovasc Dis 2018 (portfolio diet)", url: PORTFOLIO_URL },
   ],

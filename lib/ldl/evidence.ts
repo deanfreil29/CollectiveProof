@@ -8,6 +8,9 @@ export const LDL_SCALE_MIN = 55;
 export const LDL_SCALE_MAX = 300;
 export const LDL_MMOL_DIVISOR = 38.67;
 export const CTT_RR_PER_MMOL = 0.78;
+export const CTT_EVENTS_SHORT = "major vascular events";
+export const CTT_EVENTS_FULL =
+  "major vascular events (heart attack, coronary death, stroke, or coronary revascularization)";
 export const LDL_UPDATED = "Dec 10, 2026";
 export const LDL_UPDATED_ISO = "2026-12-10";
 export const MEMBERS_NEEDED = 10;
@@ -257,8 +260,8 @@ export type ChallengeCard = {
 export const LDL_CHALLENGES: ChallengeCard[] = [
   {
     slug: "psyllium-10g-a-day",
-    name: "Psyllium Husk Challenge",
-    trials: "about 13 mg/dL",
+    name: "Psyllium Husk 5-10 Grams",
+    trials: "about 13 mg/dL at about 10 g/day",
     dropMg: () => 13,
   },
   {
@@ -269,14 +272,14 @@ export const LDL_CHALLENGES: ChallengeCard[] = [
   },
   {
     slug: "oats-every-morning",
-    name: "Oats for Lower LDL",
-    trials: "7–10 mg/dL",
+    name: "Eat More Oats or Barley",
+    trials: "7–10 mg/dL at 3 g or more oat beta-glucan/day",
     dropMg: () => 8.5,
   },
   {
     slug: "olive-oil-for-butter",
-    name: "Swap Butter for Olive Oil",
-    trials: "about 7 mg/dL",
+    name: "Use Olive or Canola Oil",
+    trials: "about 7 mg/dL when saturated fat falls from about 12% to 7% of calories",
     dropMg: () => 7,
   },
 ];
@@ -318,8 +321,16 @@ export const LDL_SOURCES: { label: string; url: string }[] = [
     url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4071994",
   },
   {
-    label: "Whitehead et al., Am J Clin Nutr 2014 (oat beta-glucan)",
+    label: "Ho et al., Br J Nutr 2016 (oat beta-glucan, 0.19 mmol/L)",
+    url: "https://pubmed.ncbi.nlm.nih.gov/27724985/",
+  },
+  {
+    label: "Whitehead et al., Am J Clin Nutr 2014 (oat beta-glucan, 0.25 mmol/L)",
     url: "https://pubmed.ncbi.nlm.nih.gov/25411276/",
+  },
+  {
+    label: "Sacks et al., Dietary Fats and Cardiovascular Disease: A Presidential Advisory From the American Heart Association, Circulation 2017",
+    url: "https://doi.org/10.1161/CIR.0000000000000510",
   },
   {
     label: "Del Gobbo et al., Am J Clin Nutr 2015 (nuts)",
@@ -574,7 +585,7 @@ export function longerMatters(value: number) {
     drop,
     percent,
     word,
-    text: `In the Cholesterol Treatment Trialists' analysis of statin trials, each ${LDL_MMOL_DIVISOR} mg/dL lower LDL cut major heart attacks and strokes by about 22%. Going from ${value} to under ${goal} is about ${drop} mg/dL, which in those trials corresponded to roughly ${word} fewer events.`,
+    text: `In the Cholesterol Treatment Trialists' analysis of statin trials, each ${LDL_MMOL_DIVISOR} mg/dL lower LDL cut ${CTT_EVENTS_FULL} by about 22%. Going from ${value} to under ${goal} is about ${drop} mg/dL, which in those trials corresponded to roughly ${word} fewer events.`,
   };
 }
 

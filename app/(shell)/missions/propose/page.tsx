@@ -6,9 +6,14 @@ import { ProposeForm } from "@/components/propose-form";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
 import { loadProposals } from "@/lib/experiments/load";
+import { shareMeta } from "@/lib/seo";
 import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 
-export const metadata: Metadata = { title: "Propose a challenge" };
+export const metadata: Metadata = shareMeta(
+  "Propose a challenge",
+  "Propose a community experiment for Collective Proof members.",
+  { path: "/missions/propose" },
+);
 
 export default async function ProposePage({
   searchParams,

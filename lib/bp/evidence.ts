@@ -257,7 +257,7 @@ export type BpChallengeCard = {
 export const BP_CHALLENGES: BpChallengeCard[] = [
   { slug: "build-a-dash-plate", name: "Build a DASH Plate", trials: "about 11 mmHg", dropHigh: 11, dropNormal: 3 },
   { slug: "cut-sodium", name: "Reduce Sodium", trials: "about 5–6 mmHg", dropHigh: 5.5, dropNormal: 2.5 },
-  { slug: "30-minute-daily-walk", name: "30-Minute Daily Walk", trials: "about 5–8 mmHg", dropHigh: 6.5, dropNormal: 3 },
+  { slug: "30-minute-daily-walk", name: "30-Minute Daily Walk", trials: "about 4–5 mmHg", dropHigh: 4.5, dropNormal: 4.5 },
   {
     slug: "switch-your-cooking-salt",
     name: "Switch Your Cooking Salt",

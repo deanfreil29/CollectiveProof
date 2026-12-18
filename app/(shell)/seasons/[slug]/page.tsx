@@ -12,6 +12,7 @@ import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
 import { loadSeasonBoard, loadSeasonBundle } from "@/lib/seasons/load";
 import { countdownCopy, seasonPhase, seasonTimeline, seasonToday } from "@/lib/seasons/rules";
+import { shareMeta } from "@/lib/seo";
 import { adminSetupNotice } from "@/lib/setup/notice";
 import {
   PHASE_LABEL,
@@ -20,7 +21,10 @@ import {
   type SeasonCondition,
 } from "@/lib/seasons/types";
 
-export const metadata: Metadata = { title: "Season" };
+export const metadata: Metadata = shareMeta(
+  "Season",
+  "A Collective Proof 12-week season for lowering blood pressure, cholesterol, or both.",
+);
 
 export default async function SeasonPage({
   params,

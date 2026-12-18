@@ -20,7 +20,7 @@ export const statinMuscleAches: GuideSpec = {
   heroSide: `percentage-point difference in muscle symptoms: ${STOMP_STATIN}% on atorvastatin 80 mg versus ${STOMP_PLACEBO}% on placebo in the STOMP trial`,
   meaningTitle: "Symptoms are real. The extra rate versus placebo is smaller than clinic stories suggest.",
   meaning: [
-    `Statins lower LDL by blocking HMG-CoA reductase in the liver. Across 26 statin trials, each ${LDL_MMOL_DIVISOR} mg/dL (1 mmol/L) lower LDL meant about **${cttFewerPercent(1)}%** fewer major heart attacks, strokes, or coronary deaths. Muscle aches are the reason many people stop. In routine care the stop rate looks high. In blinded trials the gap versus placebo is modest.`,
+    `Statins lower LDL by blocking HMG-CoA reductase in the liver. Across 26 statin trials, each ${LDL_MMOL_DIVISOR} mg/dL (1 mmol/L) lower LDL meant about **${cttFewerPercent(1)}%** fewer major vascular events (heart attack, coronary death, stroke, or coronary revascularization). Muscle aches are the reason many people stop. In routine care the stop rate looks high. In blinded trials the gap versus placebo is modest.`,
     `STOMP randomly assigned people to atorvastatin 80 mg or placebo and examined them for muscle symptoms. Myalgia occurred in **${STOMP_STATIN}%** on atorvastatin and **${STOMP_PLACEBO}%** on placebo ([Parker et al., JAMA Intern Med 2013](${STOMP_JAMA_URL})). That is a **${STOMP_DIFF}**-point absolute difference, not “half of people.” Severe muscle injury with dark urine (rhabdomyolysis) is rare and needs same-day care. The [${GUIDELINE_SHORT}](${GUIDELINE_URL}) still treats statins as first-line LDL drugs. Number look-up: [the LDL page](/ldl).`,
   ],
   blocks: [

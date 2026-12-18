@@ -6,10 +6,15 @@ import { LeaderboardPrivacySqlPaste } from "@/components/sql-paste";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { loadMemberSettings } from "@/lib/account/load";
 import { getSessionState } from "@/lib/auth/session";
+import { shareMeta } from "@/lib/seo";
 
 const live = process.env.NEXT_PUBLIC_APP_ENV === "live";
 
-export const metadata: Metadata = { title: "Settings" };
+export const metadata: Metadata = shareMeta(
+  "Settings",
+  "Manage your Collective Proof account, privacy, and display settings.",
+  { path: "/settings" },
+);
 
 export default async function SettingsPage() {
   const session = await getSessionState();

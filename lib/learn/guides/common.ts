@@ -105,6 +105,7 @@ export const RAS_STEROL_URL = "https://pmc.ncbi.nlm.nih.gov/articles/PMC4071994"
 export const CHIAVAROLI_URL = "https://pubmed.ncbi.nlm.nih.gov/29807048/";
 export const JOVANOVSKI_URL = "https://pubmed.ncbi.nlm.nih.gov/30239559/";
 export const WHITEHEAD_URL = "https://pubmed.ncbi.nlm.nih.gov/25411276/";
+export const HO_OATS_URL = "https://pubmed.ncbi.nlm.nih.gov/27724985/";
 export const DELGOBBO_URL = "https://pubmed.ncbi.nlm.nih.gov/26561616/";
 export const SACKS_SATFAT_AHA_URL = "https://doi.org/10.1161/CIR.0000000000000510";
 export const IMPROVE_IT_NEJM_URL = "https://doi.org/10.1056/NEJMoa1410489";

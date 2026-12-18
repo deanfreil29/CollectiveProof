@@ -6,11 +6,13 @@ import { LearnBoardSkeleton } from "@/components/page-skeletons";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
 import { loadLearnArticles } from "@/lib/learn/load";
+import { shareMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Learn",
-  description: "Short guides on diet, lifestyle, medications, and procedures.",
-};
+export const metadata: Metadata = shareMeta(
+  "Learn",
+  "Short guides on diet, lifestyle, medications, and procedures.",
+  { path: "/learn" },
+);
 
 export default function LearnPage() {
   return (

@@ -14,6 +14,7 @@ import {
   isBpValue,
 } from "@/lib/bp/evidence";
 import { loadBpCohort } from "@/lib/bp/members";
+import { shareMeta } from "@/lib/seo";
 import { isLiveApp, siteUrl } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -34,24 +35,26 @@ export async function generateMetadata({
   const index = isLiveApp();
 
   if (hub) {
-    return {
-      title: { absolute: `${hub.hubTitle} | Collective Proof` },
-      description: hub.hubKicker,
+    return shareMeta(`${hub.hubTitle} | Collective Proof`, hub.hubKicker, {
+      path: `/bp/${hub.slug}`,
+      absoluteTitle: true,
       alternates: { canonical: `${site}/bp/${hub.slug}` },
       robots: { index, follow: index },
-    };
+    });
   }
 
   if (!isBpValue(number)) {
-    return { title: "Blood pressure", robots: { index: false, follow: false } };
+    return shareMeta("Blood pressure", "See what a blood pressure reading means and what typically lowers it.", {
+      robots: { index: false, follow: false },
+    });
   }
 
-  return {
-    title: { absolute: bpPageTitle(number) },
-    description: bpPageDescription(number),
+  return shareMeta(bpPageTitle(number), bpPageDescription(number), {
+    path: `/bp/${number}`,
+    absoluteTitle: true,
     alternates: { canonical: `${site}/bp/${number}` },
     robots: { index, follow: index },
-  };
+  });
 }
 
 export default async function BpRoutePage({ params }: { params: Promise<{ value: string }> }) {

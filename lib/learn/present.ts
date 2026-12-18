@@ -1,4 +1,5 @@
-import { isRetiredChallenge } from "@/lib/missions/names";
+import { isLinkableChallenge } from "@/lib/missions/live";
+import { challengeName, isRetiredChallenge } from "@/lib/missions/names";
 import { learnSections, type LearnArticle, type LearnSection } from "@/lib/learn/types";
 
 export { articleBlocks, articleParagraphs, type ArticleBlock } from "@/lib/learn/reading";
@@ -54,7 +55,7 @@ export function actionHref(type: string | null, target: string | null) {
     return null;
   }
 
-  if (type === "start_mission" && /^[a-z0-9-]+$/.test(target) && !isRetiredChallenge(target)) {
+  if (type === "start_mission" && /^[a-z0-9-]+$/.test(target) && isLinkableChallenge(target)) {
     return `/missions/${target}`;
   }
 
@@ -73,8 +74,8 @@ export function actionLabel(type: string | null, target: string | null) {
   }
 
   if (type === "start_mission") {
-    const name = missionNames[target];
-    return name ? `Start: ${name}` : "Start challenge";
+    const name = challengeName(missionNames[target] ?? target, target);
+    return `Start: ${name}`;
   }
 
   const [kind, slug] = target.split("/");

@@ -18,6 +18,8 @@ import {
   MEMBERS_NEEDED,
 } from "@/lib/markers/shared";
 import type { MarkerRow, MarkerSpec } from "@/lib/markers/types";
+import { isLinkableChallenge } from "@/lib/missions/live";
+import { challengeName } from "@/lib/missions/names";
 
 export function MarkerValuePage({
   spec,
@@ -238,9 +240,11 @@ export function MarkerValuePage({
       <section className="ldl-block" aria-labelledby={`${spec.id}-challenges-title`}>
         <h2 id={`${spec.id}-challenges-title`}>Challenges for this gap</h2>
         <div className="ldl-challenges">
-          {spec.challenges.map((challenge) => (
+          {spec.challenges
+            .filter((challenge) => isLinkableChallenge(challenge.slug))
+            .map((challenge) => (
             <Link key={challenge.slug} className="ldl-challenge card" href={`/missions/${challenge.slug}`}>
-              <strong>{challenge.name}</strong>
+              <strong>{challengeName(challenge.name, challenge.slug)}</strong>
               <span>Trials: {challenge.trials}</span>
             </Link>
           ))}

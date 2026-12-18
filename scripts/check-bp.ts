@@ -20,6 +20,7 @@ import {
   medicineExpected,
   readingText,
 } from "../lib/bp/evidence.ts";
+import { isLinkableChallenge } from "../lib/missions/live.ts";
 
 assert.equal(BP_DEFAULT_SBP, 137);
 assert.equal(readingText(137), "137/60");
@@ -78,6 +79,10 @@ assert.deepEqual(bpNearbyValues(137), [127, 132, 136, 138, 142, 147]);
 assert.deepEqual(bpNearbyValues(90), [91, 95, 100]);
 
 assert.equal(bpChallengesFor(137)[0]?.slug, "build-a-dash-plate");
+assert.equal(
+  bpChallengesFor(137).find((challenge) => isLinkableChallenge(challenge.slug))?.slug,
+  "build-a-dash-plate",
+);
 assert.match(bpBandCopy(137).meaning, /PREVENT calculator/);
 assert.equal(bpBandCopy(137).urgentLead, null);
 assert.match(bpBandCopy(190).urgentLead ?? "", /190 mmHg is above 180/);

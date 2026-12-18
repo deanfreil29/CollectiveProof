@@ -20,6 +20,8 @@ import { ldlHubForArticle } from "@/lib/ldl/learn";
 import { markerHubForArticle } from "@/lib/markers/learn";
 import { SCALE_BANDS, SCALE_TICKS, scalePosition } from "@/lib/ldl/evidence";
 import { loginHref, sectionLabel } from "@/lib/learn/present";
+import { isLinkableChallenge } from "@/lib/missions/live";
+import { challengeName } from "@/lib/missions/names";
 import type { LearnArticle } from "@/lib/learn/types";
 
 const GUIDE_SCALE = SCALE_BANDS.map((band) => ({ ...band, id: band.bandId, tone: band.bandId }));
@@ -344,9 +346,9 @@ function GuideBlockView({ block }: { block: GuideBlock }) {
     <section className="ldl-block" aria-labelledby={block.id}>
       <h2 id={block.id}>{block.title}</h2>
       <div className="ldl-challenges">
-        {block.items.map((item) => (
+        {block.items.filter((item) => isLinkableChallenge(item.slug)).map((item) => (
           <Link key={item.slug} className="ldl-challenge card" href={`/missions/${item.slug}`}>
-            <strong>{item.name}</strong>
+            <strong>{challengeName(item.name, item.slug)}</strong>
             <span>
               Trials: <GuideText text={item.trials} />
             </span>

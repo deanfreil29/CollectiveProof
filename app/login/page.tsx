@@ -6,8 +6,13 @@ import { MissingProfile, UnavailableScreen } from "@/components/status-screens";
 import { loginMessage } from "@/lib/auth/feedback";
 import { safeReturnPath } from "@/lib/auth/return-path";
 import { getSessionState, redirectFor } from "@/lib/auth/session";
+import { shareMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Log in", robots: { index: false, follow: false } };
+export const metadata: Metadata = shareMeta(
+  "Log in",
+  "Log in to Collective Proof to track challenges and readings.",
+  { path: "/login", robots: { index: false, follow: false } },
+);
 
 export default async function LoginPage({
   searchParams,

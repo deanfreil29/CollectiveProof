@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import { DeskState, MemberTools } from "@/components/admin-desk";
 import { loadStaff } from "@/lib/admin/load";
 
-export const metadata: Metadata = { title: "Members" };
+import { shareMeta } from "@/lib/seo";
+
+export const metadata: Metadata = shareMeta("Members", "Collective Proof admin: members.");
 
 type Member = {
   id: string;

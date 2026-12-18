@@ -4,7 +4,9 @@ import { DeskState, GradeEditor } from "@/components/admin-desk";
 import { loadStaff } from "@/lib/admin/load";
 import { challengeName } from "@/lib/missions/names";
 
-export const metadata: Metadata = { title: "Challenges and grades" };
+import { shareMeta } from "@/lib/seo";
+
+export const metadata: Metadata = shareMeta("Challenges and grades", "Collective Proof admin: challenges and grades.");
 
 type MissionGrade = {
   id: string;

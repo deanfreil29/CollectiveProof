@@ -23,6 +23,7 @@ const FRIEDEWALD_URL = "https://pubmed.ncbi.nlm.nih.gov/4337382/";
 const GUIDELINE_2018_URL = "https://doi.org/10.1161/CIR.0000000000000625";
 const PSYLLIUM_URL = "https://pubmed.ncbi.nlm.nih.gov/30239559/";
 const OATS_URL = "https://pubmed.ncbi.nlm.nih.gov/25411276/";
+const HO_OATS_URL = "https://pubmed.ncbi.nlm.nih.gov/27724985/";
 const PORTFOLIO_URL = "https://pubmed.ncbi.nlm.nih.gov/29807048/";
 const TG_MMOL = 88.57;
 
@@ -191,8 +192,8 @@ export const yourLipidPanel: GuideSpec = {
       title: "Challenges that work on these numbers",
       id: "panel-challenges",
       items: [
-        { slug: "psyllium-10g-a-day", name: "Psyllium Husk Challenge", trials: "about 13 mg/dL · Jovanovski et al., 2018" },
-        { slug: "oats-every-morning", name: "Oats for Lower LDL", trials: "7–10 mg/dL · Whitehead et al., 2014" },
+        { slug: "psyllium-10g-a-day", name: "Psyllium Husk 5-10 Grams", trials: "about 13 mg/dL at about 10 g/day · Jovanovski et al., 2018" },
+        { slug: "oats-every-morning", name: "Eat More Oats or Barley", trials: "7–10 mg/dL at ≥3 g oat beta-glucan/day · Ho 2016 and Whitehead 2014" },
         { slug: "try-the-portfolio-diet", name: "Try the Portfolio Diet", trials: "about 17% · Chiavaroli et al., 2018" },
       ],
     },
@@ -218,7 +219,8 @@ export const yourLipidPanel: GuideSpec = {
     },
     { label: "National Center for Health Statistics, Health Statistics Report No. 220, NHANES 2015–2018", url: NCHS_URL },
     { label: "Jovanovski et al., Am J Clin Nutr 2018 (psyllium)", url: PSYLLIUM_URL },
-    { label: "Whitehead et al., Am J Clin Nutr 2014 (oat beta-glucan)", url: OATS_URL },
+    { label: "Ho et al., Br J Nutr 2016 (oat beta-glucan, 0.19 mmol/L)", url: HO_OATS_URL },
+    { label: "Whitehead et al., Am J Clin Nutr 2014 (oat beta-glucan, 0.25 mmol/L)", url: OATS_URL },
     { label: "Chiavaroli et al., Prog Cardiovasc Dis 2018 (portfolio diet)", url: PORTFOLIO_URL },
   ],
 };

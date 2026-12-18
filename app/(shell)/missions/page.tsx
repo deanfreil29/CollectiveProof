@@ -23,9 +23,30 @@ import { emptySeasonConfig } from "@/lib/seasons/config";
 import { loadSeasonBundle } from "@/lib/seasons/load";
 import { dashboardSeasonHome, seasonToday } from "@/lib/seasons/rules";
 import { SEASONS_VISIBLE } from "@/lib/seasons/visible";
+import { shareMeta } from "@/lib/seo";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Challenges" };
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ view?: string }>;
+}): Promise<Metadata> {
+  const { view } = await searchParams;
+
+  if (view === "find") {
+    return shareMeta(
+      "Discover challenges",
+      "Browse science-backed blood pressure and cholesterol challenges. An account is required to start one.",
+      { path: "/missions?view=find" },
+    );
+  }
+
+  return shareMeta(
+    "Challenges",
+    "Track your challenges or explore Collective Proof without signing up. An account is required to start or save.",
+    { path: "/missions" },
+  );
+}
 
 export default async function MissionsPage({
   searchParams,

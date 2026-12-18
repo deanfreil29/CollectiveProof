@@ -4,7 +4,9 @@ import { ArticleEditor, DeskState } from "@/components/admin-desk";
 import { loadStaffArticles } from "@/lib/admin/load";
 import { LEARN_SQL_MESSAGE } from "@/lib/learn/types";
 
-export const metadata: Metadata = { title: "Learn articles" };
+import { shareMeta } from "@/lib/seo";
+
+export const metadata: Metadata = shareMeta("Learn articles", "Collective Proof admin: Learn articles.");
 
 type Article = {
   id: string;

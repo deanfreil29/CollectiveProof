@@ -11,9 +11,14 @@ import { emptySeasonConfig } from "@/lib/seasons/config";
 import { loadSeasonBundle } from "@/lib/seasons/load";
 import { dashboardSeasonHome, seasonToday } from "@/lib/seasons/rules";
 import { SEASONS_VISIBLE } from "@/lib/seasons/visible";
+import { shareMeta } from "@/lib/seo";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Get started" };
+export const metadata: Metadata = shareMeta(
+  "Get started",
+  "Pick a first challenge and start tracking on Collective Proof.",
+  { path: "/missions/get-started" },
+);
 
 export default async function GetStartedPage() {
   const session = await getSessionState();

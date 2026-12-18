@@ -32,6 +32,7 @@ import { hasMemberReportedChange } from "@/lib/missions/science-change";
 import { publishScienceScore } from "@/lib/missions/science-grades";
 import { emptyScore, gaugesFor, outcomeNote } from "@/lib/reviews/present";
 import { loadReviewCatalog } from "@/lib/reviews/load";
+import { shareMeta } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -42,7 +43,15 @@ export async function generateMetadata({
   const session = await getSessionState();
   const loaded = session.status === "anonymous" ? await loadGuestMission(slug) : await loadMission(slug);
 
-  return { title: loaded.detail?.name ?? "Challenge" };
+  if (loaded.missing) {
+    notFound();
+  }
+
+  const name = loaded.detail?.name ?? "Challenge";
+
+  return shareMeta(name, `${name} is a Collective Proof challenge. An account is required to start or save.`, {
+    path: `/missions/${slug}`,
+  });
 }
 
 export default async function MissionPage({
@@ -56,14 +65,20 @@ export default async function MissionPage({
   const { slug } = await params;
 
   if (session.status === "anonymous") {
-    return <GuestChallenge slug={slug} />;
+    const loaded = await loadGuestMission(slug);
+
+    if (loaded.missing) {
+      notFound();
+    }
+
+    return <GuestChallenge slug={slug} loaded={loaded} />;
   }
 
   if (session.status !== "ready") {
     return null;
   }
-  const query = await searchParams;
-  const [loaded, catalog] = await Promise.all([loadMission(slug), loadReviewCatalog()]);
+
+  const loaded = await loadMission(slug);
 
   if (loaded.needsSql) {
     return <p className="card">{MEMBER_UNAVAILABLE}</p>;
@@ -72,6 +87,9 @@ export default async function MissionPage({
   if (loaded.missing || !loaded.detail) {
     notFound();
   }
+
+  const query = await searchParams;
+  const catalog = await loadReviewCatalog();
 
   const mission = loaded.detail;
   const enrollment = loaded.enrollment;

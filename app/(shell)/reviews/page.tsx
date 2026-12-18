@@ -10,6 +10,7 @@ import { loadMissionHome } from "@/lib/missions/load";
 import { isReviewableEnrollment } from "@/lib/reviews/eligibility";
 import { loadMissionDirectReviews, loadReviewCatalog } from "@/lib/reviews/load";
 import { presentProofCatalog } from "@/lib/reviews/medications";
+import { shareMeta } from "@/lib/seo";
 
 const live = process.env.NEXT_PUBLIC_APP_ENV === "live";
 
@@ -22,11 +23,10 @@ export async function generateMetadata(): Promise<Metadata> {
     ? `Proof Board summary scores for ${names.join(", ")}.`
     : "Community challenge scores and science grades.";
 
-  return {
-    title: "Proof Board",
-    description,
+  return shareMeta("Proof Board", description, {
+    path: "/reviews",
     robots: live ? { index: true, follow: true } : { index: false, follow: false },
-  };
+  });
 }
 
 export default function ReviewsPage({

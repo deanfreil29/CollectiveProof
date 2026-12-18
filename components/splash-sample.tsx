@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 import { challengePhoto } from "@/components/mission-art";
@@ -52,7 +53,9 @@ export function SplashSampleChallenge() {
           })}
         </div>
         <div className="splash-sample-actions">
-          <span className="splash-sample-log">Try a check-in</span>
+          <Link className="splash-sample-log" href={`/missions?challenge=${sample.slug}`}>
+            Try a check-in
+          </Link>
           <div className="splash-sample-nav">
             <button type="button" className="splash-sample-arrow" aria-label="Previous sample challenge" onClick={() => step(-1)}>
               <NavArrowIcon direction="left" />

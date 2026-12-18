@@ -3,6 +3,7 @@ import {
   BROWN_FIBER_URL,
   CIR_2026_LIPIDS_URL,
   HA_PULSES_URL,
+  HO_OATS_URL,
   JOVANOVSKI_URL,
   UPDATED,
   WHITEHEAD_URL,
@@ -10,7 +11,8 @@ import {
 import type { GuideSpec } from "./types.ts";
 
 const PSYLLIUM_MG = 13;
-const OATS_MG = 10;
+const OATS_MG_LOW = 7;
+const OATS_MG_HIGH = 10;
 const BEANS_MMOL = 0.17;
 const BEANS_MG = Math.round(BEANS_MMOL * 38.67);
 
@@ -28,7 +30,7 @@ export const solubleFiberAndLdl: GuideSpec = {
   meaningTitle: "Gel-forming fiber is the piece with the LDL trials",
   meaning: [
     `Dietary fiber is the part of plant food the small intestine does not fully digest. Some fiber adds bulk. Some feeds gut bacteria. **Viscous, gel-forming soluble fiber** is the type with the clearest LDL trials. The gel binds bile acids in the gut. The liver uses cholesterol to replace those bile acids, and circulating LDL can fall ([Brown et al., Am J Clin Nutr 1999](${BROWN_FIBER_URL})).`,
-    `A 2018 review of randomized psyllium trials found about **${PSYLLIUM_MG} mg/dL** lower LDL at a typical study dose of about 10 g a day ([Jovanovski et al., 2018](${JOVANOVSKI_URL})). Oat beta-glucan at **3 g a day or more** lowered LDL by about **0.25 mmol/L (about 10 mg/dL)** ([Whitehead et al., 2014](${WHITEHEAD_URL})). One extra daily serving of pulses lowered LDL by about **0.17 mmol/L (about ${BEANS_MG} mg/dL)** ([Ha et al., 2014](${HA_PULSES_URL})). The [${GUIDELINE_SHORT}](${CIR_2026_LIPIDS_URL}) still treats diet pattern as part of lipid care. Number look-up: [the LDL page](/ldl).`,
+    `A 2018 review of randomized psyllium trials found about **${PSYLLIUM_MG} mg/dL** lower LDL at a typical study dose of about 10 g a day ([Jovanovski et al., 2018](${JOVANOVSKI_URL})). Oat beta-glucan at **3 g a day or more** lowered LDL by about **7 to 10 mg/dL** ([Ho et al., 2016](${HO_OATS_URL}) 0.19 mmol/L; [Whitehead et al., 2014](${WHITEHEAD_URL}) 0.25 mmol/L). One extra daily serving of pulses lowered LDL by about **0.17 mmol/L (about ${BEANS_MG} mg/dL)** ([Ha et al., 2014](${HA_PULSES_URL})). The [${GUIDELINE_SHORT}](${CIR_2026_LIPIDS_URL}) still treats diet pattern as part of lipid care. Number look-up: [the LDL page](/ldl).`,
   ],
   blocks: [
     {
@@ -63,17 +65,17 @@ export const solubleFiberAndLdl: GuideSpec = {
       type: "chart",
       title: "Three gel-forming examples, side by side",
       id: "fiber-chart",
-      lede: "Average LDL drops from the reviews cited here. They are not stacked in one person as 13 + 10 + 7.",
+      lede: "Average LDL drops from the reviews cited here. They are not stacked in one person as 13 + 7–10 + 7.",
       chart: {
-        aria: `Bar chart of LDL drops: ${PSYLLIUM_MG} milligrams per deciliter from psyllium, ${OATS_MG} from oat beta-glucan, ${BEANS_MG} from an extra daily serving of pulses.`,
+        aria: `Bar chart of LDL drops: ${PSYLLIUM_MG} milligrams per deciliter from psyllium, ${OATS_MG_LOW} to ${OATS_MG_HIGH} from oat beta-glucan, ${BEANS_MG} from an extra daily serving of pulses.`,
         unit: "mg/dL lower LDL (review averages)",
         max: 16,
         bars: [
           { label: "Psyllium ~10 g", value: PSYLLIUM_MG, display: String(PSYLLIUM_MG) },
-          { label: "Oat β-glucan ≥3 g", value: OATS_MG, display: String(OATS_MG) },
+          { label: "Oat β-glucan ≥3 g", value: (OATS_MG_LOW + OATS_MG_HIGH) / 2, display: `${OATS_MG_LOW}–${OATS_MG_HIGH}` },
           { label: "Pulses +1 serving", value: BEANS_MG, display: String(BEANS_MG) },
         ],
-        footnote: `[Jovanovski 2018](${JOVANOVSKI_URL}); [Whitehead 2014](${WHITEHEAD_URL}) 0.25 mmol/L ≈ 10 mg/dL; [Ha 2014](${HA_PULSES_URL}) 0.17 mmol/L ≈ ${BEANS_MG} mg/dL using × 38.67.`,
+        footnote: `[Jovanovski 2018](${JOVANOVSKI_URL}); [Ho 2016](${HO_OATS_URL}) 0.19 mmol/L ≈ ${OATS_MG_LOW} mg/dL; [Whitehead 2014](${WHITEHEAD_URL}) 0.25 mmol/L ≈ ${OATS_MG_HIGH} mg/dL; [Ha 2014](${HA_PULSES_URL}) 0.17 mmol/L ≈ ${BEANS_MG} mg/dL using × 38.67.`,
       },
     },
     {
@@ -102,8 +104,8 @@ export const solubleFiberAndLdl: GuideSpec = {
       title: "Challenges that work on this gap",
       id: "fiber-challenges",
       items: [
-        { slug: "psyllium-10g-a-day", name: "Psyllium Husk Challenge", trials: "about 13 mg/dL · Jovanovski et al., 2018" },
-        { slug: "oats-every-morning", name: "Oats for Lower LDL", trials: "about 10 mg/dL · Whitehead et al., 2014" },
+        { slug: "psyllium-10g-a-day", name: "Psyllium Husk 5-10 Grams", trials: "about 13 mg/dL at about 10 g/day · Jovanovski et al., 2018" },
+        { slug: "oats-every-morning", name: "Eat More Oats or Barley", trials: "7–10 mg/dL at ≥3 g oat beta-glucan/day · Ho 2016 and Whitehead 2014" },
         { slug: "add-a-scoop-of-beans", name: "Add a Scoop of Beans", trials: "about 7 mg/dL · Ha et al., 2014" },
       ],
     },
@@ -112,6 +114,7 @@ export const solubleFiberAndLdl: GuideSpec = {
     { label: `${GUIDELINE_FULL}, Circulation 2026`, url: GUIDELINE_URL },
     { label: "Brown et al., Cholesterol-lowering effects of dietary fiber, Am J Clin Nutr 1999", url: BROWN_FIBER_URL },
     { label: "Jovanovski et al., Psyllium and LDL, Am J Clin Nutr 2018", url: JOVANOVSKI_URL },
+    { label: "Ho et al., Oat beta-glucan and LDL, Br J Nutr 2016", url: HO_OATS_URL },
     { label: "Whitehead et al., Oat beta-glucan and cholesterol, Am J Clin Nutr 2014", url: WHITEHEAD_URL },
     { label: "Ha et al., Pulses and LDL, CMAJ 2014", url: HA_PULSES_URL },
   ],

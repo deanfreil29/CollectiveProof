@@ -242,6 +242,7 @@ function MissionsDashboardView({
               missions={missions}
               condition="all"
               preview={preview}
+              highlightSlug={preview ? params.get("challenge") : null}
               shareCommunityReadings={shareCommunityReadings}
             />
           ) : null}

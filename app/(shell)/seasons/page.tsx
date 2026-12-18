@@ -7,8 +7,13 @@ import { getSessionState } from "@/lib/auth/session";
 import { nextSeasonCountdown } from "@/lib/seasons/countdown";
 import { loadSeasonBundle } from "@/lib/seasons/load";
 import { seasonToday } from "@/lib/seasons/rules";
+import { shareMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Seasons" };
+export const metadata: Metadata = shareMeta(
+  "Seasons",
+  "Join a 12-week Collective Proof season for blood pressure, cholesterol, or both.",
+  { path: "/seasons" },
+);
 
 export default async function SeasonsPage() {
   const session = await getSessionState();

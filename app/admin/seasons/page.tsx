@@ -8,8 +8,9 @@ import { loadSeasonBundle, loadSeasonStaffView } from "@/lib/seasons/load";
 import { formatPercentDrop } from "@/lib/seasons/present";
 import { bibLabel, formatSeasonDate, seasonPhase, seasonToday } from "@/lib/seasons/rules";
 import { MARKER_LABEL, PHASE_LABEL, SEASONS_FULL_SQL_FILE, SEASONS_FULL_SQL_MESSAGE } from "@/lib/seasons/types";
+import { shareMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Seasons" };
+export const metadata: Metadata = shareMeta("Seasons", "Collective Proof admin: seasons.");
 
 export default async function AdminSeasonsPage() {
   const session = await getSessionState();

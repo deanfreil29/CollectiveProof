@@ -3,9 +3,14 @@ import Link from "next/link";
 
 import { AuthShell } from "@/components/auth-shell";
 import { ResetPasswordForm } from "@/components/reset-password-form";
+import { shareMeta } from "@/lib/seo";
 import { missingPublicEnv } from "@/lib/supabase/env";
 
-export const metadata: Metadata = { title: "Choose a new password", robots: { index: false, follow: false } };
+export const metadata: Metadata = shareMeta(
+  "Choose a new password",
+  "Choose a new password for your Collective Proof account.",
+  { path: "/reset-password", robots: { index: false, follow: false } },
+);
 
 export default function ResetPasswordPage() {
   const missing = missingPublicEnv();

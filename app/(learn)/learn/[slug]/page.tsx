@@ -5,6 +5,7 @@ import { LearnArticleView } from "@/components/learn-article";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { getSessionState } from "@/lib/auth/session";
 import { loadLearnArticle } from "@/lib/learn/load";
+import { shareMeta } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -18,13 +19,16 @@ export async function generateMetadata({
   const article = await loadLearnArticle(slug, staff);
 
   if (!article) {
-    return { title: "Learn" };
+    return shareMeta("Learn", "Short guides on diet, lifestyle, medications, and procedures.", { path: "/learn" });
   }
 
-  return {
-    title: article.title,
-    description: article.draft ? undefined : article.keyNumber || article.bottomLine || article.title,
-  };
+  return shareMeta(
+    article.title,
+    article.draft
+      ? `${article.title} is a Collective Proof Learn guide.`
+      : article.keyNumber || article.bottomLine || `${article.title} is a Collective Proof Learn guide.`,
+    { path: `/learn/${slug}` },
+  );
 }
 
 export default async function LearnArticlePage({ params }: { params: Promise<{ slug: string }> }) {

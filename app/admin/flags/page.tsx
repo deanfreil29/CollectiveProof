@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import { DeskState, FlagDecisions } from "@/components/admin-desk";
 import { loadStaff } from "@/lib/admin/load";
 
-export const metadata: Metadata = { title: "Flags" };
+import { shareMeta } from "@/lib/seo";
+
+export const metadata: Metadata = shareMeta("Flags", "Collective Proof admin: flags.");
 
 type FlagItem = {
   targetType: string;

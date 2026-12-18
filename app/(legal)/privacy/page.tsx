@@ -3,16 +3,18 @@ import Link from "next/link";
 
 import { LegalPage } from "@/components/legal-page";
 import { ProofBoardPrivacyExplain } from "@/components/proof-board-privacy-explain";
-import { LEGAL_EMAIL, PRODUCT_NAME } from "@/lib/legal";
+import { LEGAL_EMAIL, PRIVACY_EFFECTIVE, PRODUCT_NAME } from "@/lib/legal";
+import { shareMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Privacy policy",
-  description: `How ${PRODUCT_NAME} collects, uses, and shares information.`,
-};
+export const metadata: Metadata = shareMeta(
+  "Privacy policy",
+  `How ${PRODUCT_NAME} collects, uses, and shares information.`,
+  { path: "/privacy" },
+);
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy">
+    <LegalPage title="Privacy policy" effective={PRIVACY_EFFECTIVE}>
       <p>
         This policy describes how GatherWith LLC handles information when you use {PRODUCT_NAME}. It
         covers the website and the installed home-screen app.
@@ -64,6 +66,22 @@ export default function PrivacyPage() {
         not sell browsing history.
       </p>
 
+      <h2>Site analytics</h2>
+      <p>
+        When Web Analytics is turned on, Cloudflare receives a cookieless page-view beacon. That beacon
+        can include the page address, the previous page on this site, browser and device type, country,
+        and how long the page took to load. It does not use a cookie, and it does not receive your
+        username, email, date of birth, logged readings, or notes.
+      </p>
+      <p>
+        Some Learn pages put an LDL or blood-pressure number in the address, such as a shared LDL page.
+        Before that beacon is sent, we replace those numbers in the address with a placeholder, so
+        Cloudflare&apos;s report shows a generic LDL or blood-pressure page instead of your number. We do
+        not send custom analytics events that contain health values. Typing a number on the LDL, blood
+        pressure, triglycerides, ApoB, HDL, or lipoprotein(a) lookup pages does not put that number in
+        the address, so those visits are recorded only as those pages.
+      </p>
+
       <h2>How we use information</h2>
       <ul className="article-points">
         <li>To show you your own numbers, challenges, seasons, and reminders.</li>
@@ -71,6 +89,7 @@ export default function PrivacyPage() {
         <li>To hold a written review for a person to check when the text may tell someone to change a prescription.</li>
         <li>To send email you asked for or that the product sends, such as a reminder, a season notice, a Learn newsletter, or a note about an experiment proposal.</li>
         <li>To answer you, keep the service secure, and investigate misuse.</li>
+        <li>To see which pages are used, when Web Analytics is on. That report does not include your logged numbers.</li>
       </ul>
 
       <h2>What other people can see</h2>
@@ -104,7 +123,10 @@ export default function PrivacyPage() {
       <p>We use other companies to run {PRODUCT_NAME}. They process information for us:</p>
       <ul className="article-points">
         <li>Supabase stores accounts and the database.</li>
-        <li>Cloudflare hosts the app and delivers it over HTTPS.</li>
+        <li>
+          Cloudflare hosts the app, delivers it over HTTPS, and, when Web Analytics is on, processes the
+          cookieless page-view beacon described above.
+        </li>
         <li>Resend sends email.</li>
         <li>
           Anthropic screens the text of a written review for advice to change a prescription. That

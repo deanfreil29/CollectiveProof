@@ -14,6 +14,7 @@ import {
   staticParams,
 } from "@/lib/ldl/evidence";
 import { loadLdlCohort } from "@/lib/ldl/members";
+import { shareMeta } from "@/lib/seo";
 import { isLiveApp, siteUrl } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -34,24 +35,26 @@ export async function generateMetadata({
   const index = isLiveApp();
 
   if (hub) {
-    return {
-      title: { absolute: `${hub.hubTitle} | Collective Proof` },
-      description: hub.hubKicker,
+    return shareMeta(`${hub.hubTitle} | Collective Proof`, hub.hubKicker, {
+      path: `/ldl/${hub.slug}`,
+      absoluteTitle: true,
       alternates: { canonical: `${site}/ldl/${hub.slug}` },
       robots: { index, follow: index },
-    };
+    });
   }
 
   if (!isLdlValue(number)) {
-    return { title: "LDL", robots: { index: false, follow: false } };
+    return shareMeta("LDL", "See what an LDL number means and what typically lowers it.", {
+      robots: { index: false, follow: false },
+    });
   }
 
-  return {
-    title: { absolute: pageTitle(number) },
-    description: pageDescription(number),
+  return shareMeta(pageTitle(number), pageDescription(number), {
+    path: `/ldl/${number}`,
+    absoluteTitle: true,
     alternates: { canonical: `${site}/ldl/${number}` },
     robots: { index, follow: index },
-  };
+  });
 }
 
 export default async function LdlRoutePage({ params }: { params: Promise<{ value: string }> }) {
