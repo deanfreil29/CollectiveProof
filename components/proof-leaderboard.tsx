@@ -39,7 +39,7 @@ export function ProofLeaderboard({
     <aside className="home-leader" aria-label="Leaderboard">
       <h2 className="home-leader-head">
         <TrophyIcon />
-        {sample ? "Example leaderboard" : "Leaderboard"}
+        {sample ? "Sample leaderboard" : "Leaderboard"}
       </h2>
       <ConditionToggle condition={condition} onChange={onCondition} />
       {needsSql ? (

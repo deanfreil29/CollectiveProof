@@ -29,7 +29,12 @@ type Sort = (typeof sortOptions)[number]["id"];
 
 const lipidTargets = new Set(["ldl", "hdl", "triglycerides", "total_cholesterol"]);
 
-const FEATURED_SLUGS = ["psyllium-10g-a-day", "30-minute-daily-walk", "build-a-dash-plate"] as const;
+const FEATURED_SLUGS = [
+  "psyllium-10g-a-day",
+  "30-minute-daily-walk",
+  "build-a-dash-plate",
+  "try-the-portfolio-diet",
+] as const;
 
 export function FindMissions({
   missions,
@@ -195,7 +200,7 @@ export function FindMissions({
           <div className="catalog-section-head">
             <h2 id="featured-challenges-title">Featured</h2>
           </div>
-          <div className="catalog-grid catalog-grid-squares">
+          <div className="catalog-grid catalog-grid-squares catalog-grid-featured">
             {featured.map((mission) => (
               <ChallengeCard
                 key={mission.id}

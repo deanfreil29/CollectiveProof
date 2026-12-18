@@ -6,15 +6,13 @@ import { useState } from "react";
 import { challengePhoto } from "@/components/mission-art";
 import { Photo } from "@/components/photo";
 
-const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"] as const;
-
 const samples = [
-  { slug: "30-minute-daily-walk", name: "30-Minute Daily Walk", doneDays: 2 },
-  { slug: "psyllium-10g-a-day", name: "Psyllium Husk 5-10 Grams", doneDays: 2 },
-  { slug: "oats-every-morning", name: "Eat More Oats or Barley", doneDays: 4 },
-  { slug: "handful-of-nuts-daily", name: "Handful of Nuts Daily", doneDays: 5 },
-  { slug: "build-a-dash-plate", name: "Build a DASH Plate", doneDays: 3 },
-  { slug: "cut-sodium", name: "Reduce Sodium", doneDays: 2 },
+  { slug: "30-minute-daily-walk", name: "30-Minute Daily Walk" },
+  { slug: "psyllium-10g-a-day", name: "Psyllium Husk 5-10 Grams" },
+  { slug: "oats-every-morning", name: "Eat More Oats or Barley" },
+  { slug: "handful-of-nuts-daily", name: "Handful of Nuts Daily" },
+  { slug: "build-a-dash-plate", name: "Build a DASH Plate" },
+  { slug: "cut-sodium", name: "Reduce Sodium" },
 ] as const;
 
 export function SplashSampleChallenge() {
@@ -34,35 +32,21 @@ export function SplashSampleChallenge() {
             {photo ? <Photo src={photo.src} alt="" priority={index === 0} /> : <WalkMark />}
           </span>
           <div className="splash-sample-copy">
-            <p className="splash-sample-kicker">Sample challenge</p>
-            <h2 className="splash-sample-name">{sample.name}</h2>
-          </div>
-        </div>
-        <div className="splash-sample-week" aria-hidden="true">
-          {WEEKDAYS.map((day, dayIndex) => {
-            const state = dayIndex < sample.doneDays ? "done" : dayIndex === sample.doneDays ? "today" : "todo";
-
-            return (
-              <span className="splash-sample-day" key={`${day}-${dayIndex}`}>
-                {day}
-                <span className={`splash-sample-dot is-${state}`}>
-                  {state === "done" ? <SmallCheckIcon /> : null}
-                </span>
-              </span>
-            );
-          })}
-        </div>
-        <div className="splash-sample-actions">
-          <Link className="splash-sample-log" href={`/missions?challenge=${sample.slug}`}>
-            Try a check-in
-          </Link>
-          <div className="splash-sample-nav">
-            <button type="button" className="splash-sample-arrow" aria-label="Previous sample challenge" onClick={() => step(-1)}>
-              <NavArrowIcon direction="left" />
-            </button>
-            <button type="button" className="splash-sample-arrow" aria-label="Next sample challenge" onClick={() => step(1)}>
-              <NavArrowIcon direction="right" />
-            </button>
+            <div className="splash-sample-heading">
+              <p className="splash-sample-kicker">Sample challenge</p>
+              <h2 className="splash-sample-name">{sample.name}</h2>
+            </div>
+            <Link className="splash-sample-log" href={`/missions/${sample.slug}`}>
+              Preview Challenge
+            </Link>
+            <div className="splash-sample-nav">
+              <button type="button" className="splash-sample-arrow" aria-label="Previous sample challenge" onClick={() => step(-1)}>
+                <NavArrowIcon direction="left" />
+              </button>
+              <button type="button" className="splash-sample-arrow" aria-label="Next sample challenge" onClick={() => step(1)}>
+                <NavArrowIcon direction="right" />
+              </button>
+            </div>
           </div>
         </div>
       </article>
@@ -79,21 +63,6 @@ function WalkMark() {
         fill="none"
         stroke="currentColor"
         strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function SmallCheckIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="M5 12.5 9.2 17 19 7"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.6"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

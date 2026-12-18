@@ -7,6 +7,7 @@ const challengePhotos: Record<string, string> = {
   "handful-of-nuts-daily": "Walnuts and almonds on linen",
   "mediterranean-diet": "A Mediterranean plate with greens, tomatoes, and fish",
   "build-a-dash-plate": "A DASH plate with vegetables, fruit, lean protein, and low-fat dairy",
+  "try-the-portfolio-diet": "Nuts, tofu, oats, and a plant spread on a table",
   "oats-every-morning": "A bowl of oats with blueberries",
   "olive-oil-for-butter": "A glass cruet of olive oil",
   "plant-sterols-2g-a-day": "Plant spread with whole-grain bread",

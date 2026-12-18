@@ -369,13 +369,11 @@ function ProofRankCard({
           </span>
           {scienceLine ? <span className="proof-rank-stat-outcome">{scienceLine}</span> : null}
         </span>
-        {item.score.clean.ready ? (
-          <span className="proof-rank-stat">
-            <span className="proof-rank-stat-label">Community</span>
-            <span className="proof-rank-stat-grade">{community.value}</span>
-            <span className="proof-rank-stat-outcome">{shortCommunityOutcome(effect.value)}</span>
-          </span>
-        ) : null}
+        <span className="proof-rank-stat">
+          <span className="proof-rank-stat-label">Community</span>
+          <span className="proof-rank-stat-grade">{community.value}</span>
+          <span className="proof-rank-stat-outcome">{shortCommunityOutcome(effect.value)}</span>
+        </span>
       </span>
     </>
   );
