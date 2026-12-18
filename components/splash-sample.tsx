@@ -32,21 +32,19 @@ export function SplashSampleChallenge() {
             {photo ? <Photo src={photo.src} alt="" priority={index === 0} /> : <WalkMark />}
           </span>
           <div className="splash-sample-copy">
-            <div className="splash-sample-heading">
-              <p className="splash-sample-kicker">Sample challenge</p>
-              <h2 className="splash-sample-name">{sample.name}</h2>
-            </div>
-            <Link className="splash-sample-log" href={`/missions/${sample.slug}`}>
-              Preview Challenge
-            </Link>
-            <div className="splash-sample-nav">
-              <button type="button" className="splash-sample-arrow" aria-label="Previous sample challenge" onClick={() => step(-1)}>
-                <NavArrowIcon direction="left" />
-              </button>
-              <button type="button" className="splash-sample-arrow" aria-label="Next sample challenge" onClick={() => step(1)}>
-                <NavArrowIcon direction="right" />
-              </button>
-            </div>
+            <p className="splash-sample-kicker">Sample challenge</p>
+            <h2 className="splash-sample-name">{sample.name}</h2>
+          </div>
+          <Link className="splash-sample-log" href={`/missions/${sample.slug}`}>
+            Preview Challenge
+          </Link>
+          <div className="splash-sample-nav">
+            <button type="button" className="splash-sample-arrow" aria-label="Previous sample challenge" onClick={() => step(-1)}>
+              <NavArrowIcon direction="left" />
+            </button>
+            <button type="button" className="splash-sample-arrow" aria-label="Next sample challenge" onClick={() => step(1)}>
+              <NavArrowIcon direction="right" />
+            </button>
           </div>
         </div>
       </article>

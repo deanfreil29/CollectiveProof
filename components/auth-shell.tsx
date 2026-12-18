@@ -77,9 +77,9 @@ export function Landing({ notice }: { notice?: string }) {
                 <StartArrowIcon />
               </Link>
             </div>
+            <SplashLegal />
           </div>
         </main>
-        <SplashLegal />
       </div>
     </div>
   );
