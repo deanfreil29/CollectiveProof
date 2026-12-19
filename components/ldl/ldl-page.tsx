@@ -11,9 +11,8 @@ import {
 import { RecommendedChallenge } from "@/components/learn/recommended-challenge";
 import { MedicalDisclaimer } from "@/components/status-screens";
 import { GUIDELINE_SUPPLEMENT_NOTE } from "@/lib/evidence/effects";
-import { CTT_EVENTS_FULL, CTT_EVENTS_SHORT, LDL_SOURCE_ADDITIONS } from "@/lib/ldl/ctt-copy";
+import { CTT_EVENTS_FULL, LDL_SOURCE_ADDITIONS } from "@/lib/ldl/ctt-copy";
 import { isLinkableChallenge } from "@/lib/missions/live";
-import { challengeName } from "@/lib/missions/names";
 import {
   CDC_FH_URL,
   CTT_URL,
@@ -24,25 +23,19 @@ import {
   GUIDELINE_URL,
   LDL_CHALLENGES,
   LDL_MMOL_DIVISOR,
-  LDL_GENERIC_MEANING,
-  LDL_GENERIC_QUESTIONS,
   LDL_UPDATED,
   LIFESTYLE_ROWS,
   MEDICINE_ROWS,
-  MEMBERS_NEEDED,
   NCHS_URL,
   SCALE_BANDS,
   SCALE_TICKS,
   bandCopy,
   challengesFor,
   displayedPercentile,
-  goalRows,
   hubForValue,
   LDL_SOURCES,
   lifestyleSummary,
   longerMatters,
-  mmolText,
-  nearbyValues,
   scalePosition,
   type LdlHub,
 } from "@/lib/ldl/evidence";
@@ -58,8 +51,8 @@ function GuidelineLink({ children, first = false }: { children?: string; first?:
 
 export function LdlValuePage({
   value,
-  signedIn,
-  cohort,
+  signedIn: _signedIn,
+  cohort: _cohort,
   variant = "page",
 }: {
   value: number | null;
@@ -68,7 +61,7 @@ export function LdlValuePage({
   variant?: "page" | "embed";
 }) {
   if (value == null) {
-    return <LdlValueBody value={null} hub={null} mmol="" signedIn={signedIn} cohort={cohort} variant={variant} />;
+    return <LdlValueBody value={null} hub={null} variant={variant} />;
   }
 
   const hub = hubForValue(value);
@@ -77,16 +70,7 @@ export function LdlValuePage({
     return null;
   }
 
-  return (
-    <LdlValueBody
-      value={value}
-      hub={hub}
-      mmol={mmolText(value)}
-      signedIn={signedIn}
-      cohort={cohort}
-      variant={variant}
-    />
-  );
+  return <LdlValueBody value={value} hub={hub} variant={variant} />;
 }
 
 function ldlSources() {
@@ -103,33 +87,20 @@ function ldlSources() {
 function LdlValueBody({
   value,
   hub,
-  mmol,
-  signedIn,
-  cohort,
   variant,
 }: {
   value: number | null;
   hub: LdlHub | null;
-  mmol: string;
-  signedIn: boolean;
-  cohort: LdlCohort;
   variant: "page" | "embed";
 }) {
   const percentile = value != null ? displayedPercentile(value) : null;
   const copy = value != null ? bandCopy(value) : null;
-  const goals =
-    value != null
-      ? goalRows(value)
-      : GOALS.map((goal) => ({ goal, who: GOAL_WHO[goal], result: "—" }));
   const lifestyle = value != null ? lifestyleSummary(value) : null;
   const longer = value != null ? longerMatters(value) : null;
   const fhUp = value != null && value >= 190;
-  const logHref = signedIn ? "/missions/log" : "/signup?next=/missions/log";
-  const challenges = (value != null ? challengesFor(value) : LDL_CHALLENGES).filter((challenge) =>
-    isLinkableChallenge(challenge.slug),
-  );
-  const recommended = value != null ? challenges[0] ?? null : null;
-  const nearby = value != null ? nearbyValues(value) : [];
+  const recommended = (value != null ? challengesFor(value) : LDL_CHALLENGES)
+    .filter((challenge) => isLinkableChallenge(challenge.slug))
+    .slice(0, 3);
   const compare = (
     <section className="ldl-compare" aria-labelledby="ldl-compare-title">
       <LdlBellCurve value={value ?? undefined} percentile={percentile ?? undefined} />
@@ -137,7 +108,7 @@ function LdlValueBody({
         <h2 id="ldl-compare-title">Compared with other US adults</h2>
         <p className="ldl-compare-lead">
           {percentile != null
-            ? `This LDL is higher than about ${percentile}% of US adults`
+            ? `An LDL of ${value} is higher than about ${percentile}% of US adults`
             : "US adult LDL is spread around 108 mg/dL. Enter your number to see where you sit."}
         </p>
         <p className="ldl-note">
@@ -185,9 +156,8 @@ function LdlValueBody({
               <span> mg/dL</span>
             </p>
             <div className="ldl-hero-side">
-              <p className="ldl-hero-mmol">{mmol} mmol/L</p>
               <p className={`ldl-pill ldl-pill-${hub.bandId}`}>
-                {hub.name} ({hub.range})
+                {hub.name}
               </p>
             </div>
           </div>
@@ -195,53 +165,33 @@ function LdlValueBody({
         <LdlScale value={value ?? undefined} bandId={hub?.bandId} />
         {compare}
         {fhUp ? <p className="ldl-clinician">See a clinician and ask about familial hypercholesterolemia</p> : null}
-        {recommended ? (
-          <RecommendedChallenge slug={recommended.slug} name={recommended.name} trials={recommended.trials} />
-        ) : null}
-        <section aria-labelledby="ldl-means-title">
-          <h2 id="ldl-means-title">
-            {value != null ? `What an LDL of ${value} mg/dL means` : "What LDL means"}
-          </h2>
-          <p>
-            <MeaningText text={copy?.meaning ?? LDL_GENERIC_MEANING} />
-          </p>
-        </section>
+        <RecommendedChallenge items={recommended} />
         <section aria-labelledby="ldl-goals-title">
           <h2 id="ldl-goals-title">What should your LDL be?</h2>
+          <p className="ldl-lede">
+            The <GuidelineLink /> sets <strong>under 100</strong> as the goal for most adults, under 70 when 10-year
+            risk is 1 in 10 or higher, and under 55 for people with heart or artery disease at very high risk.
+          </p>
           <div className="ldl-table-wrap">
-            <table className="ldl-table">
+            <table className="ldl-table ldl-table-simple">
               <thead>
                 <tr>
-                  <th scope="col">LDL goal (mg/dL)</th>
-                  <th scope="col">Who it&apos;s for (2026 ACC/AHA guideline)</th>
-                  <th scope="col">% decrease in {CTT_EVENTS_SHORT} if goal achieved*</th>
+                  <th scope="col">Goal</th>
+                  <th scope="col">What the guideline says</th>
                 </tr>
               </thead>
               <tbody>
-                {goals.map((row) => (
-                  <tr key={row.goal}>
-                    <th scope="row">Under {row.goal}</th>
-                    <td>{row.who}</td>
-                    <td className="ldl-emph">{row.result}</td>
+                {GOALS.map((goal) => (
+                  <tr key={goal}>
+                    <th scope="row">Under {goal}</th>
+                    <td>{GOAL_WHO[goal]}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="ldl-footnote">
-            {value != null ? `*Starting from ${value}. ` : "*"}
-            Relative reduction in {CTT_EVENTS_FULL} over about 5 years, per the{" "}
-            <a href={CTT_URL} rel="noopener noreferrer" target="_blank">
-              Cholesterol Treatment Trialists&apos; (CTT) Collaboration, Lancet 2010;376:1670–81
-            </a>
-            , which found about 22% fewer major vascular events per 1 mmol/L ({LDL_MMOL_DIVISOR} mg/dL) lower LDL across 26 statin
-            trials. This table only applies that finding up to 2 mmol/L (about {Math.round(LDL_MMOL_DIVISOR * 2)} mg/dL).
-            Larger drops are not given a percent here. The benefit for one person depends on their overall risk.
-          </p>
         </section>
       </div>
-
-      {fh}
 
       <section className="ldl-block card" aria-labelledby="ldl-lifestyle-title">
         <h2 id="ldl-lifestyle-title">
@@ -368,75 +318,7 @@ function LdlValueBody({
         </p>
       </section>
 
-      <section className="ldl-members card" aria-labelledby="ldl-members-title">
-        <h2 id="ldl-members-title">
-          {value != null ? `What members starting near ${value} tried` : "What members tried"}
-        </h2>
-        {cohort.ready ? (
-          <div className="ldl-member-stats">
-            {cohort.medianChange !== null ? (
-              <p>
-                Median change: {cohort.medianChange > 0 ? "+" : cohort.medianChange < 0 ? "−" : ""}
-                {Math.abs(cohort.medianChange)} mg/dL
-              </p>
-            ) : null}
-            {cohort.reached130 !== null ? <p>Reached under 130: {cohort.reached130}%</p> : null}
-            {cohort.reached100 !== null ? <p>Reached under 100: {cohort.reached100}%</p> : null}
-            {cohort.reached70 !== null ? <p>Reached under 70: {cohort.reached70}%</p> : null}
-            {cohort.challenges.length > 0 ? (
-              <p>Challenges they ran: {cohort.challenges.map((item) => item.name).join(", ")}</p>
-            ) : null}
-          </div>
-        ) : (
-          <p>
-            Not enough members here yet: {cohort.count} of {MEMBERS_NEEDED} results needed. Log your LDL to help build
-            this page.
-          </p>
-        )}
-        <Link className="btn-primary" href={logHref}>
-          Log your LDL
-        </Link>
-      </section>
-
-      <section className="ldl-block" aria-labelledby="ldl-challenges-title">
-        <h2 id="ldl-challenges-title">Challenges for this gap</h2>
-        {fhUp ? (
-          <p className="ldl-lede">See a clinician and ask about familial hypercholesterolemia</p>
-        ) : null}
-        <div className="ldl-challenges">
-          {challenges.map((challenge) => (
-            <Link key={challenge.slug} className="ldl-challenge card" href={`/missions/${challenge.slug}`}>
-              <strong>{challengeName(challenge.name, challenge.slug)}</strong>
-              <span>Trials: {challenge.trials}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="ldl-block" aria-labelledby="ldl-questions-title">
-        <h2 id="ldl-questions-title">Questions to bring to your visit</h2>
-        <ol className="ldl-questions">
-          {(copy?.questions ?? LDL_GENERIC_QUESTIONS).map((question) => (
-            <li key={question}>{question}</li>
-          ))}
-        </ol>
-      </section>
-
-      {hub ? (
-        <section className="ldl-block" aria-labelledby="ldl-nearby-title">
-          <h2 id="ldl-nearby-title">Nearby values</h2>
-          <div className="ldl-chips">
-            {nearby.map((item) => (
-              <Link key={item} className="ldl-chip" href={`/ldl/${item}`}>
-                LDL {item}
-              </Link>
-            ))}
-            <Link className="ldl-chip" href={`/ldl/${hub.slug}`}>
-              All {hub.slug} values
-            </Link>
-          </div>
-        </section>
-      ) : null}
+      {fh}
 
       <section className="ldl-block" aria-labelledby="ldl-sources-title">
         <h2 id="ldl-sources-title">Sources</h2>

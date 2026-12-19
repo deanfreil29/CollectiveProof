@@ -11,14 +11,10 @@ import {
   BAND_TONE,
   BELL,
   BP_CHALLENGES,
-  BP_GENERIC_MEANING,
-  BP_GENERIC_QUESTIONS,
   BPLTTC_URL,
-  BP_MEMBERS_NEEDED,
   BP_SOURCES,
   BP_UPDATED,
-  GOAL_WHO,
-  GOALS,
+  BP_GOAL_ROWS,
   GUIDELINE_2017_URL,
   GUIDELINE_FULL,
   GUIDELINE_SHORT,
@@ -36,12 +32,10 @@ import {
   bpBandCopy,
   bpChallengesFor,
   bpCopyForReading,
-  bpGoalRows,
   bpHubForReading,
   bpHubForValue,
   bpLifestyleSummary,
   bpLongerMatters,
-  bpNearbyValues,
   bpScalePosition,
   displayedBpPercentile,
   exampleDiastolic,
@@ -52,7 +46,6 @@ import {
 } from "@/lib/bp/evidence";
 import type { BpCohort } from "@/lib/bp/cohort";
 import { isLinkableChallenge } from "@/lib/missions/live";
-import { challengeName } from "@/lib/missions/names";
 
 const LINKED_PHRASES: { text: string; href: string }[] = [
   { text: GUIDELINE_SHORT, href: GUIDELINE_URL },
@@ -117,8 +110,8 @@ function Linked({ text }: { text: string }) {
 
 export function BpValuePage({
   value,
-  signedIn,
-  cohort,
+  signedIn: _signedIn,
+  cohort: _cohort,
   diastolic,
   variant = "page",
 }: {
@@ -139,21 +132,11 @@ export function BpValuePage({
 
   const percentile = value != null ? displayedBpPercentile(value) : null;
   const copy = value == null ? null : entered && dbp != null ? bpCopyForReading(value, dbp) : bpBandCopy(value);
-  const goals =
-    value != null
-      ? bpGoalRows(value)
-      : GOALS.map((goal) => ({ goal, who: GOAL_WHO[goal], result: "—" }));
   const lifestyle = value != null ? bpLifestyleSummary(value) : null;
   const longer = value != null ? bpLongerMatters(value) : null;
-  const challenges = (value != null ? bpChallengesFor(value) : BP_CHALLENGES).filter((challenge) =>
-    isLinkableChallenge(challenge.slug),
-  );
-  const recommended = value != null ? challenges[0] ?? null : null;
-  const nearby = value != null ? bpNearbyValues(value) : [];
-  const severe =
-    hub != null && (hub.bandId === "severe" || (value != null && value > 180) || (dbp != null && dbp > 120));
-  const logHref = signedIn ? "/missions/log" : "/signup?next=/missions/log";
-  const hubLabel = hub ? hub.crumb.charAt(0).toLowerCase() + hub.crumb.slice(1) : "";
+  const recommended = (value != null ? bpChallengesFor(value) : BP_CHALLENGES)
+    .filter((challenge) => isLinkableChallenge(challenge.slug))
+    .slice(0, 3);
   const embed = variant === "embed";
   const Wrapper = embed ? "div" : "article";
 
@@ -176,7 +159,7 @@ export function BpValuePage({
         <h2 id="bp-compare-title">Compared with other US adults</h2>
         <p className="ldl-compare-lead">
           {percentile != null
-            ? `This top number is higher than about ${percentile}% of US adults`
+            ? `A systolic BP of ${value} is higher than about ${percentile}% of US adults`
             : "US adult systolic pressure is spread around 122 mmHg. Enter your reading to see where you sit."}
         </p>
         <p className="ldl-note">
@@ -224,9 +207,8 @@ export function BpValuePage({
               <span> mmHg</span>
             </p>
             <div className="ldl-hero-side">
-              <p className="ldl-hero-mmol">Top number {value} mmHg</p>
               <p className={`ldl-pill ldl-pill-${BAND_TONE[hub.bandId]}`}>
-                {hub.name} ({hub.range})
+                {hub.name}
               </p>
             </div>
           </div>
@@ -238,7 +220,6 @@ export function BpValuePage({
             category.
           </p>
         ) : null}
-        {severe ? urgent : null}
         <BandScale
           value={value ?? undefined}
           currentId={hub?.bandId}
@@ -247,57 +228,36 @@ export function BpValuePage({
           position={bpScalePosition}
         />
         {compare}
-        {value == null ? urgent : null}
         {value != null && value > 180 ? <p className="ldl-clinician">See a clinician.</p> : null}
-        {recommended ? (
-          <RecommendedChallenge slug={recommended.slug} name={recommended.name} trials={recommended.trials} />
-        ) : null}
-        <section aria-labelledby="bp-means-title">
-          <h2 id="bp-means-title">{value != null ? `What a top number of ${value} means` : "What blood pressure numbers mean"}</h2>
-          <p>
-            <Linked text={copy?.meaning ?? BP_GENERIC_MEANING} />
-          </p>
-        </section>
+        <RecommendedChallenge items={recommended} />
         <section aria-labelledby="bp-goals-title">
           <h2 id="bp-goals-title">What should your blood pressure be?</h2>
+          <p className="ldl-lede">
+            The <External href={GUIDELINE_URL}>{GUIDELINE_SHORT}</External> goal is <strong>under 130/80</strong> for
+            adults with high blood pressure. That is the same goal with diabetes or chronic kidney disease.
+          </p>
           <div className="ldl-table-wrap">
-            <table className="ldl-table">
+            <table className="ldl-table ldl-table-simple">
               <thead>
                 <tr>
-                  <th scope="col">Systolic goal (mmHg)</th>
-                  <th scope="col">Who it&apos;s for (2025 AHA/ACC guideline)</th>
-                  <th scope="col">% fewer heart attacks, strokes or heart failure if goal reached*</th>
+                  <th scope="col">Goal</th>
+                  <th scope="col">What the guideline says</th>
                 </tr>
               </thead>
               <tbody>
-                {goals.map((row) => (
-                  <tr key={row.goal}>
-                    <th scope="row">Under {row.goal}</th>
+                {BP_GOAL_ROWS.map((row) => (
+                  <tr key={row.id}>
+                    <th scope="row">{row.label}</th>
                     <td>
                       <Linked text={row.who} />
                     </td>
-                    <td className="ldl-emph">{row.result}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="ldl-footnote">
-            {value != null ? `*Starting from ${value}. ` : "*"}
-            Relative reduction in major cardiovascular events (heart attack, stroke, heart
-            failure or death from heart disease) over about 4 years, per the{" "}
-            <External href={BPLTTC_URL}>
-              Blood Pressure Lowering Treatment Trialists&apos; Collaboration, Lancet 2021;397:1625–36
-            </External>
-            , which found about 10% fewer major cardiovascular events per 5 mmHg lower systolic pressure across 48
-            trials, with a similar relative effect whether or not people started with high blood pressure. This table
-            only applies that finding up to 10 mmHg (two 5 mmHg steps). Larger drops are not given a percent here. The
-            benefit for one person depends on their overall risk.
-          </p>
         </section>
       </div>
-
-      {severe || value == null ? null : urgent}
 
       <section className="ldl-block card" aria-labelledby="bp-lifestyle-title">
         <h2 id="bp-lifestyle-title">
@@ -448,73 +408,7 @@ export function BpValuePage({
         </p>
       </section>
 
-      <section className="ldl-members card" aria-labelledby="bp-members-title">
-        <h2 id="bp-members-title">
-          {value != null ? `What members starting near ${value} tried` : "What members tried"}
-        </h2>
-        {cohort.ready ? (
-          <div className="ldl-member-stats">
-            {cohort.medianChange !== null ? (
-              <p>
-                Median change: {cohort.medianChange > 0 ? "+" : cohort.medianChange < 0 ? "−" : ""}
-                {Math.abs(cohort.medianChange)} mmHg
-              </p>
-            ) : null}
-            {cohort.reached140 !== null ? <p>Reached under 140: {cohort.reached140}%</p> : null}
-            {cohort.reached130 !== null ? <p>Reached under 130: {cohort.reached130}%</p> : null}
-            {cohort.reached120 !== null ? <p>Reached under 120: {cohort.reached120}%</p> : null}
-            {cohort.challenges.length > 0 ? (
-              <p>Challenges they ran: {cohort.challenges.map((item) => item.name).join(", ")}</p>
-            ) : null}
-          </div>
-        ) : (
-          <p>
-            Not enough members here yet: {cohort.count} of {BP_MEMBERS_NEEDED} results needed. Log your blood pressure
-            to help build this page.
-          </p>
-        )}
-        <Link className="btn-primary" href={logHref}>
-          Log your blood pressure
-        </Link>
-      </section>
-
-      <section className="ldl-block" aria-labelledby="bp-challenges-title">
-        <h2 id="bp-challenges-title">Challenges for this gap</h2>
-        {severe ? <p className="ldl-lede">Talk with your clinician first</p> : null}
-        <div className="ldl-challenges">
-          {challenges.map((challenge) => (
-            <Link key={challenge.slug} className="ldl-challenge card" href={`/missions/${challenge.slug}`}>
-              <strong>{challengeName(challenge.name, challenge.slug)}</strong>
-              <span>Trials: {challenge.trials}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="ldl-block" aria-labelledby="bp-questions-title">
-        <h2 id="bp-questions-title">Questions to bring to your visit</h2>
-        <ol className="ldl-questions">
-          {(copy?.questions ?? BP_GENERIC_QUESTIONS).map((question) => (
-            <li key={question}>{question}</li>
-          ))}
-        </ol>
-      </section>
-
-      {hub ? (
-        <section className="ldl-block" aria-labelledby="bp-nearby-title">
-          <h2 id="bp-nearby-title">Nearby values</h2>
-          <div className="ldl-chips">
-            {nearby.map((item) => (
-              <Link key={item} className="ldl-chip" href={`/bp/${item}`}>
-                BP {item}/{exampleDiastolic(item)}
-              </Link>
-            ))}
-            <Link className="ldl-chip" href={`/bp/${hub.slug}`}>
-              All {hubLabel} values
-            </Link>
-          </div>
-        </section>
-      ) : null}
+      {urgent}
 
       <BpSources />
       {embed ? null : <BpLegal />}

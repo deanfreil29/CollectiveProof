@@ -93,6 +93,7 @@ export const TG_SPEC: MarkerSpec = {
     ];
   },
   goalsTitle: "What should your triglycerides be?",
+  goalsLede: `The ${GUIDELINE_SHORT} treats under 150 mg/dL as the usual range. Persistently 150–499 is used for ASCVD-risk decisions, and 500 or more raises pancreatitis risk.`,
   goalColumn: "Triglycerides (mg/dL)",
   resultColumn: "What the 2026 ACC/AHA guideline says",
   goals: [
@@ -245,8 +246,8 @@ export const TG_SPEC: MarkerSpec = {
   challenges: [
     { slug: "lose-5-to-10-percent", name: "Lose 5–10% Weight", trials: "about 20%" },
     { slug: "avoid-sugar-sweetened-drinks", name: "Skip Sugary Drinks", trials: "about 10–30%" },
-    { slug: "take-an-alcohol-break", name: "Take an Alcohol Break", trials: "often 10–30%" },
     { slug: "obtain-150-minutes-exercise-per-week", name: "150 Minutes of Exercise", trials: "about 4–12 mg/dL" },
+    { slug: "take-an-alcohol-break", name: "Take an Alcohol Break", trials: "often 10–30%" },
   ],
   compareMean: 100,
   compareSd: 55,

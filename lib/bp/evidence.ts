@@ -24,7 +24,7 @@ export const GUIDELINE_SHORT = "2025 AHA/ACC guideline";
 export const BP_GENERIC_MEANING = `The ${GUIDELINE_SHORT} groups the top (systolic) number as normal under 120, elevated 120–129, stage 1 from 130–139, stage 2 from 140–180, and severe above 180, when the bottom number is under 80. A bottom number of 80 or higher can put a reading in a higher category. Enter your reading to see where you sit and what typically lowers it.`;
 export const BP_GENERIC_QUESTIONS = [
   "Should I confirm this with home readings?",
-  "Is my goal under 130 or under 120?",
+  "How do I get under 130/80?",
   "Which lifestyle change would help me most?",
 ];
 export const GUIDELINE_2017_URL = "https://doi.org/10.1161/HYP.0000000000000065";
@@ -55,7 +55,18 @@ export const NHANES_SBP_POINTS = [
   { sbp: 200, percent: 99.6 },
 ] as const;
 
-export const GOALS = [140, 130, 120] as const;
+export const BP_GOAL_ROWS = [
+  {
+    id: "130/80",
+    label: "Under 130/80",
+    who: "The recommended treatment goal for adults with high blood pressure. It is the same with diabetes or chronic kidney disease.",
+  },
+  {
+    id: "120",
+    label: "Under 120, if it can be reached safely",
+    who: "A lower target the guideline encourages when it is safe. In the SPRINT trial, a target under 120 prevented more heart events than a target under 140.",
+  },
+] as const;
 
 export type BpBandId = "normal" | "elevated" | "stage-1" | "stage-2" | "severe";
 export type BpHubSlug = "normal" | "elevated" | "stage-1" | "stage-2" | "stage-2-high" | "severe";
@@ -165,11 +176,21 @@ export const SCALE_TICKS = [90, 120, 130, 140, 160, 180, 200] as const;
 /** Bell-curve shape for the comparison box; matches the DRAFT NHANES points above. */
 export const BELL = { min: 80, max: 200, mean: 122, sd: 17 } as const;
 
-export const GOAL_WHO: Record<(typeof GOALS)[number], string> = {
-  140: "Below the stage 2 range. Not the guideline goal, but a start.",
-  130: "The goal for adults with high blood pressure, including people with diabetes or chronic kidney disease",
-  120: "The guideline encourages aiming lower, toward under 120, when it can be reached safely. In the SPRINT trial, a target under 120 prevented more heart events than under 140.",
-};
+export function bpGoalStatus(value: number, diastolic?: number | null) {
+  if (diastolic != null) {
+    if (value < 130 && diastolic < 80) {
+      return `Your ${value}/${diastolic} is already under the 130/80 goal.`;
+    }
+
+    return `Your ${value}/${diastolic} is not yet under the 130/80 goal.`;
+  }
+
+  if (value < 130) {
+    return `Your top number of ${value} is already under 130. The bottom-number goal is under 80.`;
+  }
+
+  return `Your top number of ${value} is not yet under 130. The bottom-number goal is under 80.`;
+}
 
 export type BpLifestyleRow = {
   change: string;
@@ -472,17 +493,6 @@ export function stackedBpEventResult(dropMmHg: number) {
   }
 
   return { result: BPLTTC_NOT_ESTIMATED, percent: null, estimated: false as const };
-}
-
-export function bpGoalRows(value: number) {
-  return GOALS.map((goal) => {
-    if (value < goal) {
-      return { goal, who: GOAL_WHO[goal], result: "Already below" as const, percent: null };
-    }
-
-    const stacked = stackedBpEventResult(sbpDropToGoal(value, goal));
-    return { goal, who: GOAL_WHO[goal], result: stacked.result, percent: stacked.percent };
-  });
 }
 
 export function bpLongerMatters(value: number) {

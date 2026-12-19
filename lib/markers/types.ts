@@ -66,6 +66,7 @@ export type MarkerSpec = {
   genericQuestions: string[];
   questionsFor: (value: number) => string[];
   goalsTitle: string;
+  goalsLede?: string;
   goalColumn: string;
   resultColumn: string;
   goals: MarkerGoal[];

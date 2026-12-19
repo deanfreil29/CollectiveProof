@@ -6,7 +6,8 @@ import {
   bpBandCopy,
   bpChallengesFor,
   bpCopyForReading,
-  bpGoalRows,
+  BP_GOAL_ROWS,
+  bpGoalStatus,
   bpHubForReading,
   bpHubForValue,
   bpLifestyleSummary,
@@ -50,16 +51,14 @@ assert.equal(displayedBpPercentile(137), 75);
 assert.equal(displayedBpPercentile(90), 5);
 assert.equal(displayedBpPercentile(200), 99);
 
-const goals = bpGoalRows(137);
-assert.equal(goals[0]?.result, "Already below");
-assert.equal(goals[1]?.result, "about 15%");
-assert.equal(goals[2]?.result, "Not estimated beyond the 5 mmHg trial step");
-assert.equal(bpGoalRows(110)[2]?.result, "Already below");
-
-const highGoals = bpGoalRows(185);
-assert.equal(highGoals[0]?.result, "Not estimated beyond the 5 mmHg trial step");
-assert.equal(highGoals[1]?.result, "Not estimated beyond the 5 mmHg trial step");
-assert.equal(highGoals[2]?.result, "Not estimated beyond the 5 mmHg trial step");
+assert.equal(BP_GOAL_ROWS.length, 2);
+assert.equal(BP_GOAL_ROWS[0]?.label, "Under 130/80");
+assert.match(BP_GOAL_ROWS[0]?.who ?? "", /diabetes or chronic kidney disease/);
+assert.match(BP_GOAL_ROWS[1]?.who ?? "", /SPRINT trial/);
+assert.equal(bpGoalStatus(137), "Your top number of 137 is not yet under 130. The bottom-number goal is under 80.");
+assert.equal(bpGoalStatus(125), "Your top number of 125 is already under 130. The bottom-number goal is under 80.");
+assert.equal(bpGoalStatus(125, 85), "Your 125/85 is not yet under the 130/80 goal.");
+assert.equal(bpGoalStatus(125, 75), "Your 125/75 is already under the 130/80 goal.");
 
 assert.equal(lifestyleExpected(LIFESTYLE_ROWS[0]!, 137), "129–132");
 assert.equal(lifestyleExpected(LIFESTYLE_ROWS[1]!, 137), "131–132");

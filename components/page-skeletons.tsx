@@ -52,7 +52,7 @@ export function ProofBoardSkeleton() {
         </div>
         <span className="skeleton-bone skeleton-tabs" aria-hidden="true" />
         <ul className="proof-rank-list" aria-hidden="true">
-          {Array.from({ length: 4 }, (_, index) => (
+          {Array.from({ length: 6 }, (_, index) => (
             <li key={index}>
               <div className="proof-rank-card">
                 <span className="proof-rank-hero">
@@ -90,7 +90,7 @@ export function LearnBoardSkeleton() {
         </div>
         <span className="skeleton-bone skeleton-tabs" aria-hidden="true" />
         <div className="learn-list" aria-hidden="true">
-          {Array.from({ length: 4 }, (_, index) => (
+          {Array.from({ length: 6 }, (_, index) => (
             <article key={index} className="learn-card">
               <span className="learn-card-visual">
                 <span className="skeleton-bone skeleton-photo skeleton-fill" />

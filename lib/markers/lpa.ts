@@ -87,6 +87,7 @@ export const LPA_SPEC: MarkerSpec = {
     ];
   },
   goalsTitle: "What should your Lp(a) be?",
+  goalsLede: `The ${GUIDELINE_SHORT} recommends measuring Lp(a) at least once in every adult. Levels of 125 nmol/L or 50 mg/dL and higher are risk-enhancing; 250 nmol/L or 100 mg/dL and higher are associated with about two-fold risk.`,
   goalColumn: "Lp(a)",
   resultColumn: "What the 2026 ACC/AHA guideline says",
   goals: [

@@ -79,6 +79,7 @@ export const APOB_SPEC: MarkerSpec = {
     ];
   },
   goalsTitle: "What should your ApoB be?",
+  goalsLede: `The ${GUIDELINE_SHORT} does not replace LDL goals with a standalone ApoB goal for everyone. ApoB of 120 or higher is listed with LDL 160–189 as a risk-enhancing pattern, and 140 or higher sits with LDL 190 as severe hypercholesterolemia.`,
   goalColumn: "ApoB (mg/dL)",
   resultColumn: "What the 2026 ACC/AHA guideline says",
   goals: [

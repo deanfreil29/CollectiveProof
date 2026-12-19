@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { BandScale } from "@/components/ldl/band-scale";
@@ -9,22 +8,24 @@ import {
   PlaqueGraphic,
   SnapshotGraphic,
 } from "@/components/ldl/ldl-graphics";
-import { MARKER_LIST, bandFor, displayedPercentile, scalePosition } from "@/lib/markers";
-import {
-  GUIDELINE_FULL,
-  GUIDELINE_SHORT,
-  GUIDELINE_URL,
-  MARKER_UPDATED,
-  MEMBERS_NEEDED,
-} from "@/lib/markers/shared";
+import { RecommendedChallenge } from "@/components/learn/recommended-challenge";
+import { bandFor, displayedPercentile, scalePosition } from "@/lib/markers";
+import { GUIDELINE_FULL, GUIDELINE_SHORT, GUIDELINE_URL, MARKER_UPDATED } from "@/lib/markers/shared";
 import type { MarkerRow, MarkerSpec } from "@/lib/markers/types";
 import { isLinkableChallenge } from "@/lib/missions/live";
-import { challengeName } from "@/lib/missions/names";
+
+function compareLeadFor(spec: MarkerSpec, value: number, percentile: number) {
+  const name =
+    spec.id === "tg" ? "triglyceride" : spec.id === "apob" ? "ApoB" : spec.id === "hdl" ? "HDL" : "Lp(a)";
+  const article = spec.id === "tg" ? "A" : "An";
+
+  return `${article} ${name} of ${value} is higher than about ${percentile}% of US adults`;
+}
 
 export function MarkerValuePage({
   spec,
   value,
-  signedIn,
+  signedIn: _signedIn,
 }: {
   spec: MarkerSpec;
   value: number | null;
@@ -33,10 +34,11 @@ export function MarkerValuePage({
   const band = value != null ? bandFor(value, spec.bands) : undefined;
   const percentile = value != null ? displayedPercentile(value, spec.percentilePoints) : null;
   const unitLabel = spec.id === "lpa" ? "nmol/L" : spec.units[0]?.label ?? "mg/dL";
-  const logHref = signedIn ? "/missions/log" : "/signup?next=/missions/log";
-  const urgent = value != null && spec.calloutShowWhen(value);
   const calloutLead = spec.calloutLead(value);
   const calcId = `${spec.id}-calc-title`;
+  const recommended = spec.challenges.filter((challenge) => isLinkableChallenge(challenge.slug)).slice(0, 3);
+  const compareLead =
+    value != null && percentile != null ? compareLeadFor(spec, value, percentile) : spec.compareUnmarked;
 
   const compare = (
     <section className="ldl-compare" aria-labelledby={`${spec.id}-compare-title`}>
@@ -55,13 +57,7 @@ export function MarkerValuePage({
       />
       <div>
         <h2 id={`${spec.id}-compare-title`}>Compared with other US adults</h2>
-        <p className="ldl-compare-lead">
-          {percentile != null
-            ? spec.compareHigherIs === "marker"
-              ? `This ${spec.shortName} is higher than about ${percentile}% of US adults`
-              : `This number is higher than about ${percentile}% of US adults`
-            : spec.compareUnmarked}
-        </p>
+        <p className="ldl-compare-lead">{compareLead}</p>
         <p className="ldl-note">
           Estimated from{" "}
           <a href={spec.compareSourceUrl} rel="noopener noreferrer" target="_blank">
@@ -100,12 +96,7 @@ export function MarkerValuePage({
               <span> {unitLabel}</span>
             </p>
             <div className="ldl-hero-side">
-              {spec.secondary(value, spec.defaultUnit) ? (
-                <p className="ldl-hero-mmol">{spec.secondary(value, spec.defaultUnit)}</p>
-              ) : null}
-              <p className={`ldl-pill ldl-pill-${band.tone}`}>
-                {band.name} ({band.range})
-              </p>
+              <p className={`ldl-pill ldl-pill-${band.tone}`}>{band.name}</p>
             </div>
           </div>
         ) : null}
@@ -117,26 +108,20 @@ export function MarkerValuePage({
           position={(item) => scalePosition(item, spec.scaleMin, spec.scaleMax)}
         />
         {compare}
-        {urgent || value == null ? callout : null}
-        <section aria-labelledby={`${spec.id}-means-title`}>
-          <h2 id={`${spec.id}-means-title`}>
-            {value != null
-              ? `What ${spec.id === "tg" ? "a" : "an"} ${spec.shortName} of ${value} ${unitLabel} means`
-              : `What ${spec.shortName} means`}
-          </h2>
-          <p>
-            <MeaningText text={value != null ? spec.meaningFor(value) : spec.genericMeaning} />
-          </p>
-        </section>
+        <RecommendedChallenge items={recommended} />
         <section aria-labelledby={`${spec.id}-goals-title`}>
           <h2 id={`${spec.id}-goals-title`}>{spec.goalsTitle}</h2>
+          {spec.goalsLede ? (
+            <p className="ldl-lede">
+              <MeaningText text={spec.goalsLede} />
+            </p>
+          ) : null}
           <div className="ldl-table-wrap">
-            <table className="ldl-table">
+            <table className="ldl-table ldl-table-simple">
               <thead>
                 <tr>
-                  <th scope="col">{spec.goalColumn}</th>
-                  <th scope="col">Who it&apos;s for</th>
-                  <th scope="col">{spec.resultColumn}</th>
+                  <th scope="col">Goal</th>
+                  <th scope="col">What the guideline says</th>
                 </tr>
               </thead>
               <tbody>
@@ -144,7 +129,6 @@ export function MarkerValuePage({
                   <tr key={row.goal}>
                     <th scope="row">{row.goal}</th>
                     <td>{row.who}</td>
-                    <td className="ldl-emph">{spec.goalResult(row, value)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -152,8 +136,6 @@ export function MarkerValuePage({
           </div>
         </section>
       </div>
-
-      {urgent || value == null ? null : callout}
 
       <RowSection
         id={`${spec.id}-lifestyle`}
@@ -215,64 +197,7 @@ export function MarkerValuePage({
         <p>{value != null ? spec.longerFor(value) : spec.longerGeneric}</p>
       </section>
 
-      <section className="ldl-members card" aria-labelledby={`${spec.id}-members-title`}>
-        <h2 id={`${spec.id}-members-title`}>
-          {value != null ? `What members starting near ${value} tried` : "What members tried"}
-        </h2>
-        {spec.logMetric ? (
-          <>
-            <p>
-              Not enough members here yet: 0 of {MEMBERS_NEEDED} results needed. Log your {spec.noun} to help build this
-              page.
-            </p>
-            <Link className="btn-primary" href={logHref}>
-              Log a reading
-            </Link>
-          </>
-        ) : (
-          <p>
-            Not enough members here yet: 0 of {MEMBERS_NEEDED} results needed. Collective Proof does not log {spec.shortName}{" "}
-            yet, so this block stays empty.
-          </p>
-        )}
-      </section>
-
-      <section className="ldl-block" aria-labelledby={`${spec.id}-challenges-title`}>
-        <h2 id={`${spec.id}-challenges-title`}>Challenges for this gap</h2>
-        <div className="ldl-challenges">
-          {spec.challenges
-            .filter((challenge) => isLinkableChallenge(challenge.slug))
-            .map((challenge) => (
-            <Link key={challenge.slug} className="ldl-challenge card" href={`/missions/${challenge.slug}`}>
-              <strong>{challengeName(challenge.name, challenge.slug)}</strong>
-              <span>Trials: {challenge.trials}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="ldl-block" aria-labelledby={`${spec.id}-questions-title`}>
-        <h2 id={`${spec.id}-questions-title`}>Questions to bring to your visit</h2>
-        <ol className="ldl-questions">
-          {(value != null ? spec.questionsFor(value) : spec.genericQuestions).map((question) => (
-            <li key={question}>{question}</li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="ldl-block" aria-labelledby={`${spec.id}-also-title`}>
-        <h2 id={`${spec.id}-also-title`}>Related numbers</h2>
-        <div className="ldl-chips">
-          <Link className="ldl-chip" href="/ldl">
-            LDL
-          </Link>
-          {MARKER_LIST.filter((item) => item.id !== spec.id).map((item) => (
-            <Link key={item.id} className="ldl-chip" href={item.path}>
-              {item.shortName}
-            </Link>
-          ))}
-        </div>
-      </section>
+      {callout}
 
       <section className="ldl-block" aria-labelledby={`${spec.id}-sources-title`}>
         <h2 id={`${spec.id}-sources-title`}>Sources</h2>

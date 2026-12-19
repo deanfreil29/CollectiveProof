@@ -99,7 +99,7 @@ export const whatBpNumbersMean: GuideSpec = {
       kind: "bp",
       value: EXAMPLE_SBP,
       currentId: "stage-1",
-      lede: `A top number of ${EXAMPLE_SBP} mm Hg is stage 1 in the [${GUIDELINE_SHORT}](${CIR_2025_URL}) when the bottom number is under 80. The usual treatment goal for adults with high blood pressure is under 130, and the guideline encourages aiming toward under 120 when that is safe.`,
+      lede: `A top number of ${EXAMPLE_SBP} mm Hg is stage 1 in the [${GUIDELINE_SHORT}](${CIR_2025_URL}) when the bottom number is under 80. The treatment goal for adults with high blood pressure is under 130/80. The guideline also encourages aiming toward under 120 when that is safe.`,
     },
     {
       type: "compare",
@@ -168,7 +168,7 @@ export const whatBpNumbersMean: GuideSpec = {
       id: "bp-questions",
       items: [
         "Should I confirm this with a week of home readings?",
-        "Is my goal under 130, or toward under 120 if I can do that safely?",
+        "How do I get under 130/80, and is a target toward under 120 safe for me?",
         "What average should make me message you, and which symptoms mean 911?",
         "Which lifestyle change would help me most from this starting point?",
       ],

@@ -80,6 +80,7 @@ export const HDL_SPEC: MarkerSpec = {
     ];
   },
   goalsTitle: "Is there an HDL goal?",
+  goalsLede: `The ${GUIDELINE_SHORT} does not set an HDL drug target. Under 40 mg/dL is still a useful risk marker; 60 or higher was a “negative risk factor” in older ATP III tables.`,
   goalColumn: "HDL (mg/dL)",
   resultColumn: "How to read it",
   goals: [
