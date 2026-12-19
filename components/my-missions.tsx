@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 import { challengePhoto } from "@/components/mission-art";
 import { DoneButton } from "@/components/mission-controls";
@@ -15,12 +15,10 @@ import { homeChallengeCopy } from "@/lib/missions/home-card";
 import { planSummaryLine } from "@/lib/missions/plan-prompts";
 import { checkedToday, streakDays, weekMarks } from "@/lib/missions/progress";
 import type { CatalogMission, MemberMission } from "@/lib/missions/types";
-import { ONBOARDING_PLAN_KEY, type OnboardingPlan } from "@/lib/onboarding/catalog";
 
 export function MyMissions({
   enrollments,
   savedMissions = [],
-  missions = [],
   condition,
   preview = false,
   highlightSlug = null,
@@ -28,34 +26,11 @@ export function MyMissions({
 }: {
   enrollments: MemberMission[];
   savedMissions?: CatalogMission[];
-  missions?: CatalogMission[];
   condition: "blood_pressure" | "cholesterol" | "all";
   preview?: boolean;
   highlightSlug?: string | null;
   shareCommunityReadings?: boolean;
 }) {
-  const [planSlugs, setPlanSlugs] = useState<string[]>([]);
-
-  useEffect(() => {
-    const raw = sessionStorage.getItem(ONBOARDING_PLAN_KEY);
-
-    if (!raw) {
-      return;
-    }
-
-    try {
-      const saved = JSON.parse(raw) as OnboardingPlan;
-      const slugs = Array.isArray(saved.slugs)
-        ? saved.slugs.filter((slug): slug is string => typeof slug === "string")
-        : saved.currentSlug
-          ? [saved.currentSlug]
-          : [];
-      setPlanSlugs(slugs);
-    } catch {
-      sessionStorage.removeItem(ONBOARDING_PLAN_KEY);
-    }
-  }, []);
-
   useEffect(() => {
     if (!highlightSlug) {
       return;
@@ -70,20 +45,8 @@ export function MyMissions({
   const finished = visible.filter((mission) => mission.status !== "active");
   const enrolledSlugs = new Set(enrollments.map((mission) => mission.slug));
   const fromAnswers = savedMissions.filter((mission) => !enrolledSlugs.has(mission.slug));
-  const fromPlan = planSlugs
-    .map((slug) => missions.find((mission) => mission.slug === slug) ?? fromAnswers.find((mission) => mission.slug === slug))
-    .filter((mission): mission is CatalogMission => Boolean(mission))
-    .filter((mission) => !enrolledSlugs.has(mission.slug));
-  const merged = [...fromAnswers];
-
-  for (const mission of fromPlan) {
-    if (!merged.some((item) => item.slug === mission.slug)) {
-      merged.push(mission);
-    }
-  }
-
   const saved =
-    condition === "all" ? merged : merged.filter((mission) => mission.conditions.includes(condition));
+    condition === "all" ? fromAnswers : fromAnswers.filter((mission) => mission.conditions.includes(condition));
   const logDates = active.flatMap((mission) => mission.logDates);
   const week = weekMarks(logDates);
   const loggedCount = week.filter((day) => day.logged).length;
@@ -128,8 +91,8 @@ export function MyMissions({
             <h3>Choose your first challenge</h3>
             <p>Pick one practical action, set a reminder, then mark complete or log today’s action.</p>
           </div>
-          <Link className="btn-primary" href={preview ? "/signup" : "/missions/get-started"}>
-            Get into the loop
+          <Link className="btn-primary" href="/missions?view=find">
+            Browse Challenges
           </Link>
         </section>
       ) : (
@@ -178,11 +141,13 @@ function SavedCard({
   preview: boolean;
   share: boolean;
 }) {
+  const titleId = useId();
   const photo = challengePhoto(mission.slug);
   const withYou = withYouCopy(mission.withYou, true);
 
   return (
     <article className="home-mission">
+      <Link className="home-mission-hit" href={`/missions/${mission.slug}`} aria-labelledby={titleId} />
       <div className={photo ? "home-mission-visual home-mission-visual-photo" : "home-mission-visual"}>
         {photo ? (
           <>
@@ -195,9 +160,7 @@ function SavedCard({
           </span>
         )}
         <div className="home-mission-heading">
-          <h2>
-            <Link href={`/missions/${mission.slug}`}>{mission.name}</Link>
-          </h2>
+          <h2 id={titleId}>{mission.name}</h2>
           {withYou ? <p className="belonging-note">{withYou}</p> : null}
         </div>
       </div>
@@ -263,6 +226,7 @@ function StartSavedChallenge({ missionId, share }: { missionId: string; share: b
 }
 
 function ActiveCard({ mission, preview = false }: { mission: MemberMission; preview?: boolean }) {
+  const titleId = useId();
   const copy = homeChallengeCopy(mission);
   const cta = challengeCheckInCta({ slug: mission.slug, name: mission.name });
   const withYou = withYouCopy(mission.withYou, mission.status === "active");
@@ -275,6 +239,7 @@ function ActiveCard({ mission, preview = false }: { mission: MemberMission; prev
 
   return (
     <article className="home-mission" id={preview ? `challenge-${mission.slug}` : undefined}>
+      <Link className="home-mission-hit" href={`/missions/${mission.slug}`} aria-labelledby={titleId} />
       <div className={photo ? "home-mission-visual home-mission-visual-photo" : "home-mission-visual"}>
         {photo ? (
           <>
@@ -287,9 +252,7 @@ function ActiveCard({ mission, preview = false }: { mission: MemberMission; prev
           </span>
         )}
         <div className="home-mission-heading">
-          <h2>
-            <Link href={`/missions/${mission.slug}`}>{mission.name}</Link>
-          </h2>
+          <h2 id={titleId}>{mission.name}</h2>
           {withYou ? <p className="belonging-note">{withYou}</p> : null}
         </div>
       </div>

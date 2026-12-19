@@ -37,7 +37,7 @@ export default async function LearnLayout({ children }: { children: ReactNode })
       <AppFrame
         href="/learn"
         trailing={
-          <Link className="btn-primary" href="/start">
+          <Link className="btn-primary" href="/signup">
             Get started
           </Link>
         }

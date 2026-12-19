@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 import { LeaderboardOptOutField } from "@/components/leaderboard-opt-out";
+import { formatDobTyping } from "@/lib/auth/age";
 import { parseSignup, type SignupField } from "@/lib/auth/validators";
 
 type FormState = {
@@ -23,14 +24,6 @@ const empty: FormState = {
   leaderboardOptOut: false,
 };
 
-function adultDateLimit() {
-  const date = new Date();
-  date.setFullYear(date.getFullYear() - 18);
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${date.getFullYear()}-${month}-${day}`;
-}
-
 export function SignupForm({
   initialMessage = null,
   initialField,
@@ -39,7 +32,6 @@ export function SignupForm({
   initialField?: SignupField;
 }) {
   const router = useRouter();
-  const maxDate = useMemo(() => adultDateLimit(), []);
   const [values, setValues] = useState<FormState>(empty);
   const [showPassword, setShowPassword] = useState(false);
   const [field, setField] = useState<SignupField | undefined>(initialField);
@@ -47,7 +39,10 @@ export function SignupForm({
   const [pending, setPending] = useState(false);
 
   function update(name: "username" | "email" | "password" | "dateOfBirth", value: string) {
-    setValues((current) => ({ ...current, [name]: value }));
+    setValues((current) => ({
+      ...current,
+      [name]: name === "dateOfBirth" ? formatDobTyping(value) : value,
+    }));
     setMessage(null);
     setField(undefined);
   }
@@ -170,17 +165,18 @@ export function SignupForm({
           id="date-of-birth"
           className="field font-normal"
           name="dateOfBirth"
-          type="date"
+          type="text"
+          inputMode="numeric"
           autoComplete="bday"
-          min="1900-01-01"
-          max={maxDate}
+          placeholder="MM/DD/YYYY"
+          maxLength={10}
           value={values.dateOfBirth}
           aria-invalid={field === "dateOfBirth"}
           aria-describedby="dob-help"
           onChange={(event) => update("dateOfBirth", event.target.value)}
         />
         <span id="dob-help" className="text-muted-strong font-normal">
-          18+ only
+          Type month, day, and year. 18+ only.
         </span>
       </label>
       <LeaderboardOptOutField

@@ -44,7 +44,7 @@ export default async function ShellLayout({ children }: { children: ReactNode })
       <AppFrame
         href="/missions"
         trailing={
-          <Link className="btn-primary" href="/start">
+          <Link className="btn-primary" href="/signup">
             Get started
           </Link>
         }

@@ -23,8 +23,8 @@ assert.equal(
   "18 mg/dL lower LDL if you switch from about 6 cups/day unfiltered",
 );
 assert.equal(catalogCard("try-the-portfolio-diet")?.amount, "↓ 17%");
-assert.equal(catalogCard("daily-meditation"), null);
-assert.equal(catalogCard("yoga-or-tai-chi"), null);
+assert.equal(catalogCard("daily-meditation")?.amount, "↓ 5 mmHg for TM only");
+assert.equal(catalogCard("yoga-or-tai-chi")?.amount, "Movement practice");
 assert.equal(catalogCard("attend-a-fitness-class-once-a-week")?.amount, "Counts toward your weekly aerobic exercise");
 assert.equal(catalogCard("30-minute-daily-walk")?.amount, "↓ 4–5 mmHg");
 assert.equal(catalogCard("obtain-150-minutes-exercise-per-week")?.amount, "↓ 4–5 mmHg");

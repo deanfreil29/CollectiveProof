@@ -47,6 +47,10 @@ export function catalogOutcomeParts(slug: string, target: string): CatalogOutcom
     return shared;
   }
 
+  if (shared && !cardIsLipid && !cardIsBp) {
+    return shared;
+  }
+
   if (raw) {
     return formatCatalogOutcome(raw, target);
   }

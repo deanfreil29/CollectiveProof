@@ -2,6 +2,7 @@ import { parseOnboardingBody } from "@/lib/auth/onboarding-input";
 import {
   challengeBySlug,
   challengesToSave,
+  challengesToStart,
   focusForGoal,
   readingsFromDraft,
   type Habit,
@@ -74,6 +75,57 @@ function starterCards(value: unknown): StarterCard[] {
   }
 
   return cards;
+}
+
+async function startSelectedChallenges(
+  supabase: Awaited<ReturnType<typeof createClient>>["supabase"],
+  slugs: string[],
+  share: boolean,
+) {
+  const started: string[] = [];
+  const startNotes: string[] = [];
+
+  if (slugs.length === 0) {
+    return { started, startNotes };
+  }
+
+  const { data: rows } = await supabase.from("missions").select("id, slug").in("slug", slugs);
+  const ids = new Map(
+    (Array.isArray(rows) ? rows : []).flatMap((row) => {
+      if (!row || typeof row !== "object") {
+        return [];
+      }
+
+      const item = row as { id?: unknown; slug?: unknown };
+
+      return typeof item.id === "string" && typeof item.slug === "string" ? [[item.slug, item.id] as const] : [];
+    }),
+  );
+
+  for (const slug of slugs) {
+    const missionId = ids.get(slug);
+
+    if (!missionId) {
+      const name = challengeBySlug(slug)?.name ?? "that challenge";
+      startNotes.push(`${name} could not be started yet. Open it from Discover when you are ready.`);
+      continue;
+    }
+
+    const { data } = await supabase.rpc("start_mission", {
+      p_mission_id: missionId,
+      p_share: share,
+    });
+    const result = (data ?? {}) as { ok?: boolean; code?: string; message?: string };
+
+    if (result.ok || result.code === "already_active") {
+      started.push(slug);
+      continue;
+    }
+
+    startNotes.push(result.message || `${challengeBySlug(slug)?.name ?? "That challenge"} could not be started.`);
+  }
+
+  return { started, startNotes };
 }
 
 function draftFromBody(body: Record<string, unknown>): OnboardingDraft | null {
@@ -183,7 +235,7 @@ export async function POST(request: Request) {
   }
 
   const picked = Array.isArray(body.picked)
-    ? body.picked.filter((slug): slug is string => typeof slug === "string" && Boolean(challengeBySlug(slug))).slice(0, 3)
+    ? body.picked.filter((slug): slug is string => typeof slug === "string" && Boolean(challengeBySlug(slug))).slice(0, 5)
     : [];
   draft.picked = picked;
 
@@ -272,14 +324,17 @@ export async function POST(request: Request) {
 
   const saved = await supabase.rpc("save_onboarding_answers", { p_answers: answers });
   const answersMissing = saved.error?.code === "PGRST202" || (saved.error?.message ?? "").includes("save_onboarding_answers");
+  const { data: profile } = await supabase.from("profiles").select("share_community_readings").eq("id", user.id).maybeSingle();
+  const share = profile?.share_community_readings !== false;
+  const { started, startNotes } = await startSelectedChallenges(supabase, challengesToStart(draft), share);
 
   return jsonNoStore(
     {
       ok: true,
       redFlags: result.red_flags ?? [],
-      started: [] as string[],
+      started,
       saved: challengesToSave(draft),
-      startNotes: [] as string[],
+      startNotes,
       answersSaved: !saved.error,
       answersMessage: answersMissing
         ? `Paste the whole file ${ANSWERS_SQL} into the testing project, click Run with nothing highlighted, then save again if these answers are missing from the profile.`

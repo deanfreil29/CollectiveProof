@@ -21,10 +21,12 @@ export function DashboardSkeleton() {
             </section>
             <aside className="home-leader" aria-hidden="true">
               <span className="skeleton-bone skeleton-line skeleton-line-title" />
-              <span className="skeleton-bone skeleton-tabs" />
+              <span className="skeleton-stat-pair">
+                <span className="skeleton-bone skeleton-stat" />
+                <span className="skeleton-bone skeleton-stat" />
+              </span>
               <span className="skeleton-bone skeleton-line skeleton-line-md" />
-              <span className="skeleton-bone skeleton-row" />
-              <span className="skeleton-bone skeleton-row" />
+              <span className="skeleton-bone skeleton-badge-row" />
             </aside>
           </div>
           <section className="home-main" aria-hidden="true">

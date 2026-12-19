@@ -34,7 +34,7 @@ function SplashHeader() {
           <Link className="splash-login" href="/login">
             Log in
           </Link>
-          <Link className="splash-start" href="/start">
+          <Link className="splash-start" href="/signup">
               Get Started
           </Link>
         </nav>

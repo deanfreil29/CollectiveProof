@@ -5,7 +5,6 @@ import { useState } from "react";
 
 import { FindMissions } from "@/components/find-missions";
 import { LocalEvents } from "@/components/local-events";
-import { MissionWelcome } from "@/components/mission-welcome";
 import { MyMissions } from "@/components/my-missions";
 import { RenderBoundary } from "@/components/render-boundary";
 import type { LocalBoard } from "@/lib/events/types";
@@ -16,6 +15,7 @@ import { type CatalogMission, type MemberMission } from "@/lib/missions/types";
 import { MEMBER_UNAVAILABLE } from "@/lib/setup/notice";
 import type { DashboardSeason } from "@/lib/seasons/rules";
 import { SEASONS_VISIBLE } from "@/lib/seasons/visible";
+import { sharedProofDays } from "@/lib/reviews/standing";
 import type { LeaderRow, ProofStanding, ReviewListItem } from "@/lib/reviews/types";
 
 type MissionView = "mine" | "find" | "local";
@@ -122,7 +122,7 @@ function MissionsDashboardView({
   needsSql,
   initialView = "mine",
   asOf,
-  today,
+  today: _today,
   username,
   unitPreference,
   localEvents,
@@ -197,14 +197,13 @@ function MissionsDashboardView({
               keepPrivateDefault={!shareCommunityReadings}
             />
             <ProofLeaderboard
-              rows={leaders.rows}
+              rows={leaders.failed || leaders.needsSql ? [] : leaders.rows}
               standing={standing.standing}
               username={username}
-              needsSql={leaders.needsSql || standing.needsSql}
-              failed={leaders.failed || standing.failed}
+              needsSql={standing.needsSql}
+              failed={standing.failed}
               sample={preview}
-              condition={progressCondition}
-              onCondition={setCondition}
+              sharedDays={sharedProofDays(readings)}
             />
             {SEASONS_VISIBLE && seasonHome ? (
               <div className="home-season">
@@ -224,14 +223,6 @@ function MissionsDashboardView({
           </div>
         ) : null}
         <section className={current === "mine" ? "home-main" : "mission-board stack"} aria-labelledby="mission-view-title">
-          {current === "mine" && !preview ? (
-            <MissionWelcome
-              username={username}
-              enrollments={enrollments}
-              today={today}
-              force={params.get("welcome") === "1"}
-            />
-          ) : null}
           <h2 id="mission-view-title" className={current === "mine" ? "home-title" : "sr-only"}>
             {current === "find" ? "Find Challenges" : current === "local" ? "Local events" : "My Challenges"}
           </h2>
@@ -239,7 +230,6 @@ function MissionsDashboardView({
             <MyMissions
               enrollments={enrollments}
               savedMissions={savedMissions}
-              missions={missions}
               condition="all"
               preview={preview}
               highlightSlug={preview ? params.get("challenge") : null}

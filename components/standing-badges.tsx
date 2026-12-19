@@ -21,10 +21,12 @@ export function StandingBadges({
   badges,
   label = "Badges",
   layout = "compact",
+  includeCompleted = true,
 }: {
   badges: BadgeState;
   label?: string;
   layout?: "grid" | "compact";
+  includeCompleted?: boolean;
 }) {
   const goals: BadgeGoal[] = [
     { key: "bp140", earned: badges.bp140, label: "BP < 140/90" },
@@ -36,12 +38,15 @@ export function StandingBadges({
     { key: "apob100", earned: badges.apob100, label: "ApoB < 100" },
     { key: "apob80", earned: badges.apob80, label: "ApoB < 80" },
     { key: "apob65", earned: badges.apob65, label: "ApoB < 65" },
-    {
+  ];
+
+  if (includeCompleted) {
+    goals.push({
       key: "completed",
       earned: badges.completed > 0,
       label: `${badges.completed} completed ${badges.completed === 1 ? "challenge" : "challenges"}`,
-    },
-  ];
+    });
+  }
 
   return (
     <ul className={layout === "grid" ? "standing-badges standing-badges-grid" : "standing-badges"} aria-label={label}>

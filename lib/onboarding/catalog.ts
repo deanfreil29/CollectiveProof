@@ -1,3 +1,4 @@
+import { parseDobInput } from "../auth/age.ts";
 import { scienceBackedChange } from "../missions/science-change.ts";
 import {
   calendarQuarterSeason,
@@ -418,7 +419,7 @@ export function toggleExclusive<T extends string>(current: T[], value: T, none: 
 
 export function challengesToSave(draft: Pick<OnboardingDraft, "path" | "starter" | "picked">) {
   if (draft.path === "pick") {
-    return uniqueSlugs(draft.picked.slice(0, 3));
+    return uniqueSlugs(draft.picked.slice(0, 5));
   }
 
   if (draft.path === "starter") {
@@ -535,7 +536,7 @@ export function readingsFromDraft(draft: OnboardingDraft) {
     }
 
     if (!measured) {
-      return { error: "Choose the date of that cholesterol panel." };
+      return { error: "Enter the date of that cholesterol panel." };
     }
 
     readings.push({ metric: "ldl", value: ldl, unit: "mg_dl", measured_at: measured });
@@ -561,7 +562,7 @@ export function readingsFromDraft(draft: OnboardingDraft) {
     }
 
     if (!measured) {
-      return { error: "Choose the date of that blood pressure reading." };
+      return { error: "Enter the date of that blood pressure reading." };
     }
 
     readings.push({ metric: "systolic", value: systolic, unit: "mmhg", measured_at: measured });
@@ -725,7 +726,8 @@ export function monthChoices(today = new Date()) {
 }
 
 export function measuredOn(isoDate: string) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate.trim());
+  const iso = parseDobInput(isoDate.trim());
+  const match = iso ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso) : null;
 
   if (!match) {
     return null;

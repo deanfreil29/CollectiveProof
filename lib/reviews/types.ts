@@ -166,6 +166,11 @@ export const LEADERBOARD_PRIVACY_SQL_FILE =
 export const LEADERBOARD_PRIVACY_SQL_MESSAGE =
   "Leaderboard opt-out needs one SQL file. Paste the whole file cp-app/supabase/migrations/20261210210000_leaderboard_privacy.sql into the testing project (id starts with mwxc and ends with kiyv). If the editor shows [1 line collapsed], click the arrow beside the line numbers so the script opens. Click Run with nothing highlighted, then refresh. Safe to re-run. Members who opt out stay off the named Proof Board. Shared readings still count in community outcome totals.";
 
+export const SHARED_RANK_SQL_FILE = "cp-app/supabase/migrations/20261219010000_shared_reading_rank.sql";
+
+export const SHARED_RANK_SQL_MESSAGE =
+  "Shared readings on the leaderboard need one SQL file. Paste the whole file cp-app/supabase/migrations/20261219010000_shared_reading_rank.sql into the testing project (id starts with mwxc and ends with kiyv). If the editor shows [1 line collapsed], click the arrow beside the line numbers so the script opens. Click Run with nothing highlighted, then refresh. Safe to re-run. A shared reading day now counts toward ranking even when it does not meet a blood pressure or cholesterol point threshold.";
+
 export function reviewHref(item: { kind: ReviewKind; slug: string; href?: string }) {
   return item.href ?? `/reviews/${item.kind}/${item.slug}`;
 }

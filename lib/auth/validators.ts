@@ -1,4 +1,4 @@
-import { isAtLeast18, parseIsoDate } from "@/lib/auth/age";
+import { isAtLeast18, parseDobInput } from "@/lib/auth/age";
 import { parseEmail } from "@/lib/auth/email";
 
 const USERNAME = /^[A-Za-z0-9_]{3,20}$/;
@@ -36,11 +36,13 @@ export type FieldParse<T> =
   | { ok: false; field?: SignupField; message: string };
 
 function dateOfBirthMessage(value: string): string | null {
-  if (!parseIsoDate(value) || value < "1900-01-01") {
+  const iso = parseDobInput(value);
+
+  if (!iso || iso < "1900-01-01") {
     return "Enter your date of birth. Collective Proof is for adults 18 and older.";
   }
 
-  if (!isAtLeast18(value)) {
+  if (!isAtLeast18(iso)) {
     return "You must be 18 or older to join.";
   }
 
@@ -73,10 +75,11 @@ export function parseSignup(input: {
   }
 
   const dateOfBirth = typeof input.dateOfBirth === "string" ? input.dateOfBirth : "";
+  const isoDate = parseDobInput(dateOfBirth);
   const dateMessage = dateOfBirthMessage(dateOfBirth);
 
-  if (dateMessage) {
-    return { ok: false, field: "dateOfBirth", message: dateMessage };
+  if (dateMessage || !isoDate) {
+    return { ok: false, field: "dateOfBirth", message: dateMessage ?? "Enter your date of birth. Collective Proof is for adults 18 and older." };
   }
 
   return {
@@ -85,7 +88,7 @@ export function parseSignup(input: {
       username: username.value,
       email: email.value,
       password,
-      dateOfBirth,
+      dateOfBirth: isoDate,
       leaderboardOptOut: asCheckbox(input.leaderboardOptOut),
     },
   };

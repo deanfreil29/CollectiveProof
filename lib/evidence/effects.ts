@@ -594,7 +594,7 @@ export const EFFECTS: Record<string, ChallengeEffect> = {
     ldlMg: null,
     sbpMid: null,
     tgMid: null,
-    card: null,
+    card: { amount: "↓ 5 mmHg for TM only", metric: "SBP" },
     proof: "Transcendental meditation in the blood pressure guideline",
     sources: [
       {
@@ -610,7 +610,7 @@ export const EFFECTS: Record<string, ChallengeEffect> = {
     ldlMg: null,
     sbpMid: null,
     tgMid: null,
-    card: null,
+    card: { amount: "Movement practice", metric: "" },
     proof: "Yoga or tai chi as a movement practice",
     sources: [
       {

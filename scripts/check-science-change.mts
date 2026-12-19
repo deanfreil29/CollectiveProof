@@ -85,8 +85,8 @@ assert.equal(
   "18 mg/dL lower LDL if you switch from about 6 cups/day unfiltered",
 );
 assert.equal(catalogOutcomeLine("attend-a-fitness-class-once-a-week", "blood_pressure"), "Counts toward your weekly aerobic exercise");
-assert.equal(catalogOutcomeLine("daily-meditation", "blood_pressure"), null);
-assert.equal(catalogOutcomeLine("yoga-or-tai-chi", "blood_pressure"), null);
+assert.equal(catalogOutcomeLine("daily-meditation", "blood_pressure"), "SBP ↓ 5 mmHg for TM only");
+assert.equal(catalogOutcomeLine("yoga-or-tai-chi", "blood_pressure"), "Movement practice");
 assert.equal(catalogOutcomeLine("not-a-challenge", "blood_pressure"), null);
 
 assert.doesNotMatch(scienceBackedChange("quit-smoking") ?? "", /mmHg|mg\/dL/);

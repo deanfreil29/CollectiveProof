@@ -1,5 +1,33 @@
 import type { ProofStanding } from "./types";
 
+export const SHARED_RANK_DAY_CAP = 10;
+
+export function sharedProofDays(readings: { keep_private?: boolean | null; measured_at?: string | null }[]): number {
+  const days = new Set<string>();
+
+  for (const row of readings) {
+    if (row.keep_private === true || typeof row.measured_at !== "string") {
+      continue;
+    }
+
+    const day = row.measured_at.slice(0, 10);
+
+    if (/^\d{4}-\d{2}-\d{2}$/.test(day)) {
+      days.add(day);
+    }
+  }
+
+  return days.size;
+}
+
+export function sharedRankPoints(days: number) {
+  if (!Number.isFinite(days) || days <= 0) {
+    return 0;
+  }
+
+  return Math.min(SHARED_RANK_DAY_CAP, Math.floor(days));
+}
+
 export type StandingGoal = {
   key: string;
   earned: boolean;
@@ -34,7 +62,7 @@ export function parseStanding(value: unknown): ProofStanding | null {
     return null;
   }
 
-  const score = whole(row.score, 0, 240);
+  const score = whole(row.score, 0, 260);
   const total = whole(row.total, 0, 1000000);
   const completed = whole(row.completed, 0, 100000);
   const rank = row.rank === null ? null : whole(row.rank, 1, 1000000);
@@ -63,7 +91,7 @@ export function parseStanding(value: unknown): ProofStanding | null {
     return null;
   }
 
-  if (!leaderboardOptOut && score > 0 && (rank === null || total < 1 || rank > total)) {
+  if (!leaderboardOptOut && score > 0 && rank !== null && (total < 1 || rank > total)) {
     return null;
   }
 

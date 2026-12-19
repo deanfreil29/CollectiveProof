@@ -114,6 +114,22 @@ assert.deepEqual(
 );
 
 assert.deepEqual(
+  challengesToStart({
+    path: "pick",
+    starter: [],
+    picked: [
+      "30-minute-daily-walk",
+      "cut-sodium",
+      "oats-every-morning",
+      "slow-breathing",
+      "psyllium-10g-a-day",
+      "handful-of-nuts-daily",
+    ],
+  }),
+  ["30-minute-daily-walk", "cut-sodium", "oats-every-morning", "slow-breathing", "psyllium-10g-a-day"],
+);
+
+assert.deepEqual(
   savedChallengeSlugs({
     path: "pick",
     picked: ["30-minute-daily-walk", "cut-sodium", "oats-every-morning"],

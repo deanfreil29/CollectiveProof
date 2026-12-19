@@ -1,7 +1,8 @@
 "use client";
 
+import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 
 import { localToday } from "@/lib/missions/progress";
 
@@ -15,11 +16,9 @@ export type ShareChallenge = {
 
 const lipidTargets = new Set(["ldl", "hdl", "triglycerides", "total_cholesterol", "apob"]);
 
-const PRIVATE_CHOICE =
-  "Keep my readings private. Data will not be used for community outcomes or the leaderboard, and will only be visible to you.";
+const PRIVATE_CHOICE = "Keep my readings private";
 
-const SHARE_CHOICE =
-  "Share with the Collective Proof community. Data will be used to understand outcome data of community and science challenges, and for the leaderboard and ranking.";
+const SHARE_CHOICE = "Share anonymously with Collective Proof community";
 
 export function ReadingForm({
   challenges = [],
@@ -28,7 +27,7 @@ export function ReadingForm({
   initialMode,
   embedded = false,
   showHeading = true,
-  successCopy,
+  successCopy: _successCopy,
   onModeChange,
   keepPrivateDefault = false,
 }: {
@@ -99,15 +98,7 @@ export function ReadingForm({
       setConfirming(false);
       setValues({});
       setFlags(body.redFlags ?? []);
-      setMessage(
-        body.message ||
-          (body.redFlags?.length
-            ? ""
-            : successCopy ||
-              (keepPrivate
-                ? "Saved. Only you can see this."
-                : "Saved. This can be used for community outcomes and ranking.")),
-      );
+      setMessage("");
       router.refresh();
     } finally {
       setPending(false);
@@ -208,15 +199,18 @@ export function ReadingForm({
       <fieldset className="reading-share">
         <legend className="reading-share-title">Who can use these numbers</legend>
         <div className="share-reading-options reading-privacy" role="radiogroup" aria-label="Who can use these numbers">
-          <label>
-            <input
-              type="radio"
-              name="reading-privacy"
-              checked={!keepPrivate}
-              onChange={() => setKeepPrivate(false)}
-            />
-            <span>{SHARE_CHOICE}</span>
-          </label>
+          <div className="reading-share-choice">
+            <label>
+              <input
+                type="radio"
+                name="reading-privacy"
+                checked={!keepPrivate}
+                onChange={() => setKeepPrivate(false)}
+              />
+              <span>{SHARE_CHOICE}</span>
+            </label>
+            <ReadingShareInfo />
+          </div>
           <label>
             <input
               type="radio"
@@ -240,6 +234,70 @@ export function ReadingForm({
         {pending ? "Saving…" : confirming ? "Yes, save this number" : "Save numbers"}
       </button>
     </form>
+  );
+}
+
+function ReadingShareInfo() {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  function show() {
+    dialogRef.current?.showModal();
+    dialogRef.current?.querySelector<HTMLButtonElement>(".history-close")?.focus();
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        className="proof-info-btn reading-info-btn"
+        aria-label="About sharing readings with the community"
+        aria-haspopup="dialog"
+        onClick={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          show();
+        }}
+      >
+        <span aria-hidden="true">i</span>
+      </button>
+      {mounted
+        ? createPortal(
+            <dialog
+              ref={dialogRef}
+              className="meal-dialog privacy-dialog"
+              aria-labelledby={titleId}
+              onClick={(event) => {
+                if (event.target === event.currentTarget) {
+                  dialogRef.current?.close();
+                }
+              }}
+            >
+              <div className="history-head">
+                <h2 id={titleId}>Sharing a reading</h2>
+                <button type="button" className="history-close" onClick={() => dialogRef.current?.close()}>
+                  Close
+                </button>
+              </div>
+              <div className="privacy-explain">
+                <p>
+                  <strong>Community outcomes.</strong> Shared numbers may be used to calculate the effect of a
+                  challenge. Other people do not see your name or your personal numbers there.
+                </p>
+                <p>
+                  <strong>Leaderboard.</strong> Shared readings can count toward your ranking on the Proof Board.
+                </p>
+              </div>
+            </dialog>,
+            document.body,
+          )
+        : null}
+    </>
   );
 }
 

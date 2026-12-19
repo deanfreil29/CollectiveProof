@@ -69,28 +69,20 @@ export function FindMissions({
     const listed = missions.filter(
       (mission) => matchesQuery(mission.name, term) && matchesCatalog(mission, scope, condition, joinedSlugs),
     );
+    const ranked = [...listed].sort((a, b) => compareMissions(a, b, sort, scores));
 
-    return [...listed].sort((a, b) => compareMissions(a, b, sort, scores));
+    if (scope !== "all" || term.length > 0) {
+      return ranked;
+    }
+
+    const featuredSlugs = FEATURED_SLUGS.filter((slug) => listed.some((mission) => mission.slug === slug));
+    const featuredSet = new Set(featuredSlugs);
+    const featuredCards = featuredSlugs
+      .map((slug) => listed.find((mission) => mission.slug === slug))
+      .filter((mission): mission is CatalogMission => Boolean(mission));
+
+    return [...featuredCards, ...ranked.filter((mission) => !featuredSet.has(mission.slug))];
   }, [condition, joinedKey, missions, scope, scores, sort, term]);
-
-  const featured = FEATURED_SLUGS.map((slug) => missions.find((mission) => mission.slug === slug)).filter(
-    (mission): mission is CatalogMission => {
-      if (!mission) {
-        return false;
-      }
-
-      if (condition === "blood_pressure") {
-        return isBloodPressure(mission);
-      }
-
-      if (condition === "cholesterol") {
-        return isCholesterol(mission);
-      }
-
-      return true;
-    },
-  );
-  const showFeatured = scope === "all" && term.length === 0 && featured.length > 0;
 
   return (
     <div className="catalog-page">
@@ -195,23 +187,6 @@ export function FindMissions({
         </div>
       </div>
 
-      {showFeatured ? (
-        <section className="catalog-section" aria-labelledby="featured-challenges-title">
-          <div className="catalog-section-head">
-            <h2 id="featured-challenges-title">Featured</h2>
-          </div>
-          <div className="catalog-grid catalog-grid-squares catalog-grid-featured">
-            {featured.map((mission) => (
-              <ChallengeCard
-                key={mission.id}
-                mission={mission}
-                enrollment={enrollmentBySlug.get(mission.slug)}
-              />
-            ))}
-          </div>
-        </section>
-      ) : null}
-
       <section className="catalog-section" aria-label="Challenges">
         {curated.length === 0 ? (
           <p className="catalog-empty">
@@ -270,15 +245,11 @@ function ChallengeCard({
         </span>
         <span className="protocol-body">
           <strong>{mission.name}</strong>
-          {outcome ? (
-            <span className="catalog-outcome">
-              {outcome.metric ? `${outcome.metric} ` : ""}
-              {outcome.amount}
-            </span>
-          ) : (
-            <span />
-          )}
-          <span className="catalog-card-go" aria-hidden="true">
+          <span className="catalog-outcome">
+            {outcome ? `${outcome.metric ? `${outcome.metric} ` : ""}${outcome.amount}` : "See challenge"}
+          </span>
+          <span className="catalog-card-go">
+            Open Challenge
             <CardArrowIcon />
           </span>
         </span>

@@ -4,21 +4,21 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { ChallengeBriefView } from "@/components/challenge-brief";
+import { challengePhoto } from "@/components/mission-art";
 import { LandingHeroPhoto, Photo } from "@/components/photo";
+import { formatDobTyping, typedDateValue } from "@/lib/auth/age";
 import { challengeBrief } from "@/lib/missions/briefs";
 import {
   ONBOARDING_DRAFT_KEY,
   ONBOARDING_PLAN_KEY,
   buildStarter,
   challengeBySlug,
-  challengesToSave,
   eligibleChallenges,
   emptyDraft,
   measuredOn,
   readingsFromDraft,
   type Habit,
   type OnboardingDraft,
-  type OnboardingPlan,
   type OnboardingStep,
   type StarterCard,
 } from "@/lib/onboarding/catalog";
@@ -39,7 +39,7 @@ const HABITS: { id: Habit; label: string; detail: string; src: string; alt: stri
   {
     id: "diet",
     label: "Diet",
-    detail: "Fiber, fats, nuts, coffee",
+    detail: "Fiber, healthy fats, coffee, fasting, etc",
     src: "/onboarding/habit-diet.jpg",
     alt: "A bowl of oatmeal and a cup of coffee",
   },
@@ -53,16 +53,9 @@ const HABITS: { id: Habit; label: string; detail: string; src: string; alt: stri
   {
     id: "lifestyle",
     label: "Lifestyle",
-    detail: "Sleep, alcohol, stress",
+    detail: "Sleep, alcohol, breathing, stress, etc",
     src: "/onboarding/habit-lifestyle.jpg",
     alt: "A quiet bedroom with a lamp on",
-  },
-  {
-    id: "medication",
-    label: "Medications",
-    detail: "Requires a prescription",
-    src: "/onboarding/habit-medication.jpg",
-    alt: "Pill bottles with tablets and capsules",
   },
 ];
 
@@ -257,28 +250,10 @@ export function OnboardingWizard({ guest = false }: { guest?: boolean }) {
         return;
       }
 
-      const savedSlugs = challengesToSave(draft);
-      const note = [
-        ...(body.redFlags ?? []).map((flag) => flag.message),
-        body.answersMessage,
-        ...(body.startNotes ?? []),
-      ]
-        .filter(Boolean)
-        .join(" ");
-      const plan: OnboardingPlan = {
-        path: draft.path ?? "pick",
-        currentSlug: savedSlugs[0] ?? null,
-        slugs: savedSlugs,
-        upNext: null,
-        total: savedSlugs.length,
-        seasonName: null,
-        seasonStartsOn: null,
-        savedAt: Date.now(),
-        note: note || null,
-      };
-      sessionStorage.setItem(ONBOARDING_PLAN_KEY, JSON.stringify(plan));
       sessionStorage.removeItem(ONBOARDING_DRAFT_KEY);
-      router.push("/missions?welcome=1");
+      sessionStorage.removeItem(ONBOARDING_PLAN_KEY);
+      router.push("/missions");
+      router.refresh();
     } finally {
       setPending(false);
     }
@@ -402,7 +377,6 @@ export function OnboardingWizard({ guest = false }: { guest?: boolean }) {
             cards={draft.starter}
             pending={pending}
             confirmLabel={warnings.length > 0}
-            guest={guest}
             onContinue={() => void save(warnings.length > 0)}
           />
         ) : null}
@@ -411,7 +385,6 @@ export function OnboardingWizard({ guest = false }: { guest?: boolean }) {
             draft={draft}
             pending={pending}
             confirmLabel={warnings.length > 0}
-            guest={guest}
             onToggle={(slug) =>
               setDraft((current) => {
                 const selected = current.picked.includes(slug);
@@ -419,7 +392,7 @@ export function OnboardingWizard({ guest = false }: { guest?: boolean }) {
                   return { ...current, picked: current.picked.filter((item) => item !== slug) };
                 }
 
-                if (current.picked.length >= 3) {
+                if (current.picked.length >= 5) {
                   return current;
                 }
 
@@ -486,8 +459,8 @@ function Welcome({
       />
       <h1>A radically transparent experiment.</h1>
       <p>
-        This is a community effort. Members try everyday habits, post their own experiments, share what they learn, and
-        put their results where everyone can see them.
+        We are a community of people who strive to achieve healthy habits, share what we learn, and encourage others
+        through radical transparency.
       </p>
       <ul className="onboard-checks">
         <li>
@@ -496,11 +469,11 @@ function Welcome({
         </li>
         <li>
           <CheckIcon />
-          <span>Post an experiment and read what other members posted</span>
+          <span>Real life challenges supported by the data</span>
         </li>
         <li>
           <CheckIcon />
-          <span>Science-backed daily and weekly challenges</span>
+          <span>Aim towards a healthier BP and cholesterol</span>
         </li>
       </ul>
       <button type="button" className="btn-primary btn-block" onClick={onStart}>
@@ -584,11 +557,6 @@ function NumbersStep({
 }) {
   const wantsLdl = draft.goal !== "bp";
   const wantsBp = draft.goal !== "ldl";
-  const today = new Date();
-  const latest = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-  const earliestDate = new Date(today);
-  earliestDate.setFullYear(earliestDate.getFullYear() - 5);
-  const earliest = `${earliestDate.getFullYear()}-${String(earliestDate.getMonth() + 1).padStart(2, "0")}-${String(earliestDate.getDate()).padStart(2, "0")}`;
 
   return (
     <section className="onboard-stack">
@@ -644,15 +612,16 @@ function NumbersStep({
           <Metric label="Cholesterol date" unit="">
             <input
               className="field"
-              type="date"
-              value={draft.lipidDate}
-              min={earliest}
-              max={latest}
-              onChange={(event) => onChange({ lipidDate: event.target.value })}
+              type="text"
+              inputMode="numeric"
+              placeholder="MM/DD/YYYY"
+              maxLength={10}
+              value={typedDateValue(draft.lipidDate)}
+              onChange={(event) => onChange({ lipidDate: formatDobTyping(event.target.value) })}
             />
           </Metric>
           {draft.lipidDate && !measuredOn(draft.lipidDate) ? (
-            <p className="onboard-message">Choose a date in the past five years.</p>
+            <p className="onboard-message">Enter a date in the past five years.</p>
           ) : null}
         </fieldset>
       ) : null}
@@ -688,15 +657,16 @@ function NumbersStep({
           <Metric label="Blood pressure date" unit="">
             <input
               className="field"
-              type="date"
-              value={draft.bpDate}
-              min={earliest}
-              max={latest}
-              onChange={(event) => onChange({ bpDate: event.target.value })}
+              type="text"
+              inputMode="numeric"
+              placeholder="MM/DD/YYYY"
+              maxLength={10}
+              value={typedDateValue(draft.bpDate)}
+              onChange={(event) => onChange({ bpDate: formatDobTyping(event.target.value) })}
             />
           </Metric>
           {draft.bpDate && !measuredOn(draft.bpDate) ? (
-            <p className="onboard-message">Choose a date in the past five years.</p>
+            <p className="onboard-message">Enter a date in the past five years.</p>
           ) : null}
         </fieldset>
       ) : null}
@@ -790,10 +760,6 @@ function HabitsStep({
           );
         })}
       </div>
-      <p className="onboard-note">
-        Collective Proof never recommends starting, stopping, or changing a medication. Those decisions stay between you
-        and your doctor.
-      </p>
       <button type="button" className="btn-primary btn-block" onClick={onContinue}>
         Continue
       </button>
@@ -819,16 +785,16 @@ function PathStep({
           <Photo src="/onboarding/path-starter.jpg" alt="Five blank cards lined up in a row" />
           <span>
             <strong>Suggest a starter list</strong>
-            <span>A 12-week program with 5 challenges. One starts now, and the next ones are added every few weeks.</span>
-            <small>Good if you are not sure where to start</small>
+            <span>A blend of 5 unique challenges.</span>
+            <small>Good if you&apos;re not sure where to start</small>
           </span>
         </button>
         <button type="button" className="onboard-path" aria-pressed={path === "pick"} onClick={() => onChoose("pick")}>
           <Photo src="/onboarding/path-pick.jpg" alt="A hand choosing one card from a fan of cards" />
           <span>
             <strong>I&apos;ll pick my own</strong>
-            <span>Browse challenges filtered by your answers and choose 1 to 3 to start now.</span>
-            <small>Good if you already know what you want to try</small>
+            <span>Browse all challenges now.</span>
+            <small>Good if you have specific lifestyle changes in mind</small>
           </span>
         </button>
       </div>
@@ -839,57 +805,81 @@ function PathStep({
   );
 }
 
-function savePlanLabel(pending: boolean, confirmLabel: boolean, guest: boolean) {
+function OnboardChallengeCard({
+  slug,
+  name,
+  line,
+  children,
+}: {
+  slug: string;
+  name: string;
+  line: string;
+  children?: ReactNode;
+}) {
+  const photo = challengePhoto(slug);
+  const brief = challengeBrief(slug);
+
+  return (
+    <>
+      <div className="onboard-card-head">
+        {photo ? <Photo className="onboard-card-photo" src={photo.src} alt="" /> : null}
+        <div className="onboard-card-copy">
+          <h2>{name}</h2>
+          <p className="onboard-card-line">{line}</p>
+        </div>
+      </div>
+      <div className="onboard-card-body">
+        {brief ? <ChallengeBriefView brief={brief} sections={["instructions", "science"]} /> : null}
+        {children}
+      </div>
+    </>
+  );
+}
+
+function savePlanLabel(pending: boolean, confirmLabel: boolean) {
   if (pending) {
-    return "Saving…";
+    return "Starting…";
   }
 
   if (confirmLabel) {
     return "Save this number";
   }
 
-  return guest ? "Create an account to save this" : "Save Challenges and Begin";
+  return "Start Challenges Now";
 }
 
 function StarterStep({
   cards,
   pending,
   confirmLabel,
-  guest,
   onContinue,
 }: {
   cards: StarterCard[];
   pending: boolean;
   confirmLabel: boolean;
-  guest: boolean;
   onContinue: () => void;
 }) {
   return (
     <section className="onboard-stack">
-      <h1>Your 12-week program</h1>
-      <p>Five challenges across 12 weeks. This is general wellness, not medical advice.</p>
+      <h1>Your starter challenges</h1>
+      <p>A blend of 5 unique challenges.</p>
       <ol className="onboard-cards">
-        {cards.map((card, index) => {
+        {cards.map((card) => {
           const challenge = challengeBySlug(card.slug);
-          const brief = challengeBrief(card.slug);
 
           if (!challenge) {
             return null;
           }
 
           return (
-            <li key={`${card.slug}-${card.startWeek}`}>
-              <p className="onboard-kicker">
-                {index + 1} · Week {card.startWeek}
-              </p>
-              <h2>{challenge.name}</h2>
-              {brief ? <ChallengeBriefView brief={brief} sections={["instructions", "science"]} /> : null}
+            <li key={card.slug}>
+              <OnboardChallengeCard slug={card.slug} name={challenge.name} line={challenge.line} />
             </li>
           );
         })}
       </ol>
       <button type="button" className="btn-primary btn-block" disabled={pending} onClick={onContinue}>
-        {savePlanLabel(pending, confirmLabel, guest)}
+        {savePlanLabel(pending, confirmLabel)}
       </button>
     </section>
   );
@@ -899,14 +889,12 @@ function PickStep({
   draft,
   pending,
   confirmLabel,
-  guest,
   onToggle,
   onContinue,
 }: {
   draft: OnboardingDraft;
   pending: boolean;
   confirmLabel: boolean;
-  guest: boolean;
   onToggle: (slug: string) => void;
   onContinue: () => void;
 }) {
@@ -914,34 +902,32 @@ function PickStep({
 
   return (
     <section className="onboard-stack">
-      <h1>Pick 1–3 challenges</h1>
-      <p>Filtered by your answers. Harder challenges stay hidden when you said a condition applies.</p>
-      <p className="onboard-count">{draft.picked.length} of 3 selected</p>
+      <h1>Pick up to 5 challenges to start</h1>
+      <p className="onboard-count">{draft.picked.length} of 5 selected</p>
       <ol className="onboard-cards">
         {challenges.map((challenge) => {
           const selected = draft.picked.includes(challenge.slug);
-          const full = draft.picked.length >= 3 && !selected;
-          const brief = challengeBrief(challenge.slug);
+          const full = draft.picked.length >= 5 && !selected;
 
           return (
             <li key={challenge.slug} className={selected ? "is-selected" : undefined}>
-              <h2>{challenge.name}</h2>
-              {brief ? <ChallengeBriefView brief={brief} sections={["instructions", "science"]} /> : null}
-              <button
-                type="button"
-                className="btn-secondary btn-block"
-                aria-pressed={selected}
-                disabled={full}
-                onClick={() => onToggle(challenge.slug)}
-              >
-                {selected ? "Selected" : "Select"}
-              </button>
+              <OnboardChallengeCard slug={challenge.slug} name={challenge.name} line={challenge.line}>
+                <button
+                  type="button"
+                  className="btn-secondary btn-block"
+                  aria-pressed={selected}
+                  disabled={full}
+                  onClick={() => onToggle(challenge.slug)}
+                >
+                  {selected ? "Selected" : "Select"}
+                </button>
+              </OnboardChallengeCard>
             </li>
           );
         })}
       </ol>
       <button type="button" className="btn-primary btn-block" disabled={pending || draft.picked.length < 1} onClick={onContinue}>
-        {savePlanLabel(pending, confirmLabel, guest)}
+        {savePlanLabel(pending, confirmLabel)}
       </button>
     </section>
   );
