@@ -76,7 +76,7 @@ export function FindMissions({
     }
 
     const featuredSlugs = FEATURED_SLUGS.filter((slug) => listed.some((mission) => mission.slug === slug));
-    const featuredSet = new Set(featuredSlugs);
+    const featuredSet = new Set<string>(featuredSlugs);
     const featuredCards = featuredSlugs
       .map((slug) => listed.find((mission) => mission.slug === slug))
       .filter((mission): mission is CatalogMission => Boolean(mission));
